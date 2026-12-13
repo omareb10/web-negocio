@@ -14,8 +14,10 @@ window.SITE = {
   colorPrincipal: "#0b5cad",
   logoTexto: "K",
   logoImagen: "img/logo.svg",
-  imagenHero: "",                 // pon aquí una foto cuando la tengas, ej: "img/hero.jpg"
-  imagenNosotros: "",             // ej: "img/furgoneta.jpg"
+  imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // foto de la portada
+  imagenNosotros: "img/trabajos/aire-acondicionado-vacio-tuberia-m.webp", // foto de "Nosotros"
+  imagenHeroAlt: "Instalador subido a una escalera cableando un cuadro eléctrico",
+  imagenNosotrosAlt: "Instalador sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi",
 
   // --- Contacto ---
   telefono: "696 19 26 16",
@@ -47,17 +49,39 @@ window.SITE = {
     { valor: "Gratis", texto: "presupuesto sin compromiso" },
   ],
 
-  // --- Servicios (iconos: rayo, enchufe, gota, herramienta, escudo, reloj, casa, chat, estrella, corazon, copo, llama, sol, caja) ---
+  // --- Servicios: una entrada por área, con la lista de trabajos concretos debajo ---
   servicios: [
-    { icono: "rayo", titulo: "Instalaciones eléctricas", texto: "Instalaciones nuevas, reformas y averías en viviendas, locales y naves. Cuadros eléctricos, cableado, enchufes e iluminación." },
-    { icono: "gota", titulo: "Fontanería", texto: "Tuberías, grifos, cisternas, desagües, fugas e instalación de sanitarios." },
-    { icono: "herramienta", titulo: "Reformas de baño y cocina", texto: "Toda la parte de agua y electricidad de tu reforma, hecha por el mismo profesional." },
-    { icono: "casa", titulo: "Termos y calentadores", texto: "Instalación, sustitución y reparación de termos eléctricos y calentadores." },
-    { icono: "copo", titulo: "Aire acondicionado", texto: "Instalación y mantenimiento de equipos de climatización para casas y negocios." },
-    { icono: "llama", titulo: "Calefacción y radiadores", texto: "Instalación y reparación de calefacción y radiadores para que no pases frío en invierno." },
-    { icono: "sol", titulo: "Placas solares", texto: "Instalaciones fotovoltaicas para producir tu propia electricidad y ahorrar en la factura." },
-    { icono: "caja", titulo: "Todo tipo de material", texto: "Disponemos de cualquier tipo de material de electricidad, fontanería y climatización en nuestro taller." },
-    { icono: "reloj", titulo: "Urgencias", texto: "Si la avería es grave, la tratamos como prioridad y vamos lo antes posible." },
+    { titulo: "Electricidad", trabajos: [
+      "Instalaciones eléctricas completas de viviendas, locales y naves",
+      "Cuadros eléctricos nuevos y reformas de cuadros",
+      "Cableado, enchufes e iluminación",
+      "Averías eléctricas",
+    ] },
+    { titulo: "Fontanería", trabajos: [
+      "Instalaciones de agua pequeñas y grandes, de viviendas a naves",
+      "Tuberías, grifos, cisternas, desagües y fugas",
+      "Instalación de sanitarios",
+      "Descalcificadores y filtros de agua",
+      "Termos eléctricos y calentadores",
+      "Motores y bombas de agua",
+    ] },
+    { titulo: "Climatización y calefacción", trabajos: [
+      "Aire acondicionado: instalación y mantenimiento",
+      "Calderas",
+      "Calefacción y radiadores",
+    ] },
+    { titulo: "Energía solar", trabajos: [
+      "Placas solares para autoconsumo",
+    ] },
+    { titulo: "Reformas de baño y cocina", trabajos: [
+      "Toda la parte de agua y electricidad de la reforma, hecha por el mismo equipo",
+    ] },
+  ],
+
+  // --- Puntos de confianza (no son servicios: se muestran aparte, debajo de la lista) ---
+  confianza: [
+    { titulo: "Todo tipo de material en nuestro taller", texto: "Disponemos de cualquier tipo de material de electricidad, fontanería y climatización." },
+    { titulo: "Urgencias", texto: "Si la avería es grave, la tratamos como prioridad y vamos lo antes posible." },
   ],
 
   // --- Por qué elegirnos ---
@@ -73,6 +97,30 @@ window.SITE = {
     { titulo: "Llámanos", texto: "Por teléfono, WhatsApp o con el formulario. Cuéntanos qué pasa y, si puedes, envía una foto." },
     { titulo: "Presupuesto", texto: "Vamos a verlo o te damos precio directamente si es algo sencillo. Sin compromiso." },
     { titulo: "Trabajo hecho", texto: "Hacemos el trabajo el día acordado y lo dejamos todo funcionando y recogido." },
+  ],
+
+
+  // --- Trabajos realizados (galería). Cada foto: archivo (sin "-m.webp"/"-g.webp"), categoria, pie y alt.
+  //     Para añadir una foto: súbela a img/trabajos/ como nombre-m.webp (miniatura, ~760 px de ancho)
+  //     y nombre-g.webp (grande, ~1800 px) y añade una línea aquí. Vacío = sección oculta. ---
+  categoriasTrabajos: [
+    { id: "electricidad", nombre: "Electricidad" },
+    { id: "climatizacion", nombre: "Climatización" },
+    { id: "fontaneria", nombre: "Fontanería y calefacción" },
+    { id: "reformas", nombre: "Reformas" },
+  ],
+  trabajos: [
+    { archivo: "img/trabajos/cuadro-electrico-terminado", categoria: "electricidad", pie: "Cuadro eléctrico terminado y etiquetado", alt: "Cuadro eléctrico empotrado en la pared, terminado y con los interruptores etiquetados", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/placas-solares-tejado", categoria: "electricidad", pie: "Instalación de placas solares en tejado", alt: "Placas solares instaladas sobre un tejado de tejas", ancho: 760, alto: 570 },
+    { archivo: "img/trabajos/caja-contador-fachada", categoria: "electricidad", pie: "Caja del contador en fachada", alt: "Caja del contador empotrada en una fachada, con la puerta abierta", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/aire-acondicionado-mitsubishi-escalera", categoria: "climatizacion", pie: "Instalación de aire acondicionado Mitsubishi", alt: "Instalador subido a una escalera colocando una unidad exterior de aire acondicionado Mitsubishi en una pared", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/descalcificador-bwt-filtros", categoria: "fontaneria", pie: "Instalación de descalcificador BWT con filtros", alt: "Descalcificador BWT blanco con filtros de agua y tuberías montadas en la pared", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/caldera-baxi", categoria: "fontaneria", pie: "Instalación de caldera Baxi", alt: "Caldera Baxi instalada sobre una base de ladrillos, con sus tuberías", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/columna-ducha-termostatica", categoria: "fontaneria", pie: "Columna de ducha termostática", alt: "Columna de ducha termostática con ducha de mano en un alicatado gris y beige", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/bano-lavabo-doble-espejos-redondos", categoria: "reformas", pie: "Reforma de baño con lavabo doble", alt: "Baño con lavabo doble blanco y dos espejos redondos", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/bano-mueble-gris-roca", categoria: "reformas", pie: "Reforma de baño con mueble Roca", alt: "Baño con mueble de lavabo gris oscuro Roca, espejo con luz y toallero", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/cocina-reforma", categoria: "reformas", pie: "Reforma de cocina", alt: "Cocina con muebles claros y alicatado de efecto mármol", ancho: 760, alto: 570 },
+    { archivo: "img/trabajos/bano-mampara-negra", categoria: "reformas", pie: "Reforma de baño con mampara negra", alt: "Baño con mampara de ducha de perfiles negros, inodoro y mueble de lavabo de madera", ancho: 760, alto: 1013 },
   ],
 
   // --- Precios: vacío = sección oculta (cada trabajo se presupuesta) ---
