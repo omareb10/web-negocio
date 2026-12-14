@@ -1,0 +1,89 @@
+/* Hallmark · shape: comp, first screen only · genre: editorial · theme: Formwork (deal 2/3, seed family-electrician-plumber-air-conditioning-4f9c·42248eb7·2026-12-12·r0) · redesign: full
+ * hero: Poster · nav: ink bar, wordmark, links and the phone · footer: none (comp) · imagery: the owner's photograph in hard black and white · signature: the ink plate over the photograph with the phone number in safety orange · formwork: cast
+ * axes: mid/display-condensed/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, a comp of the first screen only; the build carries the rest */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root {
+  --container: 1360px;
+  --top-h: 72px;
+  --logo-y: var(--color-accent);
+}
+
+svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+a { color: inherit; }
+h1 { font-weight: 700; text-transform: uppercase; }
+
+/* Grano de hormigón sobre todo el papel */
+body { position: relative; isolation: isolate; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--texture-opacity); mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.2 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cabecera: barra de tinta */
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-ink); color: var(--color-plate-ink); }
+.top__inner { height: var(--top-h); display: flex; align-items: center; gap: var(--space-xl); }
+.brand { display: flex; align-items: center; gap: var(--space-sm); margin-right: auto; text-decoration: none; }
+.brand__mark { width: 52px; height: 22px; flex: none; }
+.m-ko { fill: currentColor; }
+.m-y { fill: var(--logo-y); }
+.brand__text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand__text strong { font-family: var(--font-display); font-size: var(--text-xl); text-transform: uppercase; letter-spacing: 0.01em; }
+.brand__text span { font-size: var(--text-sm); color: var(--color-plate); }
+.top__nav { display: flex; gap: var(--space-lg); }
+.top__nav a { font-weight: 500; text-decoration: none; padding: var(--space-xs) 0; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.top__nav a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+
+/* Botones: el naranja se hunde al pulsar; el secundario va hundido */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 48px; padding: var(--space-sm) var(--space-lg); border-radius: 0; border: 2px solid var(--color-ink);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); line-height: 1.2; text-transform: uppercase; letter-spacing: 0.01em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 3px 0 var(--color-accent-deep); }
+.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink)); }
+.btn--primary:active { translate: 0 3px; box-shadow: 0 0 0 var(--color-accent-deep); }
+.btn--secondary { background: var(--color-paper-2); color: var(--color-ink); box-shadow: inset 0 2px 3px color-mix(in oklab, var(--color-ink) 30%, transparent); }
+.btn--secondary:hover { background: var(--color-plate); }
+.btn--secondary:active { background: var(--color-paper-3); }
+.top .btn--secondary, .plate .btn--secondary { border-color: var(--color-plate-ink); background: transparent; color: var(--color-plate-ink); box-shadow: none; }
+.top .btn--secondary:hover, .plate .btn--secondary:hover { background: var(--color-ink-2); }
+.top .btn--secondary:active, .plate .btn--secondary:active { background: var(--color-ink); }
+.top :focus-visible, .plate :focus-visible { outline-color: var(--color-accent); }
+
+/* Portada: cartel a sangre con la placa de tinta */
+.hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(600px, calc(100svh - var(--top-h)), 860px); padding: var(--space-2xl) 0; border-bottom: var(--rule-bar) solid var(--color-ink); }
+.hero__photo { position: absolute; inset: 0 0 0 38%; z-index: -1; border-left: var(--rule-bar) solid var(--color-ink); }
+.hero__photo > img { object-position: 30% 30%; }
+.hero__inner { width: 100%; }
+.plate { max-width: 620px; box-shadow: var(--shadow-card); background: var(--color-ink); color: var(--color-plate-ink); padding: var(--space-xl) var(--space-xl) var(--space-xl); }
+.plate h1 { font-size: clamp(2.75rem, 3.6vw + 1.2rem, 5rem); line-height: 1; max-width: 14ch; margin-bottom: var(--space-md); }
+.hero__lead { font-size: var(--text-lead); color: var(--color-plate-ink); max-width: 34ch; margin-bottom: var(--space-lg); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+
+/* Hechos: barra de tinta y verticales de hormigón */
+.facts { padding: var(--space-2xl) 0 var(--space-3xl); }
+.facts__row { list-style: none; margin-block: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--rule-bar) solid var(--color-ink); }
+.facts__row li { padding: var(--space-md) var(--space-lg) 0; border-left: var(--rule-hair) solid var(--color-paper-3); }
+.facts__row li:first-child { border-left: 0; padding-left: 0; }
+.facts__row strong { display: block; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: var(--text-2xl); line-height: 1.05; margin-bottom: var(--space-2xs); }
+.facts__row span { font-weight: 500; color: var(--color-ink-2); }
+
+@media (max-width: 52rem) {
+  :root { --top-h: 64px; }
+  .top__nav, .brand__text span { display: none; }
+  .brand__mark { width: 47px; height: 20px; }
+  .hero { display: block; min-height: 0; padding: 0; }
+  .hero__photo { position: relative; inset: auto; z-index: 0; height: 300px; border-left: 0; }
+  .hero__inner { padding-inline: 0; }
+  .plate { max-width: none; padding: var(--space-lg) var(--gutter) var(--space-xl); }
+  .plate h1 { font-size: clamp(2.5rem, 11.5vw, 3.5rem); }
+  .hero__actions .btn { width: 100%; }
+  .facts { padding-top: var(--space-xl); }
+  .facts__row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-lg); }
+  .facts__row li:nth-child(3) { border-left: 0; padding-left: 0; }
+}

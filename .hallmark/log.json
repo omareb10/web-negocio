@@ -1,0 +1,72 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Feature Stack",
+  "theme": "squeeze",
+  "axes": "mid/geometric-sans/warm",
+  "hero": "Stage: layered head and the warm-white card beside the owner at work, the photo pulling back on scroll",
+  "nav": "wordmark, pill links and the phone; a burger and a bottom call bar on phones",
+  "footer": "mast, the wordmark over two link columns",
+  "imagery": "photographs",
+  "photos": [
+   "portada-cableado-cuadro-electrico",
+   "aire-acondicionado-vacio-tuberia",
+   "gallery: 11 own photographs"
+  ],
+  "entry": "layered headline over a photo that pulls back",
+  "fingerprint": "squeeze-forest-pinned-services",
+  "sections": [
+   "hero",
+   "figures",
+   "services (pinned, area by area)",
+   "gallery",
+   "about (pinned, phrase by phrase)",
+   "steps",
+   "faq",
+   "contact with the call band",
+   "footer"
+  ],
+  "signature": "the phone number: in the warm-white card, the header, the phone bar and dialled huge at the top of Contacto",
+  "waived": [],
+  "prompt": "Montsià direction taken to product-page motion: scroll-linked, pinned sections, depth, for a family electrician, plumber and air-conditioning business in Ulldecona",
+  "date": "2026-12-12"
+ },
+ {
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "page",
+  "shape": "kept",
+  "theme": "vellum",
+  "axes": "light/blackletter/cool",
+  "hero": "plate over photo",
+  "nav": "edge-aligned wordmark, links and one action",
+  "footer": "three columns",
+  "imagery": "photographs",
+  "photos": [
+   "portada-cableado-cuadro-electrico",
+   "aire-acondicionado-vacio-tuberia"
+  ],
+  "entry": "hero plate",
+  "fingerprint": "vellum-plate-ledger",
+  "sections": [
+   "hero",
+   "figures",
+   "services index",
+   "gallery",
+   "about",
+   "steps",
+   "faq",
+   "cta band",
+   "contact",
+   "footer"
+  ],
+  "signature": "hero head on a printed plate over the photograph",
+  "waived": [
+   "59"
+  ],
+  "prompt": "family electrician, plumber and air-conditioning business in Ulldecona",
+  "date": "2026-12-12"
+ }
+]

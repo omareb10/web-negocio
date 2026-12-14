@@ -1,21 +1,280 @@
+/* K&O · tokens. Todos los colores, la letra, los espacios y los tiempos de la web viven aquí. */
 :root {
-  color-scheme: light;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(41% 0.100 154); --color-paper-2: oklch(47% 0.105 154); --color-paper-3: oklch(34% 0.090 156);
-  --color-ink: oklch(99% 0.005 90); --color-ink-2: oklch(94% 0.020 120); --color-muted: oklch(90% 0.030 150); --color-rule: oklch(55% 0.100 154);
-  --color-accent: oklch(83% 0.115 56); --color-accent-2: oklch(74% 0.150 46); --color-accent-ink: oklch(30% 0.070 40); --color-focus: oklch(88% 0.14 85);
-  --color-card: oklch(97% 0.012 85); --color-card-ink: oklch(24% 0.05 160);
-  --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif; --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: var(--font-display);
-  --radius-card: 24px; --radius-control: 16px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
-  --shadow-card: 0 14px 32px -16px oklch(22% 0.05 160 / 0.5);
-  --tracking-display: -0.025em; --display-weight: 800;
+  color-scheme: dark;
+
+  /* ---------- Superficies ---------- */
+  --c-black: #000;            /* secciones negras */
+  --c-alt: #1d1d1f;           /* secciones alternas y tarjetas oscuras */
+  --c-light: #f5f5f7;         /* parte clara del final */
+  --c-index: #fafafc;         /* índice final y pie */
+  --c-white: #fff;            /* tarjetas claras */
+
+  /* ---------- Texto ---------- */
+  --c-text: #f5f5f7;          /* texto sobre oscuro */
+  --c-text-2: #86868b;        /* texto secundario sobre oscuro (AA en negro y en #1d1d1f) */
+  --c-text-3: #6e6e73;        /* texto secundario sobre claro */
+  --c-ink: #1d1d1f;           /* texto sobre claro */
+  --c-hairline: #6e6e73;      /* separador de cifras y de llamadas */
+  --c-hairline-soft: #424245; /* separadores largos sobre oscuro */
+  --c-hairline-light: #d2d2d7;/* separadores sobre claro */
+
+  /* ---------- Enlaces y botón ---------- */
+  --c-link: #2997ff;          /* enlace sobre oscuro */
+  --c-link-light: #0066cc;    /* enlace sobre claro */
+  --c-btn: #0071e3;
+  --c-btn-hover: #0077ed;
+  --c-btn-active: #006edb;
+  --c-on-btn: #fff;
+
+  /* ---------- Marca K&O (solo como acento) ---------- */
+  --c-brand: #0b5cad;
+  --c-oro: #d4a24c;           /* el dorado del & del logo, sobre fondo oscuro (9:1 sobre negro) */
+  --c-oro-claro: #b5832e;     /* el mismo dorado, más oscuro, para el logo sobre fondo claro */
+  --c-oro-brillo: #fff1cf;    /* el brillo que recorre el & en la entrada */
+  --c-accent: var(--c-oro);   /* una sola palabra de la portada, en el dorado del logo */
+
+  /* ---------- WhatsApp accesible (icono blanco encima: 5,4:1) ---------- */
+  --c-wa: #0f7a3d;
+  --c-wa-hover: #0c6833;
+
+  /* ---------- Capas translúcidas ---------- */
+  --c-gnav-bg: rgba(0, 0, 0, 0.8);
+  --c-gnav-link: rgba(255, 255, 255, 0.8);
+  --c-lnav-bg: rgba(22, 22, 23, 0.8);
+  --c-lnav-line: rgba(255, 255, 255, 0.08);
+  --c-lnav-bg-light: rgba(250, 250, 252, 0.8);
+  --c-lnav-line-light: rgba(0, 0, 0, 0.08);
+  --c-ribbon: #1d1d1f;
+  --c-pill: rgba(66, 66, 69, 0.72);
+  --c-pill-hover: rgba(73, 73, 76, 0.7256);
+  --c-dot: rgba(255, 255, 255, 0.36);
+  --c-dot-hover: rgba(255, 255, 255, 0.48);
+  --c-dot-active: rgba(255, 255, 255, 0.8);
+  --c-paddle-icon: rgba(255, 255, 255, 0.8);
+  --c-paddle-light: rgba(210, 210, 215, 0.64);
+  --c-paddle-light-hover: rgba(223, 223, 227, 0.6976);
+  --c-paddle-light-active: rgba(193, 193, 198, 0.6544);
+  --c-paddle-light-icon: rgba(0, 0, 0, 0.56);
+  --c-track: rgba(255, 255, 255, 0.08);
+  --c-track-hover: rgba(255, 255, 255, 0.14);
+  --c-viewer-bg: rgba(0, 0, 0, 0.9);
+  --c-scrim-strong: rgba(0, 0, 0, 0.8);
+  --c-scrim: rgba(0, 0, 0, 0.72);
+  --c-scrim-soft: rgba(0, 0, 0, 0.45);
+  --c-shadow-rest: rgba(0, 0, 0, 0.08);
+  --c-shadow-hover: rgba(0, 0, 0, 0.16);
+  --c-foot-text: rgba(0, 0, 0, 0.56);
+  --c-foot-link: rgba(0, 0, 0, 0.72);
+  --c-foot-line: rgba(0, 0, 0, 0.16);
+  --c-field-line: #86868b;
+  --c-error: #e30000;
+  --c-ok: #1a7f37;
+  --c-focus: #2997ff;
+  --c-focus-light: #0066cc;
+
+  /* ---------- Letra ---------- */
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  --fs-hero-eyebrow: 28px;  --lh-hero-eyebrow: 1.14286; --ls-hero-eyebrow: 0.007em;
+  --fs-hero: 80px;          --lh-hero: 1.05;            --ls-hero: -0.015em;
+  --fs-xxl: 96px;           --lh-xxl: 1.04167;          --ls-xxl: -0.015em;
+  --fs-xxl-eyebrow: 21px;   --lh-xxl-eyebrow: 1;        --ls-xxl-eyebrow: 0.011em;
+  --fs-xxl-copy: 21px;      --lh-xxl-copy: 1.381;       --ls-xxl-copy: 0.011em;
+  --fs-chapter: 64px;       --lh-chapter: 1.0625;       --ls-chapter: -0.009em;
+  --fs-section: 48px;       --lh-section: 1.08349;      --ls-section: -0.003em;
+  --fs-section-link: 17px;  --lh-section-link: 1.235;   --ls-section-link: -0.022em;
+  --fs-body: 17px;          --lh-body: 1.47059;         --ls-body: -0.022em;
+  --fs-caption: 17px;       --lh-caption: 1.235;        --ls-caption: -0.022em;
+  --fs-card-caption: 21px;  --lh-card-caption: 1.19048; --ls-card-caption: 0.011em;
+  --fs-scrub: 80px;         --lh-scrub: 1.05;           --ls-scrub: -0.015em;
+  --fs-step: 64px;
+  --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: 0.007em;
+  --fs-phrase: 40px;        --lh-phrase: 1.1;           --ls-phrase: 0;
+  --fs-tab: 17px;           --lh-tab: 22px;             --ls-tab: -0.022em;
+  --fs-btn-sm: 14px;        --lh-btn-sm: 18px;
+  --fs-btn: 17px;
+  --fs-note: 12px;          --lh-note: 1.33337;         --ls-note: -0.01em;
+  --fs-ribbon: 14px;        --lh-ribbon: 20px;
+  --fs-gnav: 12px;
+  --fs-menu: 28px;
+  --fs-lnav-title: 21px;
+  --fs-index: 12px;
+  --fs-foot: 12px;          --lh-foot: 1.33337;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* ---------- Espacios ---------- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-30: 30px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+  --space-144: 144px;
+  --space-176: 176px;
+
+  --sec-pad: var(--space-144);
+  --sec-pad-reduced: var(--space-120);
+  --hl-pad-top: var(--space-120);
+  --hl-pad-bottom: var(--space-176);
+  --hero-pad: var(--space-64);
+
+  /* ---------- Medidas ---------- */
+  --gnav-h: 44px;
+  --ribbon-h: 72px;
+  --lnav-h: 52px;
+  --top-h: calc(var(--gnav-h) + var(--ribbon-h));
+  --w-frac: 87.5%;
+  --w-text: 980px;
+  --w-wide: 1260px;
+  --w-hero: 1680px;
+  --w-menu: 1024px;
+  --r-card: 28px;
+  --r-pill: 980px;
+  --r-tab: 170px;
+  --r-paddle: 36px;
+  --r-field: 12px;
+  --r-small: 8px;
+  --hl-h: 612px;
+  --hl-ratio: auto;
+  --tile-w: 372px;
+  --tile-w-wide: 696px;
+  --tile-h: 580px;
+  --tile-h-short: 452px;
+  --light-card-w: 344px;
+  --light-card-h: 471px;
+  --paddle: 36px;
+  --pill-h: 56px;
+  --fab: 56px;
+  --icon-index: 56px;
+  --peek: 32px;
+  --seg-cap: 18px;            /* media altura de una pestaña (36px) */
+  --zoom-ratio: 2 / 1;
+  --about-h: 600px;
+  --viewer-btn: 44px;
+  --scrub-h: 350svh;           /* pista de las secciones 3D: 3,5 pantallas */
+  --gutter: max(6.25%, calc((100% - var(--w-wide)) / 2));
+
+  /* ---------- Tiempos y curvas ---------- */
+  --ease-stagger: cubic-bezier(0.6, 0, 0.4, 1);
+  --ease-out-soft: cubic-bezier(0, 0, 0.5, 1);
+  --ease-tab: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-ribbon: cubic-bezier(0.4, 0, 0.6, 1);
+  --dur-fade: 0.9s;
+  --dur-rise: 0.7s;
+  --stagger: 0.15s;
+  --dur-lnav: 0.4s;
+  --dur-hero-in: 0.4s;
+  --dur-hero-zoom: 2.5s;
+  --dur-ribbon: 0.6s;
+  --dur-tab: 0.3s;
+  --dur-content: 250ms;
+  --dur-hover: 0.3s;
+  --dur-paddle: 100ms;
+  --dur-reveal-zoom: 1.2s;
+  --bar-stagger: 0.1s;
+  --dur-viewer: 0.3s;
+  --dur-fab: 0.3s;
+  --dur-acc: 0.3s;
+  --dur-link-in: 0.24s;
+  --link-stagger: 40ms;
+  --dur-dot: 0.3s;
+  --dur-menu: 0.32s;
+  /* Entrada (solo la primera vez por sesión): letras, brillo del &, vuelo del logo al menú y salto con un toque */
+  --ease-vuelo: cubic-bezier(0.7, 0, 0.2, 1);
+  --dur-intro-letra: 0.75s;
+  --dur-intro-brillo: 0.9s;
+  --dur-intro-fondo: 0.9s;
+  --dur-intro-salto: 0.25s;
+
+  /* ---------- Capas ---------- */
+  --z-fab: 40;
+  --z-lnav: 50;
+  --z-intro: 55;               /* el negro de la entrada tapa la página, pero no la barra global (teléfono y WhatsApp siempre a mano) */
+  --z-intro-marca: 65;         /* el logo de la entrada vuela por encima de la barra global hasta su sitio (no recibe toques) */
+  --z-gnav: 60;
+  --z-skip: 100;
+}
+
+/* Tableta: 735 a 1068 */
+@media (max-width: 1068px) {
+  :root {
+    --fs-hero: 64px; --lh-hero: 1.0625; --ls-hero: -0.009em;
+    --fs-hero-eyebrow: 24px; --lh-hero-eyebrow: 1.16667; --ls-hero-eyebrow: 0.009em;
+    --fs-xxl: 64px; --lh-xxl: 1.0625; --ls-xxl: -0.009em;
+    --fs-xxl-eyebrow: 19px; --lh-xxl-eyebrow: 1.05263; --ls-xxl-eyebrow: 0.012em;
+    --fs-xxl-copy: 19px; --lh-xxl-copy: 1.4211; --ls-xxl-copy: 0.012em;
+    --fs-chapter: 48px; --lh-chapter: 1.08349; --ls-chapter: -0.003em;
+    --fs-scrub: 64px; --lh-scrub: 1.0625; --ls-scrub: -0.009em;
+    --fs-step: 48px;
+    --fs-section: 40px; --lh-section: 1.1; --ls-section: 0;
+    --sec-pad: var(--space-120);
+    --sec-pad-reduced: var(--space-96);
+    --hl-pad-top: var(--space-120);
+    --hl-pad-bottom: var(--space-176);
+    --hero-pad: var(--space-48);
+    --w-wide: 100%;
+    --hl-h: auto;
+    --hl-ratio: 14 / 9;
+    --tile-w: 344px;
+    --tile-w-wide: 643px;
+    --tile-h: 536px;
+    --tile-h-short: 416px;
+    --zoom-ratio: 16 / 10;
+    --about-h: 520px;
+  }
+}
+
+/* Móvil: hasta 734 */
+@media (max-width: 734px) {
+  :root {
+    --gnav-h: 48px;
+    --ribbon-h: 72px;
+    --fs-hero: 40px; --lh-hero: 1.1; --ls-hero: 0;
+    --fs-hero-eyebrow: 21px; --lh-hero-eyebrow: 1.19048; --ls-hero-eyebrow: 0.011em;
+    --fs-xxl: 40px; --lh-xxl: 1.1; --ls-xxl: 0;
+    --fs-xxl-eyebrow: 17px; --lh-xxl-eyebrow: 1.05882; --ls-xxl-eyebrow: -0.022em;
+    --fs-xxl-copy: 17px; --lh-xxl-copy: 1.47059; --ls-xxl-copy: -0.022em;
+    --fs-chapter: 40px; --lh-chapter: 1.1; --ls-chapter: 0;
+    --fs-section: 32px; --lh-section: 1.125; --ls-section: 0.004em;
+    --fs-section-link: 14px;
+    --fs-scrub: 40px; --lh-scrub: 1.1; --ls-scrub: 0;
+    --fs-step: 40px;
+    --fs-card-caption: 17px; --lh-card-caption: 1.23536; --ls-card-caption: -0.022em;
+    --fs-card-title: 24px; --lh-card-title: 1.16667; --ls-card-title: 0.009em;
+    --fs-phrase: 28px; --lh-phrase: 1.14286; --ls-phrase: 0.007em;
+    --fs-menu: 24px;
+    --sec-pad: var(--space-96);
+    --sec-pad-reduced: var(--space-80);
+    --hl-pad-top: var(--space-96);
+    --hl-pad-bottom: var(--space-144);
+    --hero-pad: var(--space-24);
+    --hl-ratio: 2 / 3;
+    --tile-w: calc(100% - var(--peek));
+    --tile-w-wide: calc(100% - var(--peek));
+    --tile-h: 408px;
+    --tile-h-short: 316px;
+    --light-card-w: calc(100% - var(--peek));
+    --scrub-h: 250svh;
+    --zoom-ratio: 4 / 5;
+    --icon-index: 48px;
+  }
 }

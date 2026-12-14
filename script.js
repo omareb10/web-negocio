@@ -1,335 +1,183 @@
-/* Rellena la web con los datos de config.js. No hace falta tocar este archivo. */
+/* Karim & Omar Instalaciones · rellena la web con los datos de config.js y mueve las animaciones. No hace falta tocar este archivo. */
 (function () {
+  "use strict";
   const S = window.SITE || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (t = "") => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const use = (id) => `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>`;
-  const slug = (t = "") => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(Boolean)[0] || "area";
+  const movil = matchMedia("(max-width: 734px)");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Iconos de redes sociales ---------- */
-  const ICONS = {
-    instagram: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/>',
-    facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
-    tiktok: '<path d="M9 12a4 4 0 1 0 4 4V2c.5 2.5 2.5 4.5 5 5"/>',
-    google: '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
-  };
-  const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.google}</svg>`;
+  /* =========================================================
+     Entrada: solo la primera vez por sesión (el <head> pone .entrada en <html> si toca;
+     con ?entrada en la dirección se ve siempre).
+     Las letras y el brillo del & entran solos con CSS; cuando el brillo termina, el logo vuela
+     con FLIP (solo transform) a su sitio en el menú mientras se funde el negro y entra la portada.
+     Si la pestaña se abre sin estar a la vista (en segundo plano, o mientras el navegador aún
+     viene de otro escritorio), la entrada espera quieta (.entrada-espera) y empieza al verse.
+     Un toque, una tecla, la rueda o deslizar la saltan: todo acaba en un cuarto de segundo.
+     ========================================================= */
+  (function entrada() {
+    if (!root.classList.contains("entrada")) { $$(".intro").forEach((el) => el.remove()); return; }
+    const capas = [$("#intro-fondo"), $("#intro")], marca = $("#intro-marca"), destino = $("#gnav-marca");
+    const EVENTOS = ["pointerdown", "keydown", "wheel", "touchmove"];
+    let fase = 0, espera = 0, empezada = false, y0 = 0; // fase: 0 letras · 1 vuelo · 2 saltando · 3 terminada
+    const fin = () => {
+      if (fase === 3) return;
+      fase = 3; clearTimeout(espera);
+      EVENTOS.forEach((e) => removeEventListener(e, saltar, true));
+      removeEventListener("scroll", saltar);
+      document.removeEventListener("visibilitychange", vista);
+      root.classList.remove("entrada", "entrada-sale", "entrada-rapida", "entrada-espera");
+      capas.forEach((el) => el && el.remove());
+    };
+    function saltar(e) {
+      if (fase >= 2) return;
+      // una tecla sola de las que acompañan a otras (mayúsculas, cmd…) no cuenta; un «scroll» sin moverse, tampoco
+      if (e && e.type === "keydown" && /^(Shift|Control|Alt|Meta|CapsLock|Fn|Dead)$/.test(e.key)) return;
+      if (e && e.type === "scroll" && Math.abs(scrollY - y0) < 4) return;
+      fase = 2; clearTimeout(espera);
+      root.classList.add("entrada-sale", "entrada-rapida"); root.classList.remove("entrada", "entrada-espera");
+      espera = setTimeout(fin, 260);
+    }
+    function volar() {
+      if (fase !== 0) return;
+      try {
+        const a = marca.getBoundingClientRect(), b = destino && destino.getBoundingClientRect();
+        // sin sitio visible al que volar (página ya bajada, menú oculto): se funde y listo
+        if (!b || !b.width || !a.width || b.bottom <= 0 || !marca.animate) { saltar(); return; }
+        fase = 1;
+        root.classList.add("entrada-sale"); root.classList.remove("entrada");
+        const vuelo = marca.animate(
+          [{ transform: "none" }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})` }],
+          { duration: 850, easing: "cubic-bezier(0.7, 0, 0.2, 1)", fill: "forwards" });
+        // el logo se queda un instante encima del suyo, mientras termina de entrar el texto de la portada
+        vuelo.onfinish = () => { if (fase === 1) espera = setTimeout(fin, 200); };
+        vuelo.oncancel = fin;
+      } catch (e) { fin(); }
+    }
+    // Arranca con la pestaña a la vista: las animaciones de CSS empiezan (o siguen) desde el principio
+    function arrancar() {
+      if (empezada || fase === 3) return;
+      empezada = true; y0 = scrollY;
+      root.classList.remove("entrada-espera");
+      EVENTOS.forEach((e) => addEventListener(e, saltar, { capture: true, passive: true }));
+      addEventListener("scroll", saltar, { passive: true }); // también si se baja con la barra de desplazamiento
+      $(".intro__brillo", marca)?.addEventListener("animationend", () => { clearTimeout(espera); espera = setTimeout(volar, 60); }, { once: true });
+      espera = setTimeout(volar, 3000); // por si el brillo no llega a terminar
+    }
+    // Se ve: arranca. Se oculta a medias (otra pestaña, otra app): se termina y queda la portada.
+    function vista() {
+      if (document.visibilityState === "visible") arrancar();
+      else if (empezada) fin();
+    }
+    if (!marca) { fin(); return; }
+    document.addEventListener("visibilitychange", vista);
+    if (document.visibilityState === "visible") arrancar(); else root.classList.add("entrada-espera");
+  })();
 
-  /* ---------- SEO (el título de la pestaña se queda el del HTML) ---------- */
+  /* =========================================================
+     Datos de config.js
+     ========================================================= */
   if (S.nombre) $('meta[property="og:title"]')?.setAttribute("content", S.nombre);
   if (S.descripcion) {
     $('meta[name="description"]')?.setAttribute("content", S.descripcion);
     $('meta[property="og:description"]')?.setAttribute("content", S.descripcion);
   }
-
-  /* ---------- Textos simples ---------- */
   const formato = { direccion: (v) => v.replace(/\s*·\s*/g, ", ") };
   $$("[data-text]").forEach((el) => {
     const k = el.dataset.text; const v = S[k] == null ? "" : String(S[k]);
-    el.textContent = formato[k] ? formato[k](v) : v;
+    if (v) el.textContent = formato[k] ? formato[k](v) : v;
   });
-  // El teléfono grande, en grupos de cifras (cada grupo entra por separado)
-  $$("[data-grupos]").forEach((el) => {
-    el.innerHTML = String(S[el.dataset.grupos] || "").split(/\s+/).filter(Boolean).map((g) => `<span class="digits">${esc(g)}</span>`).join(" ");
-  });
-  // Oculta datos de contacto que no se hayan rellenado (email, dirección…)
   ["email", "direccion"].forEach((k) => {
     if (!S[k]) $$(`[data-text="${k}"]`).forEach((el) => (el.closest("li") || el).remove());
   });
-  $$("[data-hide-if-empty]").forEach((el) => { if (!S[el.dataset.hideIfEmpty]) el.remove(); });
 
-  $$("[data-logo]").forEach((el) => {
-    el.innerHTML = S.logoImagen ? `<img src="${esc(S.logoImagen)}" alt="${esc(S.nombre)}" width="46" height="46">` : esc(S.logoTexto || (S.nombre || "N")[0]);
-  });
+  // Subtítulo junto al logo y al nombre (si se deja vacío en config.js, se esconde)
+  $$("[data-subtitulo]").forEach((el) => { if (S.subtitulo) el.textContent = S.subtitulo; else el.hidden = true; });
 
-  /* ---------- Enlaces de contacto ---------- */
+  // Nombre en la barra local, junto al logo (en pantallas pequeñas solo se ve el logo; el nombre lo sigue leyendo el lector de pantalla)
+  const largo = $("[data-nombre-corto] .lnav__long");
+  if (largo && S.nombre) largo.textContent = S.nombre;
+
   const tel = (S.telefono || "").replace(/[^\d+]/g, "");
   const waMsg = encodeURIComponent(`Hola ${S.nombre || ""}, me gustaría pedir información.`);
   $$("[data-tel]").forEach((a) => {
+    if (!tel) return;
     a.href = `tel:${tel}`;
-    if (a.hasAttribute("aria-label")) a.setAttribute("aria-label", `Llamar al ${S.telefono || ""}`);
+    if (a.hasAttribute("aria-label")) a.setAttribute("aria-label", `Llamar al ${S.telefono}`);
   });
-  $$("[data-mail]").forEach((a) => (a.href = `mailto:${S.email}`));
+  $$("[data-mail]").forEach((a) => { if (S.email) a.href = `mailto:${S.email}`; else (a.closest("li") || a).remove(); });
   $$("[data-whatsapp]").forEach((a) => {
-    if (S.whatsapp) a.href = `https://wa.me/${S.whatsapp}?text=${waMsg}`;
-    else a.remove();
+    // data-wa-msg: mensaje ya escrito para ese botón (p. ej. «Hola, quería pedir presupuesto de fontanería.»)
+    if (S.whatsapp) a.href = `https://wa.me/${S.whatsapp}?text=${a.dataset.waMsg ? encodeURIComponent(a.dataset.waMsg) : waMsg}`;
+    else (a.closest("li") || a).remove();
   });
 
-  /* ---------- Fotos de portada y de "Nosotros" ---------- */
-  const foto = (img, src, alt) => {
-    if (!img) return;
-    if (src && img.getAttribute("src") !== src) { img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src; }
-    if (alt) img.alt = alt;
-  };
-  foto($("[data-hero-img]"), S.imagenHero, S.imagenHeroAlt);
-  foto($("[data-about-img]"), S.imagenNosotros, S.imagenNosotrosAlt);
-
-  // Los años de la portada salen de la cifra de experiencia
-  const anos = (S.cifras || []).map((c) => /años/i.test(c.texto || "") && String(c.valor).match(/\d+/)).find(Boolean);
-  if (anos) $$("[data-anos]").forEach((el) => (el.textContent = anos[0]));
-  else { const lead = $(".hero__lead"); if (lead) lead.textContent = S.zona ? `Trabajamos en ${S.zona}.` : ""; }
-
-  /* ---------- Listas ---------- */
   const fill = (name, html) => { const el = $(`[data-list="${name}"]`); if (el) el.innerHTML = html; };
-  const showIfData = (id, arr) => {
-    const has = Array.isArray(arr) && arr.length > 0;
-    const sec = document.getElementById(id);
-    if (has) { if (sec) sec.hidden = false; $$(`[data-section-link="${id}"]`).forEach((a) => (a.hidden = false)); }
-    else { sec?.remove(); $$(`[data-section-link="${id}"]`).forEach((a) => a.remove()); }
-    return has;
-  };
-
-  if (!(S.cifras || []).length) $(".facts")?.remove();
-  fill("cifras", (S.cifras || []).map((c, i) => {
-    const m = String(c.valor).match(/^(\D*)(\d+)(\D*)$/);
-    const valor = i === 0 && m
-      ? `<span class="visually-hidden">${esc(c.valor)}</span><span aria-hidden="true" data-count="${m[2]}" data-prefix="${esc(m[1])}" data-suffix="${esc(m[3])}">${esc(c.valor)}</span>`
-      : esc(c.valor);
-    return `<div class="fact${i === 0 ? " fact--lead" : ""}"><strong>${valor}</strong><span>${esc(c.texto)}</span></div>`;
-  }).join(""));
-
-  $(".services__track")?.style.setProperty("--n", (S.servicios || []).length || 1);
-  fill("servicios-indice", (S.servicios || []).map((s, i) => `<li data-area="${slug(s.titulo)}" style="--i: ${i}">${esc(s.titulo)}</li>`).join(""));
-  fill("servicios", (S.servicios || []).map((s, i) => `
-    <article class="area" data-area="${slug(s.titulo)}" style="--i: ${i}">
-      <h3 class="area__title">${esc(s.titulo)}</h3>
-      <ul class="area__list">${(s.trabajos || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    </article>`).join(""));
-  fill("confianza", (S.confianza || []).map((c) => `<li data-tilt><h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p></li>`).join(""));
   fill("servicios-select", ['<option value="">Selecciona una opción</option>']
     .concat((S.servicios || []).map((s) => `<option>${esc(s.titulo)}</option>`), "<option>Otro</option>").join(""));
-  fill("ventajas", (S.ventajas || []).map((v) => `<li>${use("i-check")}<span>${esc(v)}</span></li>`).join(""));
-  fill("pasos", (S.pasos || []).map((p) => `<li class="step"><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></li>`).join(""));
 
-  if (showIfData("precios", S.precios)) {
-    fill("precios", S.precios.map((p) => `
-      <div class="plan${p.destacado ? " plan--featured" : ""}">
-        <h3>${esc(p.nombre)}</h3>
-        <p class="plan__price">${esc(p.precio)}</p>
-        <ul>${(p.incluye || []).map((i) => `<li>${use("i-check")}<span>${esc(i)}</span></li>`).join("")}</ul>
-        <a href="#contacto" class="btn ${p.destacado ? "btn--primary" : "btn--ghost"} btn--block">Solicitar</a>
-      </div>`).join(""));
-  }
+  $$("[data-maps]").forEach((a) => {
+    const q = S.googleMapsQuery || S.direccion;
+    if (q) a.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  });
+  $$("[data-open-form]").forEach((a) => { a.href = S.email ? `mailto:${S.email}` : "#contacto"; });
 
-  if (showIfData("opiniones", S.opiniones)) {
-    fill("opiniones", S.opiniones.map((o) => `
-      <figure class="review">
-        <p class="review__stars" aria-label="${o.estrellas || 5} de 5 estrellas">${"★".repeat(o.estrellas || 5)}${"☆".repeat(5 - (o.estrellas || 5))}</p>
-        <blockquote><p>“${esc(o.texto)}”</p></blockquote>
-        <figcaption><strong>${esc(o.nombre)}</strong></figcaption>
-      </figure>`).join(""));
-  }
-
-  /* ---------- Galería "Trabajos realizados" ---------- */
-  // Con transiciones de vista (si el navegador las tiene y no se ha pedido menos movimiento)
-  const conTransicion = (cambio) => {
-    if (typeof document.startViewTransition !== "function" || reduce.matches) { cambio(); return null; }
-    return document.startViewTransition(cambio);
+  // Galería de trabajos y preguntas: salen de config.js. El HTML trae la misma versión para que se vea sin JS.
+  const conClave = (pie = "", clave = "") => {
+    if (!clave) return esc(pie);
+    const i = pie.toLowerCase().indexOf(clave.toLowerCase());
+    if (i < 0) return `<strong>${esc(clave)}.</strong> ${esc(pie)}`;
+    return `${esc(pie.slice(0, i))}<strong>${esc(pie.slice(i, i + clave.length))}</strong>${esc(pie.slice(i + clave.length))}`;
   };
-  if (typeof document.startViewTransition === "function" && !reduce.matches) document.documentElement.classList.add("vt");
-
-  if (showIfData("trabajos", S.trabajos)) {
-    const obras = S.trabajos;
-    const NO_DESTACAR = /bano-mampara-negra/; // IMG_9353: solo en la galería, nunca destacada ni más grande que las demás
-    const cats = (S.categoriasTrabajos || []).filter((c) => obras.some((o) => o.categoria === c.id));
-    fill("trabajos-filtros", [{ id: "todos", nombre: "Todos" }].concat(cats).map((c, i) =>
-      `<button type="button" class="filter" data-filter="${esc(c.id)}" aria-pressed="${i === 0}">${esc(c.nombre)}</button>`).join(""));
-    fill("trabajos", obras.map((o, i) => {
-      const w = o.ancho || 760; const h = o.alto || 570; const ancha = w > h;
-      const gw = ancha ? 1800 : Math.round((1800 * w) / h);
-      return `
-      <li class="work${ancha ? " work--wide" : ""}" data-cat="${esc(o.categoria)}" data-i="${i}">
-        <a class="work__btn" data-tilt href="${esc(o.archivo)}-g.webp" aria-label="Ampliar foto: ${esc(o.pie)}">
-          <img src="${esc(o.archivo)}-m.webp" srcset="${esc(o.archivo)}-m.webp ${w}w, ${esc(o.archivo)}-g.webp ${gw}w" sizes="${ancha ? "(min-width: 52rem) min(1232px, 90vw), 92vw" : "(min-width: 52rem) 30vw, 46vw"}" alt="${esc(o.alt || o.pie)}" width="${w}" height="${h}" loading="lazy" decoding="async">
-        </a>
-        <p class="work__cap">${esc(o.pie)}</p>
-      </li>`;
-    }).join(""));
-
-    const gallery = $(".gallery");
-    const items = $$(".work");
-    const visibles = () => items.filter((li) => !li.hidden);
-
-    // Sin huecos sueltos: en el ordenador van de tres en tres (las apaisadas, a lo ancho);
-    // si sobran fotos, las últimas van de dos en dos. En el móvil, si quedan impares, una va a lo ancho.
-    const equilibrar = () => {
-      const sueltas = visibles().filter((li) => !li.classList.contains("work--wide"));
-      items.forEach((li) => li.classList.remove("work--half", "work--lead"));
-      const resto = sueltas.length % 3;
-      if (sueltas.length === 1 || resto === 2) sueltas.slice(-2).forEach((li) => li.classList.add("work--half"));
-      else if (resto === 1) sueltas.slice(-4).forEach((li) => li.classList.add("work--half"));
-      if (sueltas.length % 2 === 1) sueltas.find((li) => !NO_DESTACAR.test(obras[+li.dataset.i].archivo))?.classList.add("work--lead");
-    };
-    // Cada columna llega un poco después que la anterior
-    const escalonar = () => {
-      const ancho = gallery.clientWidth || 1;
-      visibles().forEach((li) => {
-        const col = Math.min(2, Math.floor(((li.offsetLeft - gallery.offsetLeft) / ancho) * (innerWidth > 832 ? 3 : 2) + 0.05));
-        li.style.setProperty("--d", li.classList.contains("work--wide") ? 0 : col);
-      });
-    };
-    equilibrar(); escalonar();
-    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(escalonar, 150); });
-
-    // Filtros: las fotos que se quedan se deslizan a su nuevo sitio; las demás se desvanecen
-    $$(".filter").forEach((b) => b.addEventListener("click", () => {
-      if (b.getAttribute("aria-pressed") === "true") return;
-      $$(".filter").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      items.forEach((li, i) => (li.style.viewTransitionName = `obra-${i}`));
-      const t = conTransicion(() => {
-        items.forEach((li) => { li.hidden = b.dataset.filter !== "todos" && li.dataset.cat !== b.dataset.filter; });
-        equilibrar(); escalonar();
-      });
-      const limpiar = () => items.forEach((li) => (li.style.viewTransitionName = ""));
-      t ? t.finished.finally(limpiar) : limpiar();
-    }));
-
-    // Visor: la miniatura crece hasta la foto grande. Escape, la X o tocar fuera lo cierran; flechas para pasar de foto.
-    const lb = document.getElementById("lightbox");
-    const lbImg = new Image(); lbImg.id = "lb-img"; lbImg.decoding = "async";
-    lb.querySelector(".lightbox__fig").prepend(lbImg);
-    const lbCap = document.getElementById("lb-cap");
-    let actual = 0;
-    const grande = (li) => `${obras[+li.dataset.i].archivo}-g.webp`;
-    const precargar = (src) => { const im = new Image(); im.src = src; return Promise.race([im.decode().catch(() => {}), new Promise((r) => setTimeout(r, 450))]); };
-    const mostrar = (li) => {
-      const o = obras[+li.dataset.i];
-      actual = visibles().indexOf(li);
-      lbImg.src = grande(li);
-      lbImg.alt = o.alt || o.pie;
-      lbCap.textContent = o.pie;
-    };
-    const enPantalla = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
-    const abrir = async (li) => {
-      const mini = li.querySelector(".work__btn");
-      await precargar(grande(li));
-      mini.style.viewTransitionName = "foto";
-      const t = conTransicion(() => {
-        mini.style.viewTransitionName = "";
-        mostrar(li);
-        lbImg.style.viewTransitionName = "foto";
-        lb.showModal();
-      });
-      const fin = () => (lbImg.style.viewTransitionName = "");
-      t ? t.finished.finally(fin) : fin();
-    };
-    const cerrar = () => {
-      if (!lb.open) return;
-      const mini = visibles()[actual]?.querySelector(".work__btn");
-      if (!mini || !enPantalla(mini)) { lb.close(); return; }
-      lbImg.style.viewTransitionName = "foto";
-      const t = conTransicion(() => {
-        lbImg.style.viewTransitionName = "";
-        lb.close();
-        mini.style.viewTransitionName = "foto";
-      });
-      const fin = () => (mini.style.viewTransitionName = "");
-      t ? t.finished.finally(fin) : fin();
-    };
-    const mover = async (d) => {
-      const v = visibles(); if (!v.length) return;
-      const li = v[(actual + d + v.length) % v.length];
-      await precargar(grande(li));
-      lbImg.style.viewTransitionName = "foto";
-      const t = conTransicion(() => mostrar(li));
-      const fin = () => (lbImg.style.viewTransitionName = "");
-      t ? t.finished.finally(fin) : fin();
-    };
-    items.forEach((li) => li.querySelector(".work__btn").addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
-      e.preventDefault(); abrir(li);
-    }));
-    document.getElementById("lb-close").addEventListener("click", cerrar);
-    document.getElementById("lb-prev").addEventListener("click", () => mover(-1));
-    document.getElementById("lb-next").addEventListener("click", () => mover(1));
-    lb.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(); });
-    lb.addEventListener("click", (e) => { if (e.target === lb || e.target.classList.contains("lightbox__stage")) cerrar(); });
-    lb.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") mover(-1);
-      if (e.key === "ArrowRight") mover(1);
-    });
-    lb.addEventListener("close", () => { lbImg.removeAttribute("src"); });
-  }
-
-  /* ---------- Inclinación con el ratón y, en el móvil, con el giroscopio ---------- */
-  const inclinar = (el, x, y) => {
-    el.style.setProperty("--mx", x.toFixed(3)); el.style.setProperty("--my", y.toFixed(3));
+  const tileTrabajo = (t) => {
+    const ancha = (t.ancho || 0) > (t.alto || 0);
+    const m = `${t.archivo}-m.webp`; const g = `${t.archivo}-g.webp`;
+    return `<li class="tile work${ancha ? " tile--wide" : ""}" data-cat="${esc(t.categoria)}"><figure>`
+      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, ${ancha ? 696 : 372}px" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /><span class="work__plus" aria-hidden="true"><svg class="work__icon"><use href="#i-plus" /></svg></span></a>`
+      + `<figcaption class="tile__cap">${conClave(t.pie, t.clave)}</figcaption></figure></li>`;
   };
-  if (!reduce.matches && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    $$("[data-tilt]").forEach((el) => {
-      let raf = 0;
-      el.addEventListener("pointermove", (e) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const r = el.getBoundingClientRect();
-          el.classList.add("is-tilting");
-          inclinar(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
-        });
-      });
-      el.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); el.classList.remove("is-tilting"); inclinar(el, 0, 0); });
-    });
-  } else if (!reduce.matches && "DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
-    // Solo donde el navegador lo da sin pedir permiso (Android). En iPhone no se pide nada.
-    const fotos = $$(".gallery [data-tilt]");
-    const cerca = new Set(); let raf = 0; let escuchando = false;
-    const alGirar = (e) => {
-      if (e.gamma == null || e.beta == null) return;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const x = Math.max(-0.5, Math.min(0.5, e.gamma / 40));
-        const y = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 40));
-        cerca.forEach((el) => inclinar(el, x, y));
-      });
-    };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => (en.isIntersecting ? cerca.add(en.target) : (cerca.delete(en.target), inclinar(en.target, 0, 0))));
-      if (cerca.size && !escuchando) { addEventListener("deviceorientation", alGirar); escuchando = true; }
-      if (!cerca.size && escuchando) { removeEventListener("deviceorientation", alGirar); escuchando = false; }
-    });
-    fotos.forEach((el) => io.observe(el));
-  }
-
-  const tipo = (t) => String(t || "").replace(/(\w)'(\w)/g, "$1’$2");
-  fill("faq", (S.faq || []).map((f, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(tipo(f.p))}<span class="faq__icon" aria-hidden="true"></span></summary><p>${esc(tipo(f.r))}</p></details>`).join(""));
-
-  // Horario (resalta el día de hoy si coincide). "Lunes – Viernes" se escribe "Lunes a viernes".
-  const dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  const hoy = new Date().getDay();
-  const esHoy = (txt) => {
-    const t = txt.toLowerCase();
-    const rango = t.split(/[–-]/).map((x) => dias.indexOf(x.trim()));
-    if (rango.length === 2 && rango[0] >= 0 && rango[1] >= 0) {
-      const [a, b] = rango; return a <= b ? hoy >= a && hoy <= b : hoy >= a || hoy <= b;
+  const quitarSeccion = (id) => {
+    $(`#${id}`)?.remove();
+    $$(`a[href="#${id}"]`).forEach((a) => (a.closest("li") || a).remove());
+  };
+  if (Array.isArray(S.trabajos)) {
+    if (!S.trabajos.length) quitarSeccion("trabajos");
+    else {
+      fill("trabajos", S.trabajos.map(tileTrabajo).join(""));
+      const usadas = new Set(S.trabajos.map((t) => t.categoria));
+      const cats = (S.categoriasTrabajos || []).filter((c) => usadas.has(c.id));
+      const filtros = $('[data-list="filtros"]');
+      if (cats.length < 2) $('[data-seg="trabajos"]')?.remove(); // con una sola categoría, el filtro sobra
+      else if (filtros) {
+        filtros.innerHTML = '<span class="seg__glider" aria-hidden="true"><span class="seg__l"></span><span class="seg__m"></span><span class="seg__r"></span></span>'
+          + [{ id: "todos", nombre: "Todos" }, ...cats].map((c, i) => `<button class="seg__tab" type="button" data-filtro="${esc(c.id)}" aria-pressed="${i === 0}">${esc(c.nombre)}</button>`).join("");
+      }
     }
-    return t.includes(dias[hoy]);
-  };
-  const conA = (t) => String(t).replace(/\s*[–—-]\s*/g, " a ");
-  const frase = (t) => { const s = conA(t); return s.charAt(0) + s.slice(1).toLowerCase(); };
-  fill("horario", (S.horario || []).map((h) => `<tr${esHoy(h.dias) ? ' class="is-today"' : ""}><td>${esc(frase(h.dias))}</td><td>${esc(conA(h.horas))}</td></tr>`).join(""));
+  }
+  if (Array.isArray(S.faq)) {
+    if (!S.faq.length) quitarSeccion("preguntas");
+    else fill("faq", S.faq.map((f, i) => `<div class="faq__item"><h3 class="faq__q"><button type="button" id="faq-q${i + 1}" aria-controls="faq-a${i + 1}" aria-expanded="true"><span>${esc(f.p)}</span><svg class="faq__plus" aria-hidden="true"><use href="#i-plus" /></svg></button></h3><div class="faq__a" id="faq-a${i + 1}"><div class="faq__inner"><p>${esc(f.r)}</p></div></div></div>`).join(""));
+  }
 
-  // Mapa
-  const map = $("[data-map]");
-  if (S.googleMapsQuery && map) {
-    map.innerHTML = `<iframe title="Mapa: cómo llegar al taller" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      src="https://www.google.com/maps?q=${encodeURIComponent(S.googleMapsQuery)}&output=embed"></iframe>`;
-  } else map?.remove();
+  const yearEl = $("#year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // Redes
-  const soc = $("[data-socials]");
-  if (soc) soc.innerHTML = Object.entries(S.redes || {}).filter(([, url]) => url)
-    .map(([red, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(red)}">${icon(red)}</a>`).join("");
+  // Los años de experiencia salen de la cifra de config.js ("+26 años de experiencia")
+  const anos = (S.cifras || []).map((c) => /años/i.test(c.texto || "") && String(c.valor).match(/\d+/)).find(Boolean);
+  if (anos) $$("[data-anos]").forEach((el) => (el.textContent = anos[0]));
 
   /* ---------- Datos estructurados (SEO local), solo con datos reales ---------- */
-  const ldEl = document.getElementById("ld-negocio");
+  const ldEl = $("#ld-negocio");
   if (ldEl) {
     const [calle, resto = ""] = String(S.direccion || "").split(/\s*·\s*/);
     const cp = resto.match(/(\d{5})\s+([^(]+?)\s*(?:\(([^)]+)\))?$/);
     const ld = {
       "@context": "https://schema.org",
       "@type": ["Electrician", "Plumber", "HVACBusiness"],
-      name: S.nombre, description: S.descripcion,
+      name: S.nombre, alternateName: S.nombreCorto || undefined, description: S.descripcion,
       telephone: S.telefono ? (/^\+/.test(S.telefono) ? S.telefono : `+34 ${S.telefono}`) : undefined,
       email: S.email || undefined,
       address: S.direccion ? { "@type": "PostalAddress", streetAddress: calle, postalCode: cp?.[1], addressLocality: cp?.[2] || S.ciudad, addressRegion: cp?.[3], addressCountry: "ES" } : undefined,
@@ -345,75 +193,646 @@
     ldEl.textContent = JSON.stringify(ld);
   }
 
-  /* ---------- Interacción ---------- */
-  document.getElementById("year").textContent = new Date().getFullYear();
+  /* =========================================================
+     Cabecera: medidas, menú del móvil y barra local
+     ========================================================= */
+  const gnav = $("#gnav"); const ribbon = $("#ribbon"); const lnav = $("#lnav"); const fab = $("#fab");
+  const hero = $("#inicio");
 
   // Menú del móvil
-  const header = document.getElementById("header");
-  const burger = document.getElementById("burger");
-  const setNav = (open) => {
-    header.classList.toggle("nav-open", open);
+  const burger = $("#burger");
+  const links = $$("#gnav-links li");
+  links.forEach((li, i) => li.style.setProperty("--i", i));
+  const setMenu = (open) => {
+    gnav.classList.toggle("is-open", open);
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    root.style.overflow = open ? "hidden" : "";
   };
-  burger.addEventListener("click", () => setNav(!header.classList.contains("nav-open")));
-  $$("#nav a").forEach((a) => a.addEventListener("click", () => setNav(false)));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && header.classList.contains("nav-open")) { setNav(false); burger.focus(); } });
-  document.addEventListener("click", (e) => { if (header.classList.contains("nav-open") && !header.contains(e.target)) setNav(false); });
+  burger?.addEventListener("click", () => setMenu(!gnav.classList.contains("is-open")));
+  $$("#gnav-links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  movil.addEventListener("change", () => setMenu(false));
 
-  const legal = document.getElementById("legal");
-  $$("[data-open-legal]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); legal.showModal(); }));
+  // Desplegable "Servicios" de la barra local (móvil)
+  const lToggle = $("#lnav-toggle"); const lDrop = $("#lnav-drop");
+  $$("li", lDrop).forEach((li, i) => li.style.setProperty("--i", i));
+  const setDrop = (open) => {
+    if (!lToggle) return;
+    lToggle.setAttribute("aria-expanded", String(open));
+    lDrop.hidden = !open;
+  };
+  lToggle?.addEventListener("click", () => setDrop(lToggle.getAttribute("aria-expanded") !== "true"));
+  $$("a", lDrop).forEach((a) => a.addEventListener("click", () => setDrop(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (gnav.classList.contains("is-open")) { setMenu(false); burger.focus(); }
+    if (lToggle?.getAttribute("aria-expanded") === "true") { setDrop(false); lToggle.focus(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (lToggle?.getAttribute("aria-expanded") === "true" && !lnav.contains(e.target)) setDrop(false);
+  });
 
-  // Los años de experiencia cuentan hasta la cifra real cuando aparecen en pantalla
-  const contadores = $$("[data-count]");
-  if (contadores.length && !reduce.matches && "IntersectionObserver" in window) {
-    const texto = (el, n) => (el.textContent = `${el.dataset.prefix || ""}${n}${el.dataset.suffix || ""}`);
-    const contar = (el) => {
-      const fin = +el.dataset.count; const t0 = performance.now(); const dur = 1500;
-      const paso = (t) => {
-        const p = Math.min(1, (t - t0) / dur);
-        texto(el, Math.round(fin * (1 - Math.pow(1 - p, 4))));
-        if (p < 1) requestAnimationFrame(paso);
-      };
-      requestAnimationFrame(paso);
-    };
+  /* =========================================================
+     Medidas de la página (se recalculan al cambiar de tamaño)
+     ========================================================= */
+  const M = { umbralNav: 0, finHero: 0, claros: [], apartar: [], vh: innerHeight, lnavH: 52 };
+  const docTop = (el) => el.getBoundingClientRect().top + scrollY;
+  const medir = () => {
+    M.vh = innerHeight;
+    M.lnavH = lnav.offsetHeight || 52;
+    const topH = gnav.offsetHeight + ribbon.offsetHeight;
+    root.style.setProperty("--top-h", `${topH}px`);
+    M.finHero = hero ? docTop(hero) + hero.offsetHeight : topH;
+    // Ordenador y tableta: la barra local entra al dejar atrás la portada. Móvil: en cuanto se va la barra global,
+    // para que llamar y WhatsApp estén siempre a mano.
+    M.umbralNav = movil.matches ? topH : M.finHero - M.lnavH;
+    M.claros = $$(".section--light, .section--index, .foot").map((s) => [docTop(s), docTop(s) + s.offsetHeight]);
+    M.apartar = $$("[data-fab-avoid]").map((el) => [docTop(el), docTop(el) + el.offsetHeight]);
+    onScroll();
+  };
+
+  /* =========================================================
+     Al hacer scroll: barra local, WhatsApp flotante y escenas
+     ========================================================= */
+  const escenas = []; // { activa, actualizar(dt) } se registran más abajo, por sección
+  let pendiente = false;
+  const tick = () => {
+    pendiente = false;
+    const y = scrollY;
+    const visible = y > M.umbralNav;
+    lnav.classList.toggle("is-shown", visible);
+    if (!visible && lToggle?.getAttribute("aria-expanded") === "true") setDrop(false);
+    const sonda = y + M.lnavH / 2;
+    lnav.classList.toggle("is-light", M.claros.some(([a, b]) => sonda >= a && sonda < b));
+    fab?.classList.toggle("is-shown", y > M.finHero - M.vh * 0.5);
+    const abajo = y + M.vh;
+    fab?.classList.toggle("is-raised", M.apartar.some(([a, b]) => a < abajo - 24 && b > abajo - 140));
+    if (abajo >= root.scrollHeight - 2) revelarTodo();
+  };
+  function onScroll() { if (!pendiente) { pendiente = true; requestAnimationFrame(tick); } }
+  addEventListener("scroll", onScroll, { passive: true });
+
+  // Bucle de animación de las escenas ligadas al scroll (lerp 0,1 por fotograma)
+  let enMarcha = false;
+  const bucle = () => {
+    let seguir = false;
+    for (const e of escenas) if (e.activa && e.paso()) seguir = true;
+    enMarcha = seguir;
+    if (seguir) requestAnimationFrame(bucle);
+  };
+  const despertar = () => { if (!enMarcha) { enMarcha = true; requestAnimationFrame(bucle); } };
+  addEventListener("scroll", despertar, { passive: true });
+  const nuevaEscena = (el, paso, alCambiar) => {
+    const e = { el, paso, activa: false };
+    escenas.push(e);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => { e.activa = en.isIntersecting; if (alCambiar) alCambiar(e.activa); if (e.activa) despertar(); }, { rootMargin: "50% 0px 50% 0px" }).observe(el);
+    } else e.activa = true;
+    return e;
+  };
+
+  /* =========================================================
+     Aparición escalonada (StaggeredFadeIn) y animaciones de una vez
+     ========================================================= */
+  const grupos = $$("[data-stagger]");
+  grupos.forEach((g) => $$(".fx", g).forEach((el, i) => el.style.setProperty("--i", i)));
+  const entrar = (g) => {
+    if (g.classList.contains("is-in")) return;
+    const fx = $$(".fx", g);
+    fx.forEach((el) => (el.style.willChange = "opacity, transform"));
+    g.classList.add("is-in");
+    setTimeout(() => fx.forEach((el) => (el.style.willChange = "")), (fx.length - 1) * 150 + 1000);
+  };
+  const unaVez = [
+    { sel: "[data-reveal]", clase: "reveal", margen: "0px 0px -15% 0px" },
+    { sel: "[data-animate]", clase: "animate", margen: "0px 0px -30% 0px" },
+  ];
+  function revelarTodo() {
+    const enPantalla = (el) => el.getBoundingClientRect().top < innerHeight;
+    grupos.filter(enPantalla).forEach(entrar);
+    unaVez.forEach(({ sel, clase }) => $$(sel).filter(enPantalla).forEach((el) => el.classList.add(clase)));
+  }
+  if (reduce.matches || !("IntersectionObserver" in window)) {
+    grupos.forEach((g) => g.classList.add("is-in"));
+    unaVez.forEach(({ sel, clase }) => $$(sel).forEach((el) => el.classList.add(clase)));
+  } else {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { contar(e.target); io.unobserve(e.target); }
-    }), { threshold: 0.6 });
-    contadores.forEach((el) => {
-      if (el.getBoundingClientRect().bottom > innerHeight) { texto(el, 0); io.observe(el); }
+      if (e.isIntersecting) { entrar(e.target); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -22% 0px" });
+    grupos.forEach((g) => io.observe(g));
+    unaVez.forEach(({ sel, clase, margen }) => {
+      const o = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add(clase); o.unobserve(e.target); }
+      }), { rootMargin: margen });
+      $$(sel).forEach((el) => o.observe(el));
     });
   }
 
-  // Llamar y WhatsApp siempre a mano. La barra del móvil solo se aparta mientras se ven enteros los botones
-  // de la portada o mientras escribes en el formulario. El botón flotante del ordenador se aparta cuando
-  // asoma otro botón de WhatsApp, el formulario o el pie, para no taparlos.
-  const quick = $(".quick"); const fab = $(".fab"); const form = document.getElementById("form");
-  if ("IntersectionObserver" in window) {
-    const heroActions = $(".hero__card .actions");
-    const apartan = $$(".hero__card .actions, .more [data-whatsapp], .call [data-whatsapp], #form, .footer");
-    const asoman = new Set(); let heroVisto = false; let escribiendo = false;
-    const sync = () => {
-      quick?.classList.toggle("is-tucked", heroVisto || escribiendo);
-      fab?.classList.toggle("is-tucked", asoman.size > 0);
-    };
-    const top = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue("--top-h"), 10) || 72;
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.target === heroActions) heroVisto = e.intersectionRatio > 0.98;
-      e.isIntersecting ? asoman.add(e.target) : asoman.delete(e.target);
-      sync();
-    }), { threshold: [0, 0.5, 0.99, 1], rootMargin: `-${top()}px 0px 0px 0px` });
-    apartan.forEach((el) => io.observe(el));
-    form?.addEventListener("focusin", (e) => { if (e.target.matches("input:not([type=checkbox]), textarea, select")) { escribiendo = true; sync(); } });
-    form?.addEventListener("focusout", () => setTimeout(() => {
-      escribiendo = !!document.activeElement?.closest?.("#form") && document.activeElement.matches("input:not([type=checkbox]), textarea, select");
-      sync();
-    }, 0));
+  /* =========================================================
+     Portada: foto de config.js y, si el navegador no tiene
+     animaciones ligadas al scroll, el paralaje en JS
+     ========================================================= */
+  const foto = (img, src, alt) => {
+    if (!img) return;
+    if (src && img.getAttribute("src") !== src) { img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src; }
+    if (alt) img.alt = alt;
+  };
+  foto($("[data-hero-img]"), S.imagenHero, S.imagenHeroAlt);
+  // Nosotros: la foto y el nombre de cada uno
+  (S.equipo || []).forEach((p, i) => {
+    const img = $(`[data-equipo="${i}"]`);
+    if (!img) return;
+    foto(img, p.foto ? `${p.foto}-m.webp` : "", p.alt);
+    const nombre = img.closest("figure")?.querySelector("figcaption");
+    if (nombre && p.nombre) nombre.textContent = p.nombre;
+  });
+
+  const conTimeline = window.CSS && CSS.supports("animation-timeline: scroll()");
+  if (hero && !conTimeline && !reduce.matches) {
+    const media = $(".hero__media", hero); const sombra = $(".hero__shade", hero);
+    nuevaEscena(hero, () => {
+      const y = clamp(scrollY, 0, innerHeight);
+      media.style.transform = `translate3d(0, ${(y * 0.2).toFixed(1)}px, 0)`;
+      sombra.style.opacity = (0.4 * (y / innerHeight)).toFixed(3);
+      return false;
+    });
   }
 
-  /* ---------- Formulario ---------- */
-  const status = document.getElementById("form-status");
-  form.addEventListener("submit", async (e) => {
+  /* =========================================================
+     Lo que hacemos: galería destacada que avanza sola
+     (pausa al pasar el ratón, al tocarla, con el foco del teclado o fuera de pantalla)
+     ========================================================= */
+  const hlBox = $("[data-hl]");
+  if (hlBox) {
+    const track = $(".hl__track", hlBox);
+    const items = $$(".hl__item", hlBox);
+    const gos = $$(".hl__go", hlBox);
+    const playBtn = $(".hl__play", hlBox);
+    const DUR = 5500;
+    let actual = 0; let anim = null;
+    let pausaUsuario = reduce.matches; let encima = false; let foco = false; let enVista = false;
+
+    const reproduciendo = () => !pausaUsuario && !encima && !foco && enVista;
+    const marcar = (i, flip = true) => {
+      const marcas = gos.map((g) => $(".hl__mark", g));
+      const antes = marcas.map((m) => m.getBoundingClientRect());
+      gos.forEach((g, k) => { g.classList.toggle("is-active", k === i); if (k === i) g.setAttribute("aria-current", "true"); else g.removeAttribute("aria-current"); });
+      if (!flip || reduce.matches) return;
+      // Del punto a la barra con transform (FLIP): nada de animar el ancho
+      marcas.forEach((m, k) => {
+        const r = m.getBoundingClientRect(); const a = antes[k];
+        const dx = a.left - r.left; const sx = r.width ? a.width / r.width : 1;
+        if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+        m.animate([{ transform: `translateX(${dx}px) scaleX(${sx})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" });
+      });
+    };
+    const progreso = () => {
+      anim?.cancel(); anim = null;
+      if (pausaUsuario) return; // barra llena y quieta
+      const nivel = $(".hl__level", gos[actual]);
+      anim = nivel.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: DUR, easing: "linear", fill: "forwards" });
+      anim.onfinish = () => { if (reproduciendo()) ir((actual + 1) % items.length); };
+      if (!reproduciendo()) anim.pause();
+    };
+    const ir = (i) => {
+      actual = i;
+      track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduce.matches ? "auto" : "smooth" });
+      marcar(i);
+      progreso();
+    };
+    const sync = () => {
+      if (!anim) { if (!pausaUsuario) progreso(); return; }
+      if (reproduciendo()) anim.play(); else anim.pause();
+    };
+    const boton = () => {
+      playBtn.classList.toggle("is-paused", pausaUsuario);
+      playBtn.setAttribute("aria-label", pausaUsuario ? "Reproducir" : "Pausar");
+    };
+
+    gos.forEach((g, i) => g.addEventListener("click", () => ir(i)));
+    playBtn.addEventListener("click", () => {
+      pausaUsuario = !pausaUsuario; boton();
+      if (pausaUsuario) { anim?.cancel(); anim = null; } else progreso();
+    });
+    hlBox.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { encima = true; sync(); } });
+    hlBox.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { encima = false; sync(); } });
+    track.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !pausaUsuario) { pausaUsuario = true; boton(); anim?.cancel(); anim = null; } });
+    hlBox.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) { foco = true; sync(); } });
+    hlBox.addEventListener("focusout", (e) => { if (!hlBox.contains(e.relatedTarget)) { foco = false; sync(); } });
+    // Si se desliza a mano, la barra sigue a la tarjeta que queda delante
+    let quieto = 0;
+    track.addEventListener("scroll", () => {
+      clearTimeout(quieto);
+      quieto = setTimeout(() => {
+        const paso = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
+        const i = clamp(Math.round(track.scrollLeft / paso), 0, items.length - 1);
+        if (i !== actual) { actual = i; marcar(i); progreso(); }
+      }, 140);
+    }, { passive: true });
+    if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { enVista = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(track);
+    else enVista = true;
+
+    boton(); marcar(0, false); progreso();
+  }
+
+  /* =========================================================
+     Secciones 3D (Clima, Luz, Agua y Sol, con el mismo marcado): fotogramas WebP dibujados
+     en un <canvas>. El progreso va de 0 a 1 entre (arriba de la sección − 100vh) y
+     (final de la sección − 100vh), suavizado con lerp 0,1 por fotograma (a 60 Hz; igual
+     a 120 Hz). Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
+     Para que vaya fluido:
+     · los fotogramas (comprimidos) se descargan cuando la sección está a dos pantallas,
+       el primero antes que ninguno;
+     · se decodifican fuera del hilo principal (createImageBitmap en un worker) y solo los de alrededor
+       del actual, más por delante en el sentido del scroll; los demás se liberan;
+     · el canvas mide lo que el fotograma (como mucho a devicePixelRatio 2) y el CSS lo
+       escala: dibujar es copiar, sin decodificar ni reescalar, y solo si cambia el fotograma;
+     · mientras está cerca pero fuera de la vista, solo guarda los primeros fotogramas por
+       los que se va a entrar; al quedar lejos, suelta todos los decodificados.
+     <section data-scrub="img/3d/clima" data-frames="120" data-frames-m="120">
+     ========================================================= */
+  const vertical = matchMedia("(orientation: portrait)");
+  const conBitmap = "createImageBitmap" in window;
+  // Sin createImageBitmap: imagen normal ya decodificada (navegadores antiguos)
+  const aImagen = (blob) => new Promise((ok, mal) => {
+    const img = new Image(); const u = URL.createObjectURL(blob);
+    img.onload = () => (img.decode ? img.decode() : Promise.resolve()).then(() => ok(img), () => ok(img));
+    img.onerror = () => { URL.revokeObjectURL(u); mal(); };
+    img.close = () => URL.revokeObjectURL(u);
+    img.src = u;
+  });
+  // Decodificar en un worker: Safari (en Mac y en iPhone) hace createImageBitmap en el hilo principal,
+  // y con el móvil lento eso eran tirones al hacer scroll. Un solo worker para las cuatro secciones;
+  // el Blob va por referencia y el ImageBitmap vuelve transferido (sin copias). Si no hay worker o
+  // falla, se decodifica como antes.
+  const enHilo = (blob) => (conBitmap ? createImageBitmap(blob) : aImagen(blob));
+  const decodificador = (() => {
+    if (!conBitmap || !window.Worker || !window.Blob || !window.URL) return enHilo;
+    let w = null, n = 0;
+    const pendientes = new Map();
+    try {
+      w = new Worker(URL.createObjectURL(new Blob([
+        "onmessage=(e)=>{const d=e.data;(self.createImageBitmap?createImageBitmap(d.blob):Promise.reject())",
+        ".then((b)=>{try{postMessage({id:d.id,b},[b])}catch(x){postMessage({id:d.id})}},()=>postMessage({id:d.id}))}",
+      ], { type: "text/javascript" })));
+    } catch (e) { return enHilo; }
+    const roto = () => { w && w.terminate(); w = null; pendientes.forEach((p) => p.mal()); pendientes.clear(); };
+    w.onmessage = (e) => {
+      const p = pendientes.get(e.data.id); if (!p) return;
+      pendientes.delete(e.data.id);
+      if (e.data.b) p.ok(e.data.b); else { roto(); p.mal(); } // un fallo: este fotograma y los siguientes, en el hilo
+    };
+    w.onerror = roto;
+    return (blob) => (!w ? enHilo(blob) : new Promise((ok, mal) => {
+      const id = ++n; pendientes.set(id, { ok, mal });
+      w.postMessage({ id, blob });
+    }).catch(() => enHilo(blob)));
+  })();
+  const DELANTE = 10, DETRAS = 4, A_LA_VEZ = 3; // ventana decodificada y decodificaciones en paralelo
+  $$("[data-scrub]").forEach((sec) => {
+    const track = $(".scrub__track", sec); const canvas = $(".scrub__canvas", sec);
+    const ctx = canvas && canvas.getContext && canvas.getContext("2d", { alpha: false });
+    if (!track || !ctx || reduce.matches || !window.fetch) return;
+    sec.classList.add("is-live");
+    const base = sec.dataset.scrub;
+    let juego = null;          // fotogramas según la orientación: { dir, n, w, h }
+    let datos = [];            // cada fotograma descargado (Blob comprimido)
+    const listos = new Map();  // decodificados: índice -> ImageBitmap
+    const enCurso = new Set(); // decodificándose ahora
+    let fallos = 0, pedido = false, cerca = false, activa = false;
+    let prog = null, idx = 0, sentido = 1, pintado = -1, antes = 0;
+    let tam = { w: 0, h: 0 }, pista = { top: 0, alto: 1 };
+
+    const medirPista = () => { const r = track.getBoundingClientRect(); pista = { top: r.top + scrollY, alto: Math.max(1, r.height) }; };
+    const objetivo = () => clamp((scrollY + innerHeight - pista.top) / pista.alto);
+    const soltar = () => { for (const b of listos.values()) b.close && b.close(); listos.clear(); pintado = -1; };
+    const elegir = () => {
+      const v = vertical.matches;
+      soltar();
+      juego = { dir: v ? "900" : "1600", n: (v && +sec.dataset.framesM) || +sec.dataset.frames || 1, w: 0, h: 0 };
+      datos = new Array(juego.n).fill(null); fallos = 0; pedido = false;
+    };
+    const ruta = (i) => `${base}/${juego.dir}/${String(i + 1).padStart(3, "0")}.webp`;
+    // Tamaño del canvas: el del fotograma en pantalla (object-fit: contain), a dpr ≤ 2, sin pasar del original
+    const ajustar = () => {
+      if (!juego.w) return;
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      if (!cw || !ch) return;
+      const k = Math.min(cw / juego.w, ch / juego.h) * Math.min(devicePixelRatio || 1, 2);
+      const w = Math.min(juego.w, Math.round(juego.w * k)); const h = Math.round((w * juego.h) / juego.w);
+      if (w !== tam.w || h !== tam.h) { tam = { w, h }; canvas.width = w; canvas.height = h; pintado = -1; }
+    };
+    // Ventana decodificada: en pantalla, la de alrededor del actual; fuera, solo los fotogramas de entrada
+    const enVentana = (i) => {
+      const del = activa ? DELANTE : 2, det = activa ? DETRAS : 0;
+      return sentido > 0 ? i >= idx - det && i <= idx + del : i <= idx + det && i >= idx - del;
+    };
+    // Fuera de la vista, la sección se queda en el fotograma por el que se va a entrar (el primero o el último)
+    const situar = () => { prog = objetivo(); idx = Math.round(prog * (juego.n - 1)); sentido = prog < 0.5 ? 1 : -1; antes = 0; };
+    const decodificar = (i) => {
+      const mio = juego;
+      enCurso.add(i);
+      decodificador(datos[i]).then((bmp) => {
+        enCurso.delete(i);
+        if (mio !== juego || !cerca || !enVentana(i)) { bmp.close && bmp.close(); bombear(); return; }
+        listos.set(i, bmp);
+        if (!juego.w) { juego.w = bmp.width; juego.h = bmp.height; ajustar(); }
+        if (pintado < 0 || Math.abs(i - idx) < Math.abs(pintado - idx)) despertar();
+        bombear();
+      }, () => { enCurso.delete(i); if (mio === juego) { datos[i] = null; fallos++; } bombear(); });
+    };
+    // Suelta lo que queda fuera de la ventana y pide lo que falta, del más cercano al más lejano
+    const bombear = () => {
+      if (!cerca || !juego) return;
+      for (const [i, b] of listos) if (!enVentana(i) && (i !== pintado || !activa)) { b.close && b.close(); listos.delete(i); }
+      for (let d = 0; d <= DELANTE && enCurso.size < A_LA_VEZ; d++) {
+        for (const i of d ? [idx + sentido * d, idx - sentido * d] : [idx]) {
+          if (enCurso.size >= A_LA_VEZ) break;
+          if (i >= 0 && i < juego.n && datos[i] && !listos.has(i) && !enCurso.has(i) && enVentana(i)) decodificar(i);
+        }
+      }
+    };
+    // Pinta el fotograma actual; si aún no está, el más cercano que haya (si no hay ninguno, se queda el que está)
+    const dibujar = () => {
+      if (!tam.w) return;
+      let j = idx;
+      if (!listos.has(j)) {
+        j = -1;
+        for (let d = 1; d <= DELANTE + DETRAS && j < 0; d++) j = listos.has(idx - d) ? idx - d : listos.has(idx + d) ? idx + d : -1;
+        if (j < 0 || (pintado >= 0 && Math.abs(j - idx) >= Math.abs(pintado - idx))) return;
+      }
+      if (j === pintado) return;
+      ctx.drawImage(listos.get(j), 0, 0, tam.w, tam.h);
+      pintado = j;
+    };
+    const fijo = () => { cerca = false; soltar(); sec.classList.remove("is-live"); medir(); };
+    const bajar = (i, mio, prioridad) => fetch(ruta(i), { priority: prioridad })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => { if (mio === juego) datos[i] = b; return true; }, () => { if (mio === juego) fallos++; return false; });
+    // Primero el fotograma 1 (para que nunca se vea vacío); después, del más cercano al más lejano
+    const pedir = async () => {
+      if (pedido) return;
+      pedido = true;
+      const mio = juego;
+      if (!(await bajar(0, mio, "high"))) { if (mio === juego) fijo(); return; }
+      if (mio !== juego) return;
+      bombear();
+      const centro = Math.round(objetivo() * (juego.n - 1));
+      const cola = [...Array(juego.n).keys()].slice(1).sort((a, b) => Math.abs(a - centro) - Math.abs(b - centro) || a - b);
+      const hilo = async () => { while (cola.length && mio === juego) { await bajar(cola.shift(), mio, "auto"); bombear(); } };
+      await Promise.all(Array.from({ length: 6 }, hilo));
+      if (mio === juego && fallos > juego.n * 0.1) fijo();
+    };
+
+    elegir(); medirPista();
+    nuevaEscena(sec, () => {
+      if (!cerca || !sec.classList.contains("is-live")) return false;
+      const t = objetivo(); const ahora = performance.now();
+      if (prog == null) prog = t;
+      else prog += (t - prog) * (1 - Math.pow(0.9, (antes ? Math.min(64, ahora - antes) : 16.7) / 16.7));
+      if (Math.abs(t - prog) < 0.0005) prog = t;
+      const nuevo = Math.round(prog * (juego.n - 1));
+      if (nuevo !== idx) { sentido = nuevo > idx ? 1 : -1; idx = nuevo; bombear(); }
+      dibujar();
+      antes = prog !== t ? ahora : 0;
+      return prog !== t;
+    }, (v) => { activa = v; if (!cerca) return; if (!v) situar(); bombear(); });
+    // Cerca (a dos pantallas): descarga y decodifica. Lejos: suelta lo decodificado.
+    new IntersectionObserver(([e]) => {
+      cerca = e.isIntersecting;
+      if (cerca) { medirPista(); ajustar(); situar(); if (!pedido) pedir(); else bombear(); despertar(); }
+      else { soltar(); enCurso.clear(); prog = null; antes = 0; }
+    }, { rootMargin: "200% 0px 200% 0px" }).observe(sec);
+    if (window.ResizeObserver) new ResizeObserver(() => { medirPista(); ajustar(); despertar(); }).observe(document.body);
+    let rz = 0;
+    addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { medirPista(); ajustar(); despertar(); }); });
+    vertical.addEventListener("change", () => { elegir(); if (cerca) pedir(); });
+  });
+
+  /* =========================================================
+     Galerías con pie: flechas fijas abajo (solo con ratón se ven al pasar por encima)
+     ========================================================= */
+  $$("[data-tiles]").forEach((g) => {
+    const track = $(".tiles__track", g); const flechas = $$(".paddle", g);
+    const estado = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      g.classList.toggle("is-static", max <= 2);
+      if (flechas[0]) flechas[0].disabled = track.scrollLeft <= 2;
+      if (flechas[1]) flechas[1].disabled = track.scrollLeft >= max - 2;
+    };
+    flechas.forEach((b) => b.addEventListener("click", () => {
+      const lado = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      track.scrollBy({ left: +b.dataset.dir * Math.max(200, track.clientWidth - lado * 2), behavior: reduce.matches ? "auto" : "smooth" });
+    }));
+    track.addEventListener("scroll", estado, { passive: true });
+    // Se mide cuando la maqueta ya está hecha: justo en el «resize» las fotos aún tienen la anchura vieja
+    let rz = 0;
+    addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(estado); });
+    if ("ResizeObserver" in window) new ResizeObserver(() => estado()).observe(track);
+    g.estado = estado;
+    estado();
+  });
+
+  /* =========================================================
+     Pestañas segmentadas: el fondo de la activa se desliza a la nueva (0,3 s)
+     ========================================================= */
+  const segmentos = [];
+  const segmentar = (seg, alElegir) => {
+    const tabs = $$(".seg__tab", seg);
+    if (!tabs.length) return;
+    const esTab = tabs[0].getAttribute("role") === "tab";
+    const marca = esTab ? "aria-selected" : "aria-pressed";
+    const glider = $(".seg__glider", seg); const caja = $(".seg__scroll", seg);
+    const activa = () => tabs.find((t) => t.getAttribute(marca) === "true") || tabs[0];
+    const pintar = (tab, animar) => {
+      if (!glider || !tab.offsetWidth) return;
+      glider.classList.toggle("is-instant", !animar);
+      seg.style.setProperty("--gx", tab.offsetLeft);
+      seg.style.setProperty("--gw", tab.offsetWidth);
+      if (!animar) { void glider.offsetWidth; glider.classList.remove("is-instant"); }
+      seg.classList.add("is-ready");
+    };
+    const elegir = (tab, animar = true, foco = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab; t.setAttribute(marca, String(on));
+        if (esTab) t.tabIndex = on ? 0 : -1;
+      });
+      pintar(tab, animar && !reduce.matches);
+      if (foco) tab.focus();
+      if (caja && caja.scrollWidth > caja.clientWidth + 1) {
+        caja.scrollTo({ left: tab.offsetLeft - (caja.clientWidth - tab.offsetWidth) / 2, behavior: animar && !reduce.matches ? "smooth" : "auto" });
+      }
+      alElegir(tab, animar);
+    };
+    tabs.forEach((t) => t.addEventListener("click", () => { if (t.getAttribute(marca) !== "true") elegir(t); }));
+    if (esTab) seg.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (j == null) return;
+      e.preventDefault(); elegir(tabs[(j + tabs.length) % tabs.length], true, true);
+    });
+    elegir(activa(), false);
+    segmentos.push(() => pintar(activa(), false));
+  };
+
+  // Por qué con nosotros: cada pestaña enseña su bloque, con fundido de 250 ms
+  const segPorque = $('[data-seg="porque"]');
+  if (segPorque) {
+    const paneles = $$(".why__panel");
+    segmentar(segPorque, (tab) => {
+      const id = tab.getAttribute("aria-controls");
+      paneles.forEach((p) => p.classList.toggle("is-active", p.id === id));
+    });
+  }
+
+  /* =========================================================
+     Trabajos realizados: filtro por tipo y visor a pantalla completa
+     (la foto crece desde su tarjeta con View Transitions; si no, fundido y escala 0,96 a 1)
+     ========================================================= */
+  const obras = $("[data-works]");
+  if (obras) {
+    const track = $(".tiles__track", obras);
+    const segObras = $('[data-seg="trabajos"]');
+    if (segObras) segmentar(segObras, (tab, animar) => {
+      const f = tab.dataset.filtro;
+      $$(".work", track).forEach((li) => { li.hidden = !(f === "todos" || li.dataset.cat === f); });
+      if (!animar) return;
+      track.scrollTo({ left: 0, behavior: "auto" });
+      track.classList.remove("is-fresh"); void track.offsetWidth; track.classList.add("is-fresh");
+      obras.estado?.();
+    });
+
+    const visor = document.createElement("dialog");
+    visor.className = "viewer";
+    visor.setAttribute("aria-label", "Foto ampliada");
+    visor.innerHTML = '<figure class="viewer__fig"><div class="viewer__stage"><img class="viewer__img" alt="" /></div><figcaption class="viewer__cap" aria-live="polite"></figcaption></figure>'
+      + '<button class="viewer__btn viewer__close" type="button" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-close" /></svg></button>'
+      + '<button class="viewer__btn viewer__prev" type="button" aria-label="Foto anterior"><svg aria-hidden="true"><use href="#i-prev" /></svg></button>'
+      + '<button class="viewer__btn viewer__next" type="button" aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#i-next" /></svg></button>';
+    document.body.append(visor);
+    const vImg = $(".viewer__img", visor); const vCap = $(".viewer__cap", visor); const vStage = $(".viewer__stage", visor);
+    // La caja de la foto mide justo lo que la foto (sin bandas), para que crezca limpia desde su tarjeta
+    const encajar = () => {
+      const im = lista[pos] && $("img", lista[pos]); if (!im || !visor.open) return;
+      const w = +im.getAttribute("width") || im.naturalWidth || 3; const h = +im.getAttribute("height") || im.naturalHeight || 4;
+      const k = Math.min(vStage.clientWidth / w, vStage.clientHeight / h);
+      vImg.style.width = `${Math.floor(w * k)}px`; vImg.style.height = `${Math.floor(h * k)}px`;
+    };
+    addEventListener("resize", encajar);
+    let lista = []; let pos = 0; let trasDeslizar = 0;
+    const conVT = () => "startViewTransition" in document && !reduce.matches;
+
+    const mostrar = (i, fundir) => {
+      pos = (i + lista.length) % lista.length;
+      const li = lista[pos]; const im = $("img", li); const grande = $(".work__open", li).getAttribute("href");
+      vImg.src = im.currentSrc || im.src; vImg.alt = im.alt;
+      vCap.innerHTML = $(".tile__cap", li).innerHTML;
+      encajar();
+      if (grande && grande !== vImg.getAttribute("src")) {
+        const pre = new Image(); pre.src = grande;
+        pre.decode().then(() => { if (lista[pos] === li) vImg.src = grande; }).catch(() => {});
+      }
+      if (fundir && !reduce.matches) vImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
+      // La galería de detrás acompaña, para volver a la misma foto al cerrar
+      track.scrollTo({ left: li.offsetLeft - lista[0].offsetLeft, behavior: "auto" });
+    };
+    const abrir = (li) => {
+      lista = $$(".work", track).filter((x) => !x.hidden);
+      const i = Math.max(0, lista.indexOf(li));
+      const desde = $("img", li);
+      if (conVT()) {
+        visor.classList.remove("is-plain");
+        desde.style.viewTransitionName = "foto";
+        const vt = document.startViewTransition(async () => {
+          desde.style.viewTransitionName = "";
+          vImg.style.viewTransitionName = "foto";
+          visor.showModal(); mostrar(i);
+          try { await vImg.decode(); } catch { /* se ve igual */ }
+        });
+        vt.finished.finally(() => { vImg.style.viewTransitionName = ""; });
+      } else { visor.classList.add("is-plain"); visor.showModal(); mostrar(i); }
+    };
+    const cerrar = () => {
+      if (!visor.open) return;
+      const hacia = lista[pos] && $("img", lista[pos]);
+      const r = hacia?.getBoundingClientRect();
+      const seVe = r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      if (conVT() && seVe) {
+        vImg.style.viewTransitionName = "foto";
+        const vt = document.startViewTransition(() => {
+          vImg.style.viewTransitionName = "";
+          hacia.style.viewTransitionName = "foto";
+          visor.close();
+        });
+        vt.finished.finally(() => { hacia.style.viewTransitionName = ""; });
+      } else visor.close();
+    };
+    // Tocar fuera de la foto (no solo fuera de la etiqueta) la cierra
+    const sobreFoto = (e) => {
+      if (e.target !== vImg || !vImg.naturalWidth) return false;
+      const r = vImg.getBoundingClientRect();
+      const k = Math.min(r.width / vImg.naturalWidth, r.height / vImg.naturalHeight);
+      const w = vImg.naturalWidth * k; const h = vImg.naturalHeight * k;
+      const x = r.left + (r.width - w) / 2; const y = r.top + (r.height - h) / 2;
+      return e.clientX >= x && e.clientX <= x + w && e.clientY >= y && e.clientY <= y + h;
+    };
+
+    track.addEventListener("click", (e) => {
+      const a = e.target.closest(".work__open");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); abrir(a.closest(".work"));
+    });
+    $(".viewer__close", visor).addEventListener("click", cerrar);
+    $(".viewer__prev", visor).addEventListener("click", () => mostrar(pos - 1, true));
+    $(".viewer__next", visor).addEventListener("click", () => mostrar(pos + 1, true));
+    visor.addEventListener("click", (e) => {
+      if (Date.now() - trasDeslizar < 400 || e.target.closest(".viewer__btn") || sobreFoto(e)) return;
+      cerrar();
+    });
+    visor.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); mostrar(pos + 1, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); mostrar(pos - 1, true); }
+    });
+    visor.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(); });
+    visor.addEventListener("close", () => { $(".work__open", lista[pos])?.focus({ preventScroll: true }); });
+    // Deslizar con el dedo cambia de foto
+    let x0 = null;
+    visor.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") x0 = e.clientX; });
+    visor.addEventListener("pointerup", (e) => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { trasDeslizar = Date.now(); mostrar(pos + (dx < 0 ? 1 : -1), true); }
+    });
+  }
+
+  /* ---------- Preguntas: se abren y cierran (de 0fr a 1fr en 0,3 s) ---------- */
+  $$(".faq__item").forEach((it) => {
+    const b = $(".faq__q button", it); if (!b) return;
+    const poner = (abierta) => { it.classList.toggle("is-open", abierta); b.setAttribute("aria-expanded", String(abierta)); };
+    poner(false);
+    b.addEventListener("click", () => poner(!it.classList.contains("is-open")));
+  });
+
+  // Orden de entrada de los iconos del índice
+  $$(".index__item").forEach((el, i) => el.style.setProperty("--i", i));
+
+  /* =========================================================
+     Paneles: formulario y aviso legal
+     ========================================================= */
+  const legal = $("#legal"); const panelForm = $("#form-panel");
+  $$("[data-open-legal]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); legal.showModal(); }));
+  $$("[data-open-form]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); panelForm.showModal();
+  }));
+  $$("dialog.panel").forEach((d) => {
+    $$("[data-close]", d).forEach((b) => b.addEventListener("click", () => d.close()));
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  });
+
+  /* ---------- Formulario (Formspree; sin id, abre el correo o WhatsApp) ---------- */
+  const form = $("#form"); const status = $("#form-status");
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     status.className = "form__status"; status.textContent = "";
     let ok = true;
@@ -447,4 +866,26 @@
       status.classList.add("ok");
     }
   });
+
+  /* ---------- Pie: columnas plegables en el móvil ---------- */
+  const columnas = $$(".foot__col");
+  const ajustarPie = () => columnas.forEach((d) => { d.open = !movil.matches; });
+  columnas.forEach((d) => $("summary", d).addEventListener("click", (e) => { if (!movil.matches) e.preventDefault(); }));
+  ajustarPie(); movil.addEventListener("change", ajustarPie);
+
+  /* =========================================================
+     Arranque
+     ========================================================= */
+  medir();
+  let rz = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(medir); });
+  if ("ResizeObserver" in window) new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(medir); }).observe(document.body);
+  addEventListener("load", medir);
+  document.fonts?.ready.then(medir);
+  const repintar = () => segmentos.forEach((f) => f());
+  addEventListener("resize", repintar);
+  document.fonts?.ready.then(repintar);
+
+  window.KARIM = { $, $$, esc, S, reduce, movil, clamp, nuevaEscena, despertar, medir };
+  window.KARIM_OK = true;
 })();

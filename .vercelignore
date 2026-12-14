@@ -1,0 +1,7 @@
+# Lo que hay aquí no se sube a Vercel, así que no se publica en la web.
+# El generador de las animaciones 3D (la web solo usa los fotogramas ya hechos, que están en img/3d).
+/herramientas/3d
+# Archivos de trabajo: el diseño, las instrucciones para Claude y el README de la plantilla. No forman parte de la web.
+/.hallmark
+/CLAUDE.md
+/README.md

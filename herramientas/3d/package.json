@@ -1,0 +1,12 @@
+{
+  "name": "karim-estudio-3d",
+  "private": true,
+  "description": "Renderiza los fotogramas 3D de las secciones de la web. La web no carga nada de aquí.",
+  "dependencies": {
+    "puppeteer-core": "25.19.0",
+    "sharp": "0.35.6",
+    "three": "0.187.0",
+    "three-bvh-csg": "0.0.19",
+    "three-mesh-bvh": "0.10.1"
+  }
+}

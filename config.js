@@ -5,19 +5,25 @@
    ========================================================= */
 window.SITE = {
   // --- Identidad ---
-  nombre: "Electricidad, Fontanería y Climatización Karim",
+  nombre: "Karim & Omar Instalaciones",
+  nombreCorto: "K&O",               // versión corta del nombre (la del logo)
+  // Subtítulo que acompaña al logo y al nombre donde cabe: menú y barra local en el ordenador, portada y pie
+  subtitulo: "Electricidad, fontanería y climatización",
   eslogan: "Electricidad, fontanería y climatización en Ulldecona",
   descripcion:
     "Más de 26 años haciendo instalaciones y reparaciones de electricidad, fontanería, climatización y placas solares en Ulldecona, Alcanar y els Barris. Presupuesto sin compromiso y trato directo con el profesional.",
   ciudad: "Ulldecona",
   zona: "Ulldecona, Alcanar y els Barris",
   colorPrincipal: "#0b5cad",
-  logoTexto: "K",
-  logoImagen: "img/logo.svg",
+  logoTexto: "K&O",
+  logoImagen: "img/icono-512.png", // logo cuadrado para Google (datos estructurados)
   imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // foto de la portada
-  imagenNosotros: "img/trabajos/aire-acondicionado-vacio-tuberia-m.webp", // foto de "Nosotros"
-  imagenHeroAlt: "Instalador subido a una escalera cableando un cuadro eléctrico",
-  imagenNosotrosAlt: "Instalador sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi",
+  imagenHeroAlt: "Karim subido a una escalera cableando un cuadro eléctrico",
+  // "Nosotros": una foto de cada uno, con su nombre debajo (archivo sin "-m.webp")
+  equipo: [
+    { nombre: "Karim", foto: "img/trabajos/aire-acondicionado-vacio-tuberia", alt: "Karim sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi" },
+    { nombre: "Omar", foto: "img/trabajos/omar-inversor-solar", alt: "Omar conectando el cableado de un inversor solar montado en la pared" },
+  ],
 
   // --- Contacto ---
   telefono: "696 19 26 16",
@@ -100,7 +106,8 @@ window.SITE = {
   ],
 
 
-  // --- Trabajos realizados (galería). Cada foto: archivo (sin "-m.webp"/"-g.webp"), categoria, pie y alt.
+  // --- Trabajos realizados (galería). Cada foto: archivo (sin "-m.webp"/"-g.webp"), categoria,
+  //     pie (una línea corta), clave (la parte del pie que sale en blanco) y alt (qué se ve en la foto).
   //     Para añadir una foto: súbela a img/trabajos/ como nombre-m.webp (miniatura, ~760 px de ancho)
   //     y nombre-g.webp (grande, ~1800 px) y añade una línea aquí. Vacío = sección oculta. ---
   categoriasTrabajos: [
@@ -110,17 +117,18 @@ window.SITE = {
     { id: "reformas", nombre: "Reformas" },
   ],
   trabajos: [
-    { archivo: "img/trabajos/cuadro-electrico-terminado", categoria: "electricidad", pie: "Cuadro eléctrico terminado y etiquetado", alt: "Cuadro eléctrico empotrado en la pared, terminado y con los interruptores etiquetados", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/placas-solares-tejado", categoria: "electricidad", pie: "Instalación de placas solares en tejado", alt: "Placas solares instaladas sobre un tejado de tejas", ancho: 760, alto: 570 },
-    { archivo: "img/trabajos/caja-contador-fachada", categoria: "electricidad", pie: "Caja del contador en fachada", alt: "Caja del contador empotrada en una fachada, con la puerta abierta", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/aire-acondicionado-mitsubishi-escalera", categoria: "climatizacion", pie: "Instalación de aire acondicionado Mitsubishi", alt: "Instalador subido a una escalera colocando una unidad exterior de aire acondicionado Mitsubishi en una pared", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/descalcificador-bwt-filtros", categoria: "fontaneria", pie: "Instalación de descalcificador BWT con filtros", alt: "Descalcificador BWT blanco con filtros de agua y tuberías montadas en la pared", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/caldera-baxi", categoria: "fontaneria", pie: "Instalación de caldera Baxi", alt: "Caldera Baxi instalada sobre una base de ladrillos, con sus tuberías", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/columna-ducha-termostatica", categoria: "fontaneria", pie: "Columna de ducha termostática", alt: "Columna de ducha termostática con ducha de mano en un alicatado gris y beige", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/bano-lavabo-doble-espejos-redondos", categoria: "reformas", pie: "Reforma de baño con lavabo doble", alt: "Baño con lavabo doble blanco y dos espejos redondos", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/bano-mueble-gris-roca", categoria: "reformas", pie: "Reforma de baño con mueble Roca", alt: "Baño con mueble de lavabo gris oscuro Roca, espejo con luz y toallero", ancho: 760, alto: 1013 },
-    { archivo: "img/trabajos/cocina-reforma", categoria: "reformas", pie: "Reforma de cocina", alt: "Cocina con muebles claros y alicatado de efecto mármol", ancho: 760, alto: 570 },
-    { archivo: "img/trabajos/bano-mampara-negra", categoria: "reformas", pie: "Reforma de baño con mampara negra", alt: "Baño con mampara de ducha de perfiles negros, inodoro y mueble de lavabo de madera", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/cuadro-electrico-terminado", categoria: "electricidad", pie: "Cuadro eléctrico terminado", clave: "Cuadro eléctrico", alt: "Cuadro eléctrico empotrado en la pared, terminado y con los interruptores etiquetados", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/portada-cableado-cuadro-electrico", categoria: "electricidad", pie: "Cuadro eléctrico en obra", clave: "Cuadro eléctrico", alt: "Instalador subido a una escalera cableando un cuadro eléctrico en una obra", ancho: 760, alto: 1014 },
+    { archivo: "img/trabajos/caja-contador-fachada", categoria: "electricidad", pie: "Caja del contador en fachada", clave: "Caja del contador", alt: "Caja del contador empotrada en una fachada, con la puerta abierta", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/aire-acondicionado-mitsubishi-escalera", categoria: "climatizacion", pie: "Instalación de aire acondicionado", clave: "aire acondicionado", alt: "Instalador subido a una escalera colocando una unidad exterior de aire acondicionado Mitsubishi en una pared", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/aire-acondicionado-vacio-tuberia", categoria: "climatizacion", pie: "Montaje de aire acondicionado", clave: "aire acondicionado", alt: "Instalador sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/descalcificador-bwt-filtros", categoria: "fontaneria", pie: "Descalcificador BWT con filtros", clave: "Descalcificador", alt: "Descalcificador BWT blanco con filtros de agua y tuberías montadas en la pared", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/caldera-baxi", categoria: "fontaneria", pie: "Instalación de caldera Baxi", clave: "caldera", alt: "Caldera Baxi instalada sobre una base de ladrillos, con sus tuberías", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/columna-ducha-termostatica", categoria: "fontaneria", pie: "Columna de ducha termostática", clave: "Columna de ducha", alt: "Columna de ducha termostática con ducha de mano en un alicatado gris y beige", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/bano-lavabo-doble-espejos-redondos", categoria: "reformas", pie: "Reforma de baño, lavabo doble", clave: "Reforma de baño", alt: "Baño con lavabo doble blanco y dos espejos redondos", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/bano-mueble-gris-roca", categoria: "reformas", pie: "Reforma de baño, mueble Roca", clave: "Reforma de baño", alt: "Baño con mueble de lavabo gris oscuro Roca, espejo con luz y toallero", ancho: 760, alto: 1013 },
+    { archivo: "img/trabajos/cocina-reforma", categoria: "reformas", pie: "Reforma de cocina", clave: "Reforma de cocina", alt: "Cocina con muebles claros y alicatado de efecto mármol", ancho: 760, alto: 570 },
+    { archivo: "img/trabajos/bano-mampara-negra", categoria: "reformas", pie: "Reforma de baño, mampara negra", clave: "Reforma de baño", alt: "Baño con mampara de ducha de perfiles negros, inodoro y mueble de lavabo de madera", ancho: 760, alto: 1013 },
   ],
 
   // --- Precios: vacío = sección oculta (cada trabajo se presupuesta) ---
@@ -131,7 +139,7 @@ window.SITE = {
 
   // --- Preguntas frecuentes ---
   faq: [
-    { p: "¿En qué zonas trabajáis?", r: "En Ulldecona, Alcanar, els Barris d'Ulldecona y alrededores. Si estás algo más lejos, llámanos y lo miramos." },
+    { p: "¿En qué zonas trabajáis?", r: "En Ulldecona, Alcanar, els Barris d’Ulldecona y alrededores. Si estás algo más lejos, llámanos y lo miramos." },
     { p: "¿El presupuesto cuesta algo?", r: "No, el presupuesto es gratuito y sin compromiso." },
     { p: "¿Hacéis trabajos pequeños?", r: "Sí. Desde cambiar un enchufe o un grifo hasta una instalación completa." },
     { p: "¿Atendéis urgencias?", r: "Sí. Si es una avería grave, la tratamos como prioridad y vamos lo antes posible." },
