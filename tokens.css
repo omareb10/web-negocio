@@ -273,7 +273,7 @@
     --tile-h: 408px;
     --tile-h-short: 316px;
     --light-card-w: calc(100% - var(--peek));
-    --scrub-h: 250svh;
+    --scrub-h: 450svh;          /* móvil: 4,5 pantallas (unos 3.000 px en un iPhone, como en el ordenador): con el dedo se baja más deprisa */
     --zoom-ratio: 4 / 5;
     --icon-index: 48px;
   }

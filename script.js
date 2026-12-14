@@ -272,7 +272,7 @@
   function onScroll() { if (!pendiente) { pendiente = true; requestAnimationFrame(tick); } }
   addEventListener("scroll", onScroll, { passive: true });
 
-  // Bucle de animación de las escenas ligadas al scroll (lerp 0,1 por fotograma)
+  // Bucle de animación de las escenas ligadas al scroll: solo corre mientras alguna no ha llegado a donde marca el scroll
   let enMarcha = false;
   const bucle = () => {
     let seguir = false;
@@ -437,9 +437,13 @@
 
   /* =========================================================
      Secciones 3D (Clima, Luz, Agua y Sol, con el mismo marcado): fotogramas WebP dibujados
-     en un <canvas>. El progreso va de 0 a 1 entre (arriba de la sección − 100vh) y
-     (final de la sección − 100vh), suavizado con lerp 0,1 por fotograma (a 60 Hz; igual
-     a 120 Hz). Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
+     en un <canvas>. Cada fotograma depende solo de cuánto se ha bajado: el progreso va de 0 a 1
+     entre (arriba de la pista − alto del escenario) y (final de la pista − alto del escenario),
+     en cualquier tamaño, y nunca se reproduce solo. El alto del escenario (100svh) se mide al
+     cambiar de tamaño y no en cada fotograma: así no salta cuando la barra de Safari del iPhone
+     se esconde o aparece (innerHeight sí cambia). El suavizado solo suaviza: sigue al scroll con
+     una constante de 60 ms, nunca se pasa y nunca va más de 3 fotogramas por detrás, así que al
+     parar el scroll se para. Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
      Para que vaya fluido:
      · los fotogramas (comprimidos) se descargan cuando la sección está a dos pantallas,
        el primero antes que ninguno;
@@ -489,8 +493,9 @@
     }).catch(() => enHilo(blob)));
   })();
   const DELANTE = 10, DETRAS = 4, A_LA_VEZ = 3; // ventana decodificada y decodificaciones en paralelo
+  const SUAVE = 60, MAX_RETRASO = 3; // suavizado: constante de tiempo (ms) y fotogramas que puede ir por detrás
   $$("[data-scrub]").forEach((sec) => {
-    const track = $(".scrub__track", sec); const canvas = $(".scrub__canvas", sec);
+    const track = $(".scrub__track", sec); const canvas = $(".scrub__canvas", sec); const stage = $(".scrub__stage", sec);
     const ctx = canvas && canvas.getContext && canvas.getContext("2d", { alpha: false });
     if (!track || !ctx || reduce.matches || !window.fetch) return;
     sec.classList.add("is-live");
@@ -501,10 +506,14 @@
     const enCurso = new Set(); // decodificándose ahora
     let fallos = 0, pedido = false, cerca = false, activa = false;
     let prog = null, idx = 0, sentido = 1, pintado = -1, antes = 0;
-    let tam = { w: 0, h: 0 }, pista = { top: 0, alto: 1 };
+    let tam = { w: 0, h: 0 }, pista = { top: 0, alto: 1, vh: 1 };
 
-    const medirPista = () => { const r = track.getBoundingClientRect(); pista = { top: r.top + scrollY, alto: Math.max(1, r.height) }; };
-    const objetivo = () => clamp((scrollY + innerHeight - pista.top) / pista.alto);
+    // Pista y escenario se miden aquí (al acercarse y al cambiar de tamaño), nunca con innerHeight en cada fotograma
+    const medirPista = () => {
+      const r = track.getBoundingClientRect();
+      pista = { top: r.top + scrollY, alto: Math.max(1, r.height), vh: (stage && stage.offsetHeight) || innerHeight };
+    };
+    const objetivo = () => clamp((scrollY + pista.vh - pista.top) / pista.alto);
     const soltar = () => { for (const b of listos.values()) b.close && b.close(); listos.clear(); pintado = -1; };
     const elegir = () => {
       const v = vertical.matches;
@@ -577,9 +586,16 @@
       if (!(await bajar(0, mio, "high"))) { if (mio === juego) fijo(); return; }
       if (mio !== juego) return;
       bombear();
-      const centro = Math.round(objetivo() * (juego.n - 1));
-      const cola = [...Array(juego.n).keys()].slice(1).sort((a, b) => Math.abs(a - centro) - Math.abs(b - centro) || a - b);
-      const hilo = async () => { while (cola.length && mio === juego) { await bajar(cola.shift(), mio, "auto"); bombear(); } };
+      // Cada descarga pide el que falta más cerca del fotograma actual (antes el de delante, en el sentido del scroll):
+      // si se baja deprisa con la red lenta, llegan primero los que se van a ver
+      const faltan = new Set([...Array(juego.n).keys()].slice(1));
+      const siguiente = () => {
+        let mejor = -1, dm = Infinity;
+        for (const i of faltan) { const d = Math.abs(i - idx) + ((i - idx) * sentido < 0 ? 0.5 : 0); if (d < dm) { dm = d; mejor = i; } }
+        faltan.delete(mejor);
+        return mejor;
+      };
+      const hilo = async () => { while (faltan.size && mio === juego) { await bajar(siguiente(), mio, "auto"); bombear(); } };
       await Promise.all(Array.from({ length: 6 }, hilo));
       if (mio === juego && fallos > juego.n * 0.1) fijo();
     };
@@ -587,10 +603,14 @@
     elegir(); medirPista();
     nuevaEscena(sec, () => {
       if (!cerca || !sec.classList.contains("is-live")) return false;
-      const t = objetivo(); const ahora = performance.now();
+      const t = objetivo(); const ahora = performance.now(); const f = juego.n - 1 || 1;
       if (prog == null) prog = t;
-      else prog += (t - prog) * (1 - Math.pow(0.9, (antes ? Math.min(64, ahora - antes) : 16.7) / 16.7));
-      if (Math.abs(t - prog) < 0.0005) prog = t;
+      else {
+        // Se acerca al objetivo sin pasarse (igual a 60 que a 120 Hz) y sin quedarse más de MAX_RETRASO fotogramas atrás
+        prog += (t - prog) * (1 - Math.exp(-(antes ? Math.min(64, ahora - antes) : 16.7) / SUAVE));
+        prog = clamp(prog, t - MAX_RETRASO / f, t + MAX_RETRASO / f);
+      }
+      if (Math.abs(t - prog) * f < 0.05) prog = t;
       const nuevo = Math.round(prog * (juego.n - 1));
       if (nuevo !== idx) { sentido = nuevo > idx ? 1 : -1; idx = nuevo; bombear(); }
       dibujar();
