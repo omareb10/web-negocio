@@ -4,20 +4,32 @@
    hay que rellenarlo con los datos reales antes de publicar.
    ========================================================= */
 window.SITE = {
+  // --- Dirección pública de la web: https://dominio, sin barra al final ---
+  // La usan la vista previa al compartir (WhatsApp, Facebook, X…) y los datos para Google.
+  // Si cambia (por ejemplo, al comprar un dominio), cámbiala SOLO aquí y después ejecuta
+  //   node herramientas/compartir/generar.mjs
+  // para que se copie a index.html (esos programas no leen config.js: leen el HTML).
+  // Lo mismo si cambias el nombre, el eslogan, la descripción, el teléfono, la dirección o la zona.
+  urlPublica: "https://web-negocio-iota.vercel.app",
+
   // --- Identidad ---
-  nombre: "Karim & Omar Instalaciones",
+  nombre: "Instal·lacions Karim i Omar", // en catalán: la «l·l» lleva el punto volado (·), no un punto normal
   nombreCorto: "K&O",               // versión corta del nombre (la del logo)
   // Subtítulo que acompaña al logo y al nombre donde cabe: menú y barra local en el ordenador, portada y pie
   subtitulo: "Electricidad, fontanería y climatización",
-  eslogan: "Electricidad, fontanería y climatización en Ulldecona",
+  // PROVISIONAL: la frase de debajo del nombre en img/og.jpg, en catalán. El resto de la web sigue con «subtitulo».
+  subtituloCompartir: "Electricitat, fontaneria i climatització",
+  eslogan: "Electricidad, fontanería y climatización en Ulldecona", // título de la pestaña y de Google, delante del nombre
+  // Texto de Google y de la vista previa al compartir: 160 caracteres como mucho, o Google lo corta
   descripcion:
-    "Más de 26 años haciendo instalaciones y reparaciones de electricidad, fontanería, climatización y placas solares en Ulldecona, Alcanar y els Barris. Presupuesto sin compromiso y trato directo con el profesional.",
+    "Más de 26 años haciendo instalaciones y reparaciones de electricidad, fontanería y climatización en Ulldecona, Alcanar y els Barris. Presupuesto sin compromiso.",
   ciudad: "Ulldecona",
   zona: "Ulldecona, Alcanar y els Barris",
   colorPrincipal: "#0b5cad",
   logoTexto: "K&O",
   logoImagen: "img/icono-512.png", // logo cuadrado para Google (datos estructurados)
-  imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // foto de la portada
+  imagenCompartir: "img/og.jpg",   // vista previa al compartir, 1200×630: la hace herramientas/compartir/og.mjs
+  imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // foto de la portada (también es la imagen del negocio para Google)
   imagenHeroAlt: "Karim subido a una escalera cableando un cuadro eléctrico",
   // "Nosotros": una foto de cada uno, con su nombre debajo (archivo sin "-m.webp")
   equipo: [
@@ -29,7 +41,7 @@ window.SITE = {
   telefono: "696 19 26 16",
   whatsapp: "34696192616",
   email: "karimelhadri75@gmail.com",
-  direccion: "C/ Murada de Dalt, 28 · 43550 Ulldecona (Tarragona)",
+  direccion: "Carrer Murada de Dalt, 28 · 43550 Ulldecona (Tarragona)", // «calle, número · CP Pueblo (Provincia)»
   googleMapsQuery: "Murada de Dalt 28, Ulldecona",
 
   horario: [                      // PENDIENTE: confirmar horario real

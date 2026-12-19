@@ -1,4 +1,4 @@
-/* Karim & Omar Instalaciones · rellena la web con los datos de config.js y mueve las animaciones. No hace falta tocar este archivo. */
+/* Instal·lacions Karim i Omar · rellena la web con los datos de config.js y mueve las animaciones. No hace falta tocar este archivo. */
 (function () {
   "use strict";
   const S = window.SITE || {};
@@ -81,11 +81,8 @@
   /* =========================================================
      Datos de config.js
      ========================================================= */
-  if (S.nombre) $('meta[property="og:title"]')?.setAttribute("content", S.nombre);
-  if (S.descripcion) {
-    $('meta[name="description"]')?.setAttribute("content", S.descripcion);
-    $('meta[property="og:description"]')?.setAttribute("content", S.descripcion);
-  }
+  // El título, la vista previa al compartir y los datos para Google no se tocan aquí: están escritos
+  // en el <head> de index.html (herramientas/compartir/generar.mjs), porque quien los lee no ejecuta JavaScript.
   const formato = { direccion: (v) => v.replace(/\s*·\s*/g, ", ") };
   $$("[data-text]").forEach((el) => {
     const k = el.dataset.text; const v = S[k] == null ? "" : String(S[k]);
@@ -168,30 +165,6 @@
   // Los años de experiencia salen de la cifra de config.js ("+26 años de experiencia")
   const anos = (S.cifras || []).map((c) => /años/i.test(c.texto || "") && String(c.valor).match(/\d+/)).find(Boolean);
   if (anos) $$("[data-anos]").forEach((el) => (el.textContent = anos[0]));
-
-  /* ---------- Datos estructurados (SEO local), solo con datos reales ---------- */
-  const ldEl = $("#ld-negocio");
-  if (ldEl) {
-    const [calle, resto = ""] = String(S.direccion || "").split(/\s*·\s*/);
-    const cp = resto.match(/(\d{5})\s+([^(]+?)\s*(?:\(([^)]+)\))?$/);
-    const ld = {
-      "@context": "https://schema.org",
-      "@type": ["Electrician", "Plumber", "HVACBusiness"],
-      name: S.nombre, alternateName: S.nombreCorto || undefined, description: S.descripcion,
-      telephone: S.telefono ? (/^\+/.test(S.telefono) ? S.telefono : `+34 ${S.telefono}`) : undefined,
-      email: S.email || undefined,
-      address: S.direccion ? { "@type": "PostalAddress", streetAddress: calle, postalCode: cp?.[1], addressLocality: cp?.[2] || S.ciudad, addressRegion: cp?.[3], addressCountry: "ES" } : undefined,
-      areaServed: String(S.zona || S.ciudad || "").split(/\s*,\s*|\s+y\s+/).filter(Boolean).map((name) => ({ "@type": "Place", name })),
-    };
-    if (location.protocol.startsWith("http")) {
-      ld.url = `${location.origin}/`;
-      if (S.imagenHero) ld.image = new URL(S.imagenHero, location.href).href;
-      if (S.logoImagen) ld.logo = new URL(S.logoImagen, location.href).href;
-    }
-    const redes = Object.values(S.redes || {}).filter(Boolean);
-    if (redes.length) ld.sameAs = redes;
-    ldEl.textContent = JSON.stringify(ld);
-  }
 
   /* =========================================================
      Cabecera: medidas, menú del móvil y barra local

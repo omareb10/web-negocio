@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Imagen al compartir, 1200×630</title>
+<!-- Plantilla de img/og.jpg: og.mjs la abre en Chrome y le hace una foto.
+     Fondo negro, el logo K&O tal cual (img/logo-ko.svg), y el nombre y el subtítulo de config.js.
+     Los colores y la letra son los de la web (tokens.css). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  html, body { margin: 0; }
+  body {
+    box-sizing: border-box;
+    width: 1200px; height: 630px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--c-black);
+    font-family: var(--font-sans);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Todo cabe en el cuadrado central de 630×630: algunas apps (WhatsApp en pequeño, por ejemplo)
+     enseñan solo ese recorte. El nombre mide unos 560 px de ancho. */
+  .logo { display: block; height: 204px; width: auto; }
+  .nombre {
+    margin: 52px 0 0;
+    font-size: 46px; line-height: 1.1; font-weight: 600; letter-spacing: -0.015em;
+    color: var(--c-text);
+  }
+  .sub {
+    margin: 12px 0 0;
+    font-size: 30px; line-height: 1.2; font-weight: 400; letter-spacing: -0.003em;
+    color: var(--c-text-2);
+  }
+</style>
+</head>
+<body>
+  <img class="logo" src="../../img/logo-ko.svg" alt="">
+  <!-- El nombre y la frase van en catalán: lang="ca" para que la «l·l» se trate como tal -->
+  <h1 class="nombre" lang="ca" data-campo="nombre">Instal·lacions Karim i Omar</h1>
+  <p class="sub" lang="ca" data-campo="subtituloCompartir subtitulo">Electricitat, fontaneria i climatització</p>
+  <script src="../../config.js"></script>
+  <script>
+    // data-campo: el primer campo de config.js que tenga valor
+    document.querySelectorAll("[data-campo]").forEach((el) => {
+      const v = el.dataset.campo.split(" ").map((k) => window.SITE && window.SITE[k]).find(Boolean);
+      if (v) el.textContent = v;
+    });
+  </script>
+</body>
+</html>
