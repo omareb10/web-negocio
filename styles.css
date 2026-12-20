@@ -97,8 +97,12 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
 /* =========================================================
    2. Barra global
    ========================================================= */
-.gnav {
-  position: relative; z-index: var(--z-gnav); height: var(--gnav-h);
+.gnav { position: relative; z-index: var(--z-gnav); height: var(--gnav-h); }
+/* El cristal (fondo translúcido y desenfoque) va en una capa detrás de la barra y no en la barra misma:
+   un backdrop-filter convierte su elemento en el marco de lo que lleva position: fixed dentro, y el menú
+   del móvil (fijo, a pantalla completa) se quedaba encerrado en los 44 px de la barra */
+.gnav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: var(--c-gnav-bg);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
 }
@@ -735,7 +739,7 @@ html:not(.js) .faq__plus { display: none; }
 }
 
 /* =========================================================
-   11. Paneles: formulario y aviso legal
+   11. Panel del formulario
    ========================================================= */
 .panel {
   width: min(92%, 640px); max-height: min(88svh, 860px); padding: 0; border: 0; border-radius: var(--r-card);
@@ -914,4 +918,43 @@ html:not(.js) .faq__plus { display: none; }
   .hero__img, .js .hero__media, .js .hero__shade { animation: none; }
   :is(.entrada, .entrada-sale) .intro { display: none; }
   .entrada .hero__content, :is(.entrada, .entrada-sale) .gnav__marca { opacity: 1; }
+}
+
+/* =========================================================
+   14. Textos legales: /aviso-legal y /privacidad (sobre el claro del final),
+   las dos líneas de información del formulario y los enlaces legales del pie
+   ========================================================= */
+.legal { padding-block: var(--space-96) var(--space-120); }
+.legal__inner { width: min(var(--w-frac), var(--w-legal)); margin-inline: auto; }
+.legal__title { font-size: var(--fs-section); line-height: var(--lh-section); letter-spacing: var(--ls-section); }
+.legal__fecha { margin-top: var(--space-12); font-size: var(--fs-btn-sm); color: var(--c-text-3); }
+.legal__intro { margin-top: var(--space-32); font-size: var(--fs-xxl-copy); line-height: var(--lh-xxl-copy); letter-spacing: var(--ls-xxl-copy); }
+.legal h2 {
+  margin-top: var(--space-56); margin-bottom: var(--space-12);
+  font-size: var(--fs-card-caption); line-height: var(--lh-card-caption); letter-spacing: var(--ls-card-caption);
+}
+.legal p + p, .legal ul + p, .legal p + ul { margin-top: var(--space-12); }
+.legal ul { display: grid; gap: var(--space-8); padding-left: var(--space-20); }
+.legal li::marker { color: var(--c-text-3); }
+.legal a { color: var(--c-link-light); }
+.legal a:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+.legal__datos { border-bottom: 1px solid var(--c-hairline-light); }
+.legal__datos div {
+  display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-16);
+  padding-block: var(--space-12); border-top: 1px solid var(--c-hairline-light);
+}
+.legal__datos dt { color: var(--c-text-3); }
+.legal__datos dd { overflow-wrap: anywhere; }
+.legal :focus-visible, .foot :focus-visible { outline-color: var(--c-focus-light); }
+
+.form__info { font-size: var(--fs-note); line-height: var(--lh-note); letter-spacing: var(--ls-note); color: var(--c-text-3); }
+.panel .form__info p + p { margin-top: var(--space-4); }
+
+.foot__legal { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-20); }
+.foot a[aria-current="page"] { color: var(--c-ink); }
+
+@media (max-width: 734px) {
+  .legal { padding-block: var(--space-64) var(--space-96); }
+  .legal__intro { font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); }
+  .legal__datos div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 }

@@ -77,7 +77,7 @@ window.SITE = {
     ] },
     { titulo: "Fontanería", trabajos: [
       "Instalaciones de agua pequeñas y grandes, de viviendas a naves",
-      "Tuberías, grifos, cisternas, desagües y fugas",
+      "Tuberías, grifos, cisternas y fugas",
       "Instalación de sanitarios",
       "Descalcificadores y filtros de agua",
       "Termos eléctricos y calentadores",
@@ -89,7 +89,7 @@ window.SITE = {
       "Calefacción y radiadores",
     ] },
     { titulo: "Energía solar", trabajos: [
-      "Placas solares para autoconsumo",
+      "Placas solares para autoconsumo: instalación completa con placas, inversor y baterías",
     ] },
     { titulo: "Reformas de baño y cocina", trabajos: [
       "Toda la parte de agua y electricidad de la reforma, hecha por el mismo equipo",
@@ -159,7 +159,8 @@ window.SITE = {
     { p: "¿Qué formas de pago aceptáis?", r: "Efectivo, Bizum y transferencia bancaria." },
   ],
 
-  // --- Datos legales (aviso legal) ---
+  // --- Datos legales: salen en /aviso-legal, /privacidad y en las dos líneas de información del formulario ---
+  // El titular es Karim, como autónomo. El domicilio, el correo y el teléfono son los de «Contacto», más arriba.
   titular: "Karim Elhadri Chaibi",
-  nif: "47475323G",
+  nif: "47475523G",
 };

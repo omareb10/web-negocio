@@ -12,7 +12,7 @@ Web estática (HTML + CSS + JS, sin dependencias) lista para Vercel.
 1. Abre `config.js` y cambia los textos y el `colorPrincipal`.
 2. Pon `precios: []` u `opiniones: []` para ocultar esas secciones.
 3. Sustituye las opiniones de ejemplo por reseñas reales de clientes.
-4. Completa el aviso legal (en `index.html`, al final) con tu NIF/CIF.
+4. Los datos del titular (nombre y NIF) están en `config.js`; los textos legales, en `aviso-legal.html` y `privacidad.html` (en la web: /aviso-legal y /privacidad).
 
 ## Formulario
 Gratis con Formspree: crea un formulario en formspree.io y pega su ID en `formspreeId`.

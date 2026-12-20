@@ -62,14 +62,12 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tokens.css?v=20261219a" />
-  <link rel="stylesheet" href="base.css?v=20261219a" />
-  <link rel="stylesheet" href="styles.css?v=20261219a" />
+  <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="tokens.css?v=20261220a" />
+  <link rel="stylesheet" href="base.css?v=20261220a" />
+  <link rel="stylesheet" href="styles.css?v=20261220a" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261219a"></script>
+  <script src="config.js?v=20261220a"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -214,7 +212,7 @@
           <li class="hl__item" aria-label="2 de 5">
             <figure class="hl__card" style="--pos: 50% 19%">
               <img src="img/trabajos/columna-ducha-termostatica-g.webp" srcset="img/trabajos/columna-ducha-termostatica-m.webp 760w, img/trabajos/columna-ducha-termostatica-g.webp 1350w" sizes="(max-width: 734px) 88vw, min(1260px, 88vw)" width="1350" height="1800" alt="Columna de ducha termostática con ducha de mano en un alicatado gris" loading="lazy" decoding="async" />
-              <figcaption class="hl__caption">Fontanería. Instalaciones de agua pequeñas y grandes. Tuberías, grifos, cisternas, desagües y fugas.</figcaption>
+              <figcaption class="hl__caption">Fontanería. Instalaciones de agua pequeñas y grandes. Tuberías, grifos, cisternas y fugas.</figcaption>
             </figure>
           </li>
           <li class="hl__item" aria-label="3 de 5">
@@ -226,7 +224,7 @@
           <li class="hl__item" aria-label="4 de 5">
             <figure class="hl__card" style="--pos: 50% 100%">
               <picture><source media="(max-width: 734px)" srcset="img/3d/sol-2/900/120.webp" width="900" height="1200" /><img src="img/3d/sol-2/1600/120.webp" width="1600" height="1000" alt="Seis placas solares negras sobre su estructura de aluminio, iluminadas por el sol sobre fondo negro" loading="lazy" decoding="async" /></picture>
-              <figcaption class="hl__caption">Energía solar. Placas solares para autoconsumo.</figcaption>
+              <figcaption class="hl__caption">Energía solar. Placas solares para autoconsumo. Instalación completa: placas, inversor y baterías.</figcaption>
             </figure>
           </li>
           <li class="hl__item" aria-label="5 de 5">
@@ -417,7 +415,7 @@
           <h3 class="area__title fx" id="font-que">Qué hacemos.</h3>
           <ul class="callouts" role="list" aria-labelledby="font-que">
             <li class="callout fx"><h4 class="callout__title">Instalaciones de agua</h4><p class="callout__text">Pequeñas y grandes, de viviendas a naves.</p></li>
-            <li class="callout fx"><h4 class="callout__title">Tuberías y fugas</h4><p class="callout__text">Grifos, cisternas y desagües.</p></li>
+            <li class="callout fx"><h4 class="callout__title">Tuberías y fugas</h4><p class="callout__text">Grifos y cisternas.</p></li>
             <li class="callout fx"><h4 class="callout__title">Sanitarios</h4><p class="callout__text">Instalamos inodoros, lavabos y duchas.</p></li>
             <li class="callout fx"><h4 class="callout__title">Descalcificadores y filtros</h4><p class="callout__text">Para quitar la cal y filtrar el agua de casa.</p></li>
             <li class="callout fx"><h4 class="callout__title">Termos y calentadores</h4><p class="callout__text">Termos eléctricos y calentadores de agua.</p></li>
@@ -480,7 +478,7 @@
       </div>
       <div class="scrub__body">
         <div class="wrap" data-stagger>
-          <p class="copy chapter__copy fx">Instalamos <strong>placas solares para autoconsumo</strong>: la electricidad que producen en tu tejado la gastas en casa. Y como también somos electricistas, <strong>toda la parte eléctrica la hace el mismo equipo</strong>, de las placas al cuadro.</p>
+          <p class="copy chapter__copy fx">Instalamos <strong>placas solares para autoconsumo</strong>: la electricidad que producen en tu tejado la gastas en casa. Hacemos la <strong>instalación completa: placas, inversor y baterías</strong>. Y como también somos electricistas, <strong>toda la parte eléctrica la hace el mismo equipo</strong>, de las placas al cuadro.</p>
         </div>
         <div class="wrap--wide">
           <figure class="zoom zoom--foto" data-reveal style="--pos: 50% 70%">
@@ -491,7 +489,7 @@
           <h3 class="area__title fx" id="solar-que">Qué hacemos.</h3>
           <ul class="callouts" role="list" aria-labelledby="solar-que">
             <li class="callout fx"><h4 class="callout__title">Placas solares</h4><p class="callout__text">Para autoconsumo, montadas en tu tejado.</p></li>
-            <li class="callout fx"><h4 class="callout__title">Inversor solar</h4><p class="callout__text">Lo instalamos y lo dejamos conectado.</p></li>
+            <li class="callout fx"><h4 class="callout__title">Inversor y baterías</h4><p class="callout__text">Instalamos el inversor y baterías para guardar la energía.</p></li>
             <li class="callout fx"><h4 class="callout__title">La parte eléctrica</h4><p class="callout__text">La hace el mismo equipo: también somos electricistas.</p></li>
           </ul>
         </div>
@@ -837,7 +835,10 @@
       </nav>
       <div class="foot__bottom" data-fab-avoid>
         <p>© <span id="year">2026</span> <span lang="ca" data-text="nombre">Instal·lacions Karim i Omar</span>.</p>
-        <a href="#legal" data-open-legal>Aviso legal y privacidad</a>
+        <ul class="foot__legal" role="list">
+          <li><a href="/aviso-legal">Aviso legal</a></li>
+          <li><a href="/privacidad">Privacidad</a></li>
+        </ul>
       </div>
     </div>
   </footer>
@@ -876,9 +877,13 @@
           <label for="f-msg">Mensaje</label>
           <textarea id="f-msg" name="mensaje" rows="4" placeholder="Ej.: tengo una fuga debajo del fregadero, o quiero cambiar el cuadro eléctrico"></textarea>
         </div>
+        <div class="form__info">
+          <p>Responsable: <span data-text="titular">Karim Elhadri Chaibi</span>. Usamos tus datos solo para responder a tu solicitud y hacerte el presupuesto.</p>
+          <p>Puedes acceder a ellos, corregirlos o borrarlos, entre otros derechos, escribiendo a <span data-text="email">karimelhadri75@gmail.com</span>.</p>
+        </div>
         <label class="check">
           <input type="checkbox" name="privacidad" required />
-          <span>Acepto la <a href="#legal" data-open-legal>política de privacidad</a>.</span>
+          <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
         </label>
         <button type="submit" class="btn">Enviar solicitud</button>
         <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
@@ -886,19 +891,6 @@
     </div>
   </dialog>
 
-  <!-- AVISO LEGAL -->
-  <dialog class="panel" id="legal" aria-labelledby="legal-title">
-    <div class="panel__inner">
-      <button class="panel__close" type="button" data-close aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
-      <h2 class="panel__title" id="legal-title">Aviso legal y política de privacidad</h2>
-      <p><strong>Responsable:</strong> <span lang="ca" data-text="nombre">Instal·lacions Karim i Omar</span>, <span data-text="direccion">Carrer Murada de Dalt, 28, 43550 Ulldecona (Tarragona)</span>, <span data-text="email">karimelhadri75@gmail.com</span>.</p>
-      <p><strong>Finalidad:</strong> responder a tus consultas y enviarte presupuestos. No cedemos tus datos a terceros salvo obligación legal.</p>
-      <p><strong>Derechos:</strong> puedes acceder, rectificar o suprimir tus datos escribiendo a nuestro email.</p>
-      <p><strong>Titular:</strong> <span data-text="titular">Karim Elhadri Chaibi</span>, NIF <span data-text="nif">47475323G</span>.</p>
-      <form method="dialog"><button class="btn">Cerrar</button></form>
-    </div>
-  </dialog>
-
-  <script src="script.js?v=20261219a" defer></script>
+  <script src="script.js?v=20261220a" defer></script>
 </body>
 </html>

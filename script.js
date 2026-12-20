@@ -2,8 +2,9 @@
 (function () {
   "use strict";
   const S = window.SITE || {};
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  // Si el contenedor no existe (las páginas legales no tienen franja, barra local ni secciones), no hay nada que buscar
+  const $ = (s, el = document) => (el ? el.querySelector(s) : null);
+  const $$ = (s, el = document) => (el ? [...el.querySelectorAll(s)] : []);
   const esc = (t = "") => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -212,8 +213,9 @@
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const medir = () => {
     M.vh = innerHeight;
-    M.lnavH = lnav.offsetHeight || 52;
-    const topH = gnav.offsetHeight + ribbon.offsetHeight;
+    // Las páginas legales solo tienen la barra global y el pie: sin franja, ni barra local, ni portada
+    M.lnavH = lnav?.offsetHeight || 52;
+    const topH = gnav.offsetHeight + (ribbon?.offsetHeight || 0);
     root.style.setProperty("--top-h", `${topH}px`);
     M.finHero = hero ? docTop(hero) + hero.offsetHeight : topH;
     // Ordenador y tableta: la barra local entra al dejar atrás la portada. Móvil: en cuanto se va la barra global,
@@ -233,10 +235,10 @@
     pendiente = false;
     const y = scrollY;
     const visible = y > M.umbralNav;
-    lnav.classList.toggle("is-shown", visible);
+    lnav?.classList.toggle("is-shown", visible);
     if (!visible && lToggle?.getAttribute("aria-expanded") === "true") setDrop(false);
     const sonda = y + M.lnavH / 2;
-    lnav.classList.toggle("is-light", M.claros.some(([a, b]) => sonda >= a && sonda < b));
+    lnav?.classList.toggle("is-light", M.claros.some(([a, b]) => sonda >= a && sonda < b));
     fab?.classList.toggle("is-shown", y > M.finHero - M.vh * 0.5);
     const abajo = y + M.vh;
     fab?.classList.toggle("is-raised", M.apartar.some(([a, b]) => a < abajo - 24 && b > abajo - 140));
@@ -416,14 +418,19 @@
      cambiar de tamaño y no en cada fotograma: así no salta cuando la barra de Safari del iPhone
      se esconde o aparece (innerHeight sí cambia). El suavizado solo suaviza: sigue al scroll con
      una constante de 60 ms, nunca se pasa y nunca va más de 3 fotogramas por detrás, así que al
-     parar el scroll se para. Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
+     parar el scroll se para. Entre un fotograma y el siguiente hay fundido: se pinta la posición
+     exacta (el fotograma de antes y encima el siguiente, con opacidad), así al bajar despacio no se
+     ve el salto de una imagen a otra. Al parar, el fundido acaba en el fotograma más cercano (como
+     mucho medio fotograma, en ~0,3 s) para que nunca se quede una imagen doble.
+     Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
      Para que vaya fluido:
      · los fotogramas (comprimidos) se descargan cuando la sección está a dos pantallas,
        el primero antes que ninguno;
      · se decodifican fuera del hilo principal (createImageBitmap en un worker) y solo los de alrededor
        del actual, más por delante en el sentido del scroll; los demás se liberan;
      · el canvas mide lo que el fotograma (como mucho a devicePixelRatio 2) y el CSS lo
-       escala: dibujar es copiar, sin decodificar ni reescalar, y solo si cambia el fotograma;
+       escala: dibujar es copiar (dos copias durante el fundido), sin decodificar ni reescalar,
+       y solo si cambia lo que hay que pintar;
      · mientras está cerca pero fuera de la vista, solo guarda los primeros fotogramas por
        los que se va a entrar; al quedar lejos, suelta todos los decodificados.
      <section data-scrub="img/3d/clima" data-frames="120" data-frames-m="120">
@@ -467,6 +474,9 @@
   })();
   const DELANTE = 10, DETRAS = 4, A_LA_VEZ = 3; // ventana decodificada y decodificaciones en paralelo
   const SUAVE = 60, MAX_RETRASO = 3; // suavizado: constante de tiempo (ms) y fotogramas que puede ir por detrás
+  // Fundido entre un fotograma y el siguiente: pasos de opacidad, y cuánto tiempo quieto (ms) hace falta para darlo
+  // por parado y acabar el fundido en el fotograma más cercano (como mucho medio fotograma: así nunca se queda una imagen doble)
+  const FUNDIDO = 64, REPOSO = 150;
   $$("[data-scrub]").forEach((sec) => {
     const track = $(".scrub__track", sec); const canvas = $(".scrub__canvas", sec); const stage = $(".scrub__stage", sec);
     const ctx = canvas && canvas.getContext && canvas.getContext("2d", { alpha: false });
@@ -479,6 +489,7 @@
     const enCurso = new Set(); // decodificándose ahora
     let fallos = 0, pedido = false, cerca = false, activa = false;
     let prog = null, idx = 0, sentido = 1, pintado = -1, antes = 0;
+    let visto = null, movido = 0; // último objetivo visto y cuándo cambió por última vez
     let tam = { w: 0, h: 0 }, pista = { top: 0, alto: 1, vh: 1 };
 
     // Pista y escenario se miden aquí (al acercarse y al cambiar de tamaño), nunca con innerHeight en cada fotograma
@@ -519,7 +530,7 @@
         if (mio !== juego || !cerca || !enVentana(i)) { bmp.close && bmp.close(); bombear(); return; }
         listos.set(i, bmp);
         if (!juego.w) { juego.w = bmp.width; juego.h = bmp.height; ajustar(); }
-        if (pintado < 0 || Math.abs(i - idx) < Math.abs(pintado - idx)) despertar();
+        if (pintado < 0 || Math.abs(i - idx) <= 1 || Math.abs(i - idx) < Math.abs(pintado - idx)) despertar();
         bombear();
       }, () => { enCurso.delete(i); if (mio === juego) { datos[i] = null; fallos++; } bombear(); });
     };
@@ -534,9 +545,23 @@
         }
       }
     };
-    // Pinta el fotograma actual; si aún no está, el más cercano que haya (si no hay ninguno, se queda el que está)
+    // Pinta la posición exacta del scroll: el fotograma de antes y, encima, el siguiente con la opacidad de lo
+    // que falta para llegar a él (fundido), así al bajar despacio no se ve el salto de un fotograma al otro.
+    // Si alguno de los dos aún no está decodificado, el fotograma más cercano que haya (si no hay ninguno, se queda el que está).
     const dibujar = () => {
       if (!tam.w) return;
+      const pos = clamp(prog) * (juego.n - 1);
+      let a = Math.floor(pos), mezcla = Math.round((pos - a) * FUNDIDO) / FUNDIDO;
+      if (mezcla >= 1 || a >= juego.n - 1) { a = Math.min(juego.n - 1, a + (mezcla >= 1 ? 1 : 0)); mezcla = 0; }
+      if (listos.has(a) && (!mezcla || listos.has(a + 1))) {
+        const clave = a + mezcla;
+        if (clave === pintado) return;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(listos.get(a), 0, 0, tam.w, tam.h);
+        if (mezcla) { ctx.globalAlpha = mezcla; ctx.drawImage(listos.get(a + 1), 0, 0, tam.w, tam.h); ctx.globalAlpha = 1; }
+        pintado = clave;
+        return;
+      }
       let j = idx;
       if (!listos.has(j)) {
         j = -1;
@@ -544,6 +569,7 @@
         if (j < 0 || (pintado >= 0 && Math.abs(j - idx) >= Math.abs(pintado - idx))) return;
       }
       if (j === pintado) return;
+      ctx.globalAlpha = 1;
       ctx.drawImage(listos.get(j), 0, 0, tam.w, tam.h);
       pintado = j;
     };
@@ -576,7 +602,12 @@
     elegir(); medirPista();
     nuevaEscena(sec, () => {
       if (!cerca || !sec.classList.contains("is-live")) return false;
-      const t = objetivo(); const ahora = performance.now(); const f = juego.n - 1 || 1;
+      const ahora = performance.now(); const f = juego.n - 1 || 1;
+      let t = objetivo();
+      if (visto == null || Math.abs(t - visto) * f > 0.001) { visto = t; movido = ahora; }
+      // Parado: el objetivo pasa a ser el fotograma entero más cercano, para terminar el fundido
+      const parado = ahora - movido > REPOSO;
+      if (parado) t = Math.round(t * f) / f;
       if (prog == null) prog = t;
       else {
         // Se acerca al objetivo sin pasarse (igual a 60 que a 120 Hz) y sin quedarse más de MAX_RETRASO fotogramas atrás
@@ -588,13 +619,14 @@
       if (nuevo !== idx) { sentido = nuevo > idx ? 1 : -1; idx = nuevo; bombear(); }
       dibujar();
       antes = prog !== t ? ahora : 0;
-      return prog !== t;
+      // Sigue mientras no ha llegado, y si se ha quedado entre dos fotogramas, hasta darlo por parado y terminar el fundido
+      return prog !== t || (!parado && Math.abs(t * f - Math.round(t * f)) > 0.001);
     }, (v) => { activa = v; if (!cerca) return; if (!v) situar(); bombear(); });
     // Cerca (a dos pantallas): descarga y decodifica. Lejos: suelta lo decodificado.
     new IntersectionObserver(([e]) => {
       cerca = e.isIntersecting;
       if (cerca) { medirPista(); ajustar(); situar(); if (!pedido) pedir(); else bombear(); despertar(); }
-      else { soltar(); enCurso.clear(); prog = null; antes = 0; }
+      else { soltar(); enCurso.clear(); prog = visto = null; antes = 0; }
     }, { rootMargin: "200% 0px 200% 0px" }).observe(sec);
     if (window.ResizeObserver) new ResizeObserver(() => { medirPista(); ajustar(); despertar(); }).observe(document.body);
     let rz = 0;
@@ -810,10 +842,9 @@
   $$(".index__item").forEach((el, i) => el.style.setProperty("--i", i));
 
   /* =========================================================
-     Paneles: formulario y aviso legal
+     Panel del formulario (el aviso legal y la privacidad son páginas: /aviso-legal y /privacidad)
      ========================================================= */
-  const legal = $("#legal"); const panelForm = $("#form-panel");
-  $$("[data-open-legal]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); legal.showModal(); }));
+  const panelForm = $("#form-panel");
   $$("[data-open-form]").forEach((a) => a.addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); panelForm.showModal();
