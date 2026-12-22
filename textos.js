@@ -4,65 +4,29 @@
    (lo que está entre llaves, como {hora}, se rellena solo: no se toca).
    ========================================================= */
 window.TEXTOS = {
+  // Una frase por parte y por opción: corta, con palabras de la calle. Los botones «Volver» y «Pedir presupuesto» están en index.html
   casa: {
-    ayudaLienzo: "Casa en 3D. Gírala con las flechas del teclado.",
-    girar: "Arrastra para girarla",
-    volver: "Volver a la casa",
-    quiero: "Quiero esto en mi casa",
-    cargando: "Preparando la casa…",
-    placas: {
-      titulo: "Placas solares.",
-      whatsapp: "Hola, he visto la casa de la web y quiero placas solares en mi casa.",
-      obra: "Primero los soportes, después las placas y el cable. Al final, el inversor y la batería.",
-      hora: "Hora del día", bateria: "Batería", ejemplo: "Ejemplo de un día de sol.", repetir: "Ver la instalación otra vez",
-      estados: {
-        amanece: "Sale el sol y las placas empiezan a producir. Lo que falta viene de fuera.",
-        sobra: "Las placas dan luz a toda la casa. Lo que sobra se guarda en la batería.",
-        llena: "La batería ya está llena. Lo que sobra sale a la red.",
-        justa: "Las placas ya no llegan a todo. La batería pone lo que falta.",
-        noche: "De noche no hay sol. La casa gasta lo que guardó la batería.",
-        red: "La batería se ha acabado. Ahora la luz viene de la red, como siempre.",
-      },
-    },
     luz: {
-      titulo: "Electricidad.",
-      whatsapp: "Hola, he visto la casa de la web y quiero revisar o cambiar la instalación eléctrica de mi casa.",
-      texto: "Toca una habitación y mira por dónde le llega la corriente.",
-      apagada: "Todo apagado. El cuadro sigue ahí, esperando.",
-      habitaciones: "Habitaciones", salon: "Salón", cocina: "Cocina", recibidor: "Entrada", dormitorio: "Dormitorio", bano: "Baño", fuera: "Fuera",
-      fuga: "Simular una fuga", rearmar: "Subir el diferencial",
-      fugaAhora: "El horno tiene una fuga: parte de la corriente se escapa por donde no debe.",
-      fugaSalta: "Salta el diferencial y corta toda la casa en una fracción de segundo. Así esa corriente no pasa por ti si tocas el horno.",
-      fugaFin: "Vuelve la luz. En tu casa, si salta otra vez, no insistas: llámanos y buscamos la fuga.",
+      nombre: "Luz", opciones: ["Encender", "Apagar"], whatsapp: "Hola, quería pedir presupuesto de electricidad.",
+      frases: ["Si hay peligro, la palanca azul baja sola y corta la luz.", "La primera palanca apaga la luz de toda la casa."],
     },
     agua: {
-      titulo: "Fontanería.",
-      whatsapp: "Hola, he visto la casa de la web y necesito un trabajo de fontanería en mi casa.",
-      texto: "Abre un grifo y sigue el agua desde la llave general.",
-      grifos: "Grifos", cocina: "Cocina", bano: "Baño", temperatura: "Temperatura", fria: "Fría", caliente: "Caliente",
-      sale: "El agua entra por la llave general y sube por su tubería hasta el grifo.",
-      saleCaliente: "El agua fría entra en el termo, se calienta y va al grifo por su propia tubería.",
-      fuga: "Simular una fuga", cerrar: "Cerrar la llave de paso", reparar: "Reparar y abrir el agua",
-      fugaAhora: "Se ha roto una tubería debajo del fregadero. Lo primero es cerrar la llave de paso.",
-      fugaCerrada: "Cerrada. Ya no sale agua. Busca hoy dónde está la tuya: suele estar a la entrada, en la cocina o junto al contador.",
-      fugaFin: "Tubería cambiada y agua abierta.",
+      nombre: "Agua", opciones: ["Fría", "Caliente"], whatsapp: "Hola, quería pedir presupuesto de fontanería.",
+      frases: ["El agua fría viene directa de la calle.", "La caliente pasa antes por el termo o la caldera."],
     },
-    clima: {
-      titulo: "Climatización.",
-      whatsapp: "Hola, he visto la casa de la web y quiero aire acondicionado en mi casa.",
-      modo: "Modo", frio: "Frío", calor: "Calor", temperatura: "Temperatura", sube: "Subir la temperatura", baja: "Bajar la temperatura",
-      sala: "Ahora en el salón: {grados} °C",
-      textoFrio: "El split enfría el aire del salón. El calor viaja por las tuberías de cobre y sale por la unidad de fuera.",
-      textoCalor: "Ahora trabaja al revés: coge calor de la calle, aunque haga frío, y lo mete en casa.",
-      derrocheFrio: "Tan bajo gasta mucho más. Con 24 o 25 grados en verano se está bien.",
-      derrocheCalor: "Tan alto gasta mucho más. Con 20 o 21 grados en invierno se está bien.",
+    aire: {
+      nombre: "Aire", opciones: ["Frío", "Calor"], whatsapp: "Hola, quería pedir presupuesto de climatización.",
+      frases: ["En verano saca el calor de casa y la deja fresca.", "En invierno el mismo aparato te calienta la casa."],
+    },
+    placas: {
+      nombre: "Placas", opciones: ["De día", "De noche"], whatsapp: "Hola, quería pedir presupuesto de placas solares.",
+      frases: ["De día, el sol te da luz y llena la batería.", "De noche gastas la luz que guardó la batería."],
     },
   },
 
-  // «¿Qué te pasa?», dentro de la casa. Nunca se anima a tocar la instalación: solo a mirar, desenchufar o cerrar el agua.
+  // «¿Qué te pasa?», la lista de problemas. Nunca se anima a tocar la instalación: solo a mirar, desenchufar o cerrar el agua.
   averias: {
-    titulo: "¿Qué te pasa?", texto: "Toca lo que te pasa y la casa te enseña dónde puede estar.", volver: "Volver a la casa", otra: "Otro problema",
-    suele: "Qué suele ser", mientras: "Mientras tanto", no: "No hagas esto", ayuda: "Pedir ayuda por WhatsApp", llamar: "Llamar", emergencias: "Llamar al 112",
+    suele: "Qué suele ser", mientras: "Qué hacer", no: "Qué no tocar", llamar: "Llamar", ayuda: "WhatsApp",
     electrico: "¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al 112.",
     lista: {
       salta: {
@@ -105,6 +69,7 @@ window.TEXTOS = {
         nombre: "Quiero gastar menos luz",
         suele: "Lo que más gasta suele ser el aire, la calefacción y el agua caliente. Con placas, parte de esa luz la pones tú.",
         mientras: "Pon el aire a 24 o 25 grados en verano y la calefacción a 20 o 21 en invierno. Ten a mano una factura: con ella te decimos qué se puede hacer.",
+        tituloNo: "Qué no hacer",
         no: "No compres placas ni baterías antes de que alguien mire tu tejado y tu factura.",
         peligro: "", whatsapp: "Hola, quiero gastar menos luz en casa. ¿Qué me recomendáis?",
       },

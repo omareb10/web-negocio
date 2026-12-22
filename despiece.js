@@ -256,7 +256,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v;uniform float t,k,f;uniform vec3 col;
+varying vec2 v;uniform float t,k,f;uniform vec3 col,cerca;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1.,0.)),q.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),q.x),q.y);}
 void main(){float y=v.y,x=v.x;
@@ -267,7 +267,7 @@ float velo=smoothstep(.34,.86,mix(a1,a3,.35+.65*y))*.42;
 float racha=mix(.22,1.,smoothstep(.22,.74,n(vec2(x*3.1+f*9.,y*.8-t*.3))));
 float cae=smoothstep(0.,.1,y)*mix(.34,1.,smoothstep(.16,.4,y))*pow(1.-y,1.35);
 float lado=smoothstep(0.,.07,v.x)*smoothstep(0.,.07,1.-v.x);
-gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*racha*cae*lado*k,0.);}`;
+vec3 c=mix(cerca,col,smoothstep(.2,.95,y))*(hebra+velo)*racha*cae*lado*k;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`; // el alfa acompaña al color: con alfa 0, Safari no pinta nada
     // Agua: una columna lisa que se estrecha al caer; brillo en los bordes, vetas que bajan y burbujas del aireador cerca de la boca
     const FS_AGUA = `precision highp float;varying vec2 v;uniform float t,k,f;uniform vec3 col;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
@@ -286,7 +286,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
     gl.useProgram(pr); gl.enable(gl.BLEND); if (tipo === "agua") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
-    const u = {}; ["c", "t", "k", "f", "col"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
+    const u = {}; ["c", "t", "k", "f", "col", "cerca"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
     const NX = 24, NY = 28, CAPAS = tipo === "agua" ? 1 : 5, v = []; let W = 0, H = 0, vacio = true;
     const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k * k * k);
     const muestra = (R, i) => { const j = clamp(Math.floor(i), 0, R.length - 2), k = i - j, g = (m) => R[clamp(m, 0, R.length - 1)]; return [0, 1].map((e) => cr(g(j - 1)[e], g(j)[e], g(j + 1)[e], g(j + 2)[e], k)); };
@@ -303,14 +303,16 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     ["p", "a"].forEach((a, i) => { const l = gl.getAttribLocation(pr, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 16, i * 8); });
     return {
       medir(w, h) { W = w; H = h; const d = Math.min(devicePixelRatio || 1, 1.5), a = Math.round(w * d), b = Math.round(h * d); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; gl.viewport(0, 0, a, b); } },
-      pintar(t, k, C, S) {
+      pintar(t, k, C, S, color = [[0.72, 0.87, 1], [0.36, 0.62, 1]]) { // color: junto a la lama y al final
         if (k <= 0) { if (!vacio) { gl.clear(gl.COLOR_BUFFER_BIT); vacio = true; } return; }
         vacio = false; gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, tipo === "agua" ? k : k * 0.7); gl.uniform3f(u.col, 0.36, 0.62, 1);
+        gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, tipo === "agua" ? k : k * 0.7); gl.uniform3f(u.cerca, ...color[0]); gl.uniform3f(u.col, ...color[1]);
         for (let c = 0; c < CAPAS; c++) { gl.uniform1f(u.f, c * 0.37 + 0.11); gl.drawArrays(gl.TRIANGLES, c * n, n); }
       },
     };
   };
+
+  K.crearAire = crearAire; // también lo usa la casa (casa.js)
 
   const montar = (sec) => {
     const E0 = ESCENAS[sec.dataset.despiece];

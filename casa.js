@@ -1,153 +1,148 @@
-/* La casa interactiva: mandos, etiquetas y textos. El 3D (casa3d.js y la librería) solo se descarga al acercarse a la sección. */
+/* La casa: cuatro botones (Luz, Agua, Aire y Placas). Al tocar uno, la cámara va hasta allí, pasa la animación y sale una frase.
+   Todo son renders de Blender (herramientas/3d/cerca); los textos están en textos.js. Las imágenes de cada parte se descargan al acercarse o al tocarla.
+   Debajo, «¿Qué te pasa?»: la lista de problemas con sus consejos. */
 (() => {
   "use strict";
-  const sec = document.querySelector("[data-casa]"), S = window.SITE || {}; if (!sec || !window.TEXTOS) return;
-  const X = window.TEXTOS.casa, Y = window.TEXTOS.averias, $ = (q, e = sec) => e.querySelector(q), marco = $(".casa__marco"), lienzo = $(".casa__lienzo"), panel = $(".casa__panel"), pista = $(".casa__pista"), partes = [...sec.querySelectorAll(".casa__parte")];
-  const quieto = matchMedia("(prefers-reduced-motion: reduce)"), estrecho = matchMedia("(max-width: 734px)");
-  let casa = null, mod = null, vista = "casa", visible = false, pinta = 0, antes = 0, turno = 0, lentos = 0, buenos = 0, medidos = 0, suma = 0, estado = {};
+  const T = window.TEXTOS, S = window.SITE || {}, sec = document.querySelector("[data-casa]"); if (!T) return;
+  const el = (t, a = {}, ...h) => { const e = document.createElement(t); for (const k in a) k === "class" ? (e.className = a[k]) : k.startsWith("on") ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...h.filter(Boolean)); return e; };
+  const wa = (texto) => `https://wa.me/${S.whatsapp || "34696192616"}?text=${encodeURIComponent(texto)}`, tel = `tel:${(S.telefono || "696192616").replace(/[^\d+]/g, "")}`;
 
-  const el = (t, a = {}, ...h) => { const e = document.createElement(t); for (const k in a) k === "class" ? (e.className = a[k]) : k.startsWith("on") ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...h.filter((x) => x != null)); return e; };
-  const espera = (ms) => { const n = turno; return new Promise((si) => setTimeout(() => n === turno && si(), quieto.matches ? Math.min(ms, 900) : ms)); };
-  const soporta = () => { try { return "DecompressionStream" in window && !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } };
+  if (sec) casa();
+  problemas();
 
-  /* ---------- Carga ---------- */
-  async function cargar() {
-    if (casa || cargar.ya) return; cargar.ya = true; sec.classList.add("is-cargando");
-    try {
-      mod = await import("./casa3d.js" + cargar.v); const peque = Math.min(innerWidth, innerHeight) * (devicePixelRatio || 1) < 1100 || innerWidth < 735;
-      casa = await mod.Casa.crear(lienzo, { base: sec.dataset.casa, peque, lento: quieto.matches }); sec.casa = casa;
-      sec.classList.remove("is-cargando"); sec.classList.add("is-viva"); lienzo.tabIndex = 0; lienzo.setAttribute("aria-label", X.ayudaLienzo); medir(); casa.ir("casa", true); casa.cuadro(0.001); etiquetas(); requestAnimationFrame(() => sec.classList.add("is-lista")); despierta(); if (cargar.luego) { ver(cargar.luego); cargar.luego = null; }
-    } catch (e) { sec.classList.remove("is-cargando", "is-viva"); sec.classList.add("is-fija"); console.warn("Casa 3D no disponible:", e && e.message); }
+  function casa() {
+    const X = T.casa, $ = (q) => sec.querySelector(q), escena = $(".casa__escena"), foto = $(".casa__foto"), lienzo = $(".casa__lienzo"), aireC = $(".casa__aire"), vahoC = $(".casa__vaho"), energia = $(".casa__energia"), botones = $(".casa__botones"), mandos = $(".casa__parte");
+    const frase = $(".casa__frase"), elige = $(".casa__elige"), volver = $(".casa__volver"), pedir = $(".casa__pedir"), quieto = matchMedia("(prefers-reduced-motion: reduce)"), movil = matchMedia("(max-width: 734px)"), g = lienzo.getContext("2d");
+    if (!g) return;
+    const base = sec.dataset.casa, TAM = { h: [1920, 1080], v: [1080, 1350] }, NOMBRES = { luz: ["on", "off"], agua: ["fria", "caliente"], aire: ["frio", "calor"], placas: ["dia", "noche"] };
+    let D = null, v = "h", parte = "", modo = 0, turno = 0, actual = null, visible = false, corre = 0, hora = 0, aire = null, vaho = null, soplo = [0, 0], nube = [0, 0], origen = null;
+    const guardadas = {};
+    const imagen = (n) => guardadas[n] || (guardadas[n] = new Promise((si, no) => { const i = new Image(); i.src = `${base}${n}.webp`; (i.decode ? i.decode() : new Promise((a, b) => { i.onload = a; i.onerror = b; })).then(() => si(i), (e) => { delete guardadas[n]; no(e); }); }));
+    const datos = () => (D ? Promise.resolve(D) : fetch(`${base}datos.json`).then((r) => r.json()).then((d) => (D = d))), n_ = (a, b) => `${a}-${v}-${b}`, serie = (n, k) => Array.from({ length: k }, (_, i) => `${n}-${i + 1}`);
+    const cuadro = () => new Promise(requestAnimationFrame), espera = (ms) => new Promise((si) => setTimeout(si, ms)), suave = (p) => p * p * (3 - 2 * p);
+
+    /* ---------- Dibujo: una imagen entera, dos fundidas o un recorte encima ---------- */
+    const pinta = (i, a = 1) => { g.globalAlpha = a; g.drawImage(i, 0, 0, lienzo.width, lienzo.height); g.globalAlpha = 1; };
+    const recorte = (tira, k, cols, [x, y, w, h]) => { const o = 3; g.drawImage(tira, (k % cols) * w + o, Math.floor(k / cols) * h + o, w - 2 * o, h - 2 * o, x + o, y + o, w - 2 * o, h - 2 * o); }; // sin los 3 píxeles del borde: ahí la compresión mezcla un recorte con el de al lado
+    const anima = async (ms, n, f) => { const t0 = performance.now(); for (;;) { const p = quieto.matches ? 1 : Math.min(1, (performance.now() - t0) / ms); f(p); if (p >= 1) return true; await cuadro(); if (n !== turno) return false; } };
+    const funde = (de, a, ms, n) => anima(ms, n, (p) => { pinta(de); pinta(a, suave(p)); });
+
+    /* ---------- Lo que se mueve solo: agua, aire y vaho ---------- */
+    let agua = null;
+    const bucle = (t) => {
+      corre = 0; if (!visible || !parte) return; const dt = Math.min(60, t - (hora || t)) / 1000; hora = t; let sigue = false;
+      if (agua && !quieto.matches) { recorte(agua.tira, Math.floor((t / 1000) * 24) % 24, 6, D[v].chorro); sigue = true; }
+      for (const [q, k] of [[aire, soplo], [vaho, nube]]) { if (!q) continue; k[0] += (k[1] - k[0]) * (1 - Math.exp(-dt * 2.6)); if (k[1] === 0 && k[0] < 0.01) k[0] = 0; q.pinta(quieto.matches ? 4 : t / 1000, quieto.matches ? k[1] : k[0]); if (k[0] > 0 || k[1] > 0) sigue = !quieto.matches; }
+      if (sigue) despierta();
+    };
+    const despierta = () => { if (!corre && visible && parte) corre = requestAnimationFrame(bucle); };
+    let calor = 0;
+    const montaAire = () => {
+      if (aire && aire.v === v) return; const K = window.KARIM, [w, h] = v === "h" ? [960, 540] : [540, 675];
+      const m = K && K.crearAire && K.crearAire(aireC, D[v].aire.map((f) => f.map(([x, y]) => [(x * w) / h, y])), "aire"); if (!m) return (aire = null);
+      m.medir(w, h); aire = { v, pinta: (t, k) => m.pintar(t, k, [0, 0], h, calor ? [[1, 0.74, 0.46], [1, 0.42, 0.16]] : [[0.78, 0.9, 1], [0.42, 0.68, 1]]) };
+    };
+    /* El vaho del agua caliente: humo muy suave que sube del chorro */
+    const montaVaho = () => {
+      if (vaho && vaho.v === v) return; const [w, h] = v === "h" ? [640, 360] : [432, 540]; vahoC.width = w; vahoC.height = h; const gl = vahoC.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" }); if (!gl) return (vaho = null); gl.viewport(0, 0, w, h);
+      const sh = (tp, s) => { const o = gl.createShader(tp); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); }, pr = gl.createProgram();
+      sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}");
+      sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 q;uniform float t,k,r;uniform vec4 o;
+float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float b(vec2 p){return n(p)*.52+n(p*2.1+7.)*.28+n(p*4.3+3.)*.14+n(p*8.7)*.06;}
+void main(){vec2 u=vec2((q.x-o.x)*r,o.y-q.y)/o.z;float y=u.y,s=.16+.42*y;vec2 m=vec2(b(vec2(u.x*2.2,y*1.6-t*.42))-.5,b(vec2(u.x*2.2+9.,y*1.6-t*.36))-.5);float x=u.x+m.x*(.35+.9*y);
+float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(x/s,2.)*1.3)*smoothstep(-.05,.18,y)*pow(max(0.,1.-y/1.55),1.6);a*=.8*k;gl_FragColor=vec4(vec3(1.,.985,.96)*a,a);}`);
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return (vaho = null); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+      const u = (x) => gl.getUniformLocation(pr, x), B = D[v].boca, F = D[v].fondo; gl.uniform4f(u("o"), F[0], F[1], (F[1] - B[1]) * 1.25, 0); gl.uniform1f(u("r"), w / h); const ut = u("t"), uk = u("k"); vaho = { v, pinta: (t, k) => { gl.uniform1f(ut, t % 3600); gl.uniform1f(uk, k); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+    };
+    /* La corriente de las placas: un hilo que recorre los tubos de la pared */
+    const montaEnergia = () => {
+      const [W, H] = TAM[v], d = (P) => "M" + P.map(([x, y]) => `${(x * W).toFixed(1)} ${(y * H).toFixed(1)}`).join("L"); energia.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      energia.innerHTML = [["baja", D[v].baja], ["casa", D[v].casa]].map(([n, P]) => `<g class="casa__hilo casa__hilo--${n}"><path d="${d(P)}"></path><path d="${d(P)}" pathLength="100"></path></g>`).join("");
+    };
+
+    /* ---------- Las cuatro partes ---------- */
+    const palanca = async (cual, fila, baja, ms, n) => { const t = await imagen(n_("luz", cual)), r = D[v][cual]; return anima(ms, n, (p) => { const k = Math.min(4, Math.floor(p * 5)); recorte(t, fila * 5 + (baja ? k : 4 - k), 5, r); }); };
+    const PARTES = {
+      luz: {
+        trae: () => ["on", "salta", "off", "diferencial", "general"].map((x) => n_("luz", x)),
+        // Se va la luz sola: baja la palanca azul, se queda a oscuras un momento y vuelve
+        async llega(n) {
+          if (quieto.matches) return; const on = await imagen(n_("luz", "on")), sal = await imagen(n_("luz", "salta")); await espera(1100); if (n !== turno) return;
+          if (!(await palanca("diferencial", 0, true, 190, n)) || !(await funde(actual, (actual = sal), 130, n))) return; await espera(2400); if (n !== turno) return;
+          if (await palanca("diferencial", 1, false, 260, n)) await funde(sal, (actual = on), 320, n);
+        },
+        async pon(m, n) { const a = await imagen(n_("luz", m ? "off" : "on")), de = await imagen(n_("luz", m ? "on" : "off")); if (n !== turno) return; pinta(de); if (await palanca("general", m ? 0 : 1, !!m, 190, n)) await funde(de, (actual = a), m ? 130 : 320, n); },
+      },
+      agua: {
+        trae: () => [n_("agua", "fria"), n_("agua", "fria-corre"), n_("agua", "caliente"), n_("agua", "caliente-corre"), ...serie(n_("agua", "gira"), 9)],
+        async llega(n) { montaVaho(); const t = await imagen(n_("agua", "fria-corre")); if (n === turno) { agua = { tira: t }; despierta(); } },
+        async pon(m, n) {
+          agua = null; const L = await Promise.all([n_("agua", "fria"), ...serie(n_("agua", "gira"), 9), n_("agua", "caliente")].map(imagen)), t = await imagen(n_("agua", m ? "caliente-corre" : "fria-corre")); if (n !== turno) return;
+          nube[1] = m; if (!(await anima(620, n, (p) => { const q = suave(p); pinta(L[Math.round((m ? q : 1 - q) * 10)]); }))) return; actual = L[m ? 10 : 0]; agua = { tira: t }; despierta();
+        },
+      },
+      aire: {
+        trae: () => [n_("aire", "frio"), n_("aire", "calor")],
+        async llega() { calor = 0; montaAire(); soplo[1] = 1; despierta(); },
+        async pon(m, n) { const a = await imagen(n_("aire", m ? "calor" : "frio")); if (n !== turno) return; soplo[1] = 0; await funde(actual, a, 700, n); if (n !== turno) return; actual = a; calor = m; soplo[1] = 1; despierta(); },
+      },
+      placas: {
+        trae: () => [n_("placas", "dia"), n_("placas", "noche"), ...serie(n_("placas", "cae"), 15)],
+        async llega() { montaEnergia(); escena.dataset.energia = "dia"; },
+        // Se hace de noche (o de día) de verdad: el sol baja, se encienden las estrellas y la ventana
+        async pon(m, n) {
+          escena.dataset.energia = ""; const L = await Promise.all([n_("placas", "dia"), ...serie(n_("placas", "cae"), 15), n_("placas", "noche")].map(imagen)); if (n !== turno) return;
+          if (!(await anima(2200, n, (p) => { const q = (m ? suave(p) : 1 - suave(p)) * 16, i = Math.min(15, Math.floor(q)); pinta(L[i]); pinta(L[i + 1], q - i); }))) return; actual = L[m ? 16 : 0]; escena.dataset.energia = m ? "noche" : "dia";
+        },
+      },
+    };
+
+    const di = (texto) => { frase.classList.remove("is-dicha"); frase.textContent = texto; void frase.offsetWidth; frase.classList.add("is-dicha"); };
+    const marca = () => elige.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === modo)));
+    const limpia = () => { agua = null; soplo = [0, 0]; nube = [0, 0]; escena.dataset.energia = ""; [aire, vaho].forEach((q) => q && q.pinta(0, 0)); };
+    const apunta = (n) => { // la foto se acerca hasta que la parte elegida queda en el centro
+      const W = escena.clientWidth, H = escena.clientHeight, [w, h] = TAM[v], k = Math.max(W / w, H / h), [x, y] = D[v].sitios[n], z = 3.4; foto.style.transform = `translate(${W / 2 - ((x - 0.5) * w * k + W / 2) * z}px, ${H / 2 - ((y - 0.5) * h * k + H / 2) * z}px) scale(${z})`;
+    };
+    const alaVista = () => { const r = escena.getBoundingClientRect(), nav = 60, b = mandos.getBoundingClientRect(); if (r.top < nav || b.bottom > innerHeight) scrollTo({ top: scrollY + r.top - nav, behavior: quieto.matches ? "auto" : "smooth" }); };
+
+    async function abre(nombre, boton) {
+      const n = ++turno; origen = boton; parte = nombre; modo = 0; v = movil.matches ? "v" : "h"; const X_ = X[nombre], P = PARTES[nombre]; limpia();
+      sec.classList.add("is-dentro"); escena.dataset.parte = nombre; botones.hidden = true; mandos.hidden = false; frase.classList.remove("is-dicha"); frase.textContent = ""; pedir.href = wa(X_.whatsapp); elige.setAttribute("aria-label", X_.nombre);
+      elige.replaceChildren(...X_.opciones.map((t, i) => el("button", { type: "button", class: "casa__opcion", "aria-pressed": String(i === 0), onclick: () => cambia(i) }, t))); elige.firstElementChild.focus({ preventScroll: true }); alaVista();
+      try {
+        const lista = P.trae(), primera = Promise.all([datos(), imagen(lista[0])]); await datos(); if (n !== turno) return; apunta(nombre); escena.classList.add("is-cerca"); const [[, i]] = await Promise.all([primera, espera(quieto.matches ? 0 : 620)]); if (n !== turno) return;
+        [lienzo.width, lienzo.height] = TAM[v]; actual = i; pinta(i); escena.classList.add("is-llega"); lista.slice(1).forEach((x) => imagen(x).catch(() => {})); await espera(quieto.matches ? 0 : 420); if (n !== turno) return; di(X_.frases[0]); await P.llega(n);
+      } catch (e) { if (n === turno) di(X_.frases[0]); }
+    }
+    async function cambia(m) { if (m === modo || !parte) return; const n = ++turno; modo = m; marca(); di(X[parte].frases[m]); try { await PARTES[parte].pon(m, n); } catch (e) { /* sin conexión: se queda la imagen que había */ } }
+    function cierra() { turno++; escena.classList.remove("is-llega", "is-cerca"); foto.style.transform = ""; limpia(); sec.classList.remove("is-dentro"); parte = ""; mandos.hidden = true; botones.hidden = false; if (origen) origen.focus({ preventScroll: true }); }
+
+    botones.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => abre(b.dataset.parte, b)));
+    volver.addEventListener("click", cierra); sec.addEventListener("keydown", (e) => { if (e.key === "Escape" && parte) cierra(); });
+    movil.addEventListener("change", () => { if (parte) cierra(); }); quieto.addEventListener("change", () => { if (parte) cierra(); }); addEventListener("resize", () => { if (parte && D) apunta(parte); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; escena.classList.toggle("is-parada", !visible); hora = 0; despierta(); }).observe(escena);
+    // Al acercarse a la sección se traen los datos y la primera imagen de cada parte: al tocar un botón ya está lista
+    const cerca = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; cerca.disconnect(); v = movil.matches ? "v" : "h"; datos().catch(() => {}); Object.keys(PARTES).forEach((p) => imagen(n_(p, NOMBRES[p][0])).catch(() => {})); }, { rootMargin: "60% 0px" }); cerca.observe(escena);
+    sec.casa = { abre: (p) => abre(p, botones.querySelector(`[data-parte="${p}"]`)), cambia, cierra };
   }
-  cargar.v = (/\?.*$/.exec((document.currentScript || {}).src || "") || [""])[0];
 
-  function medir() {
-    if (!casa) return; const ancho = panel.offsetWidth ? panel.offsetWidth < marco.clientWidth * 0.7 : innerWidth > 1068, abierto = vista !== "casa", c = $(".casa__copy"), r = marco.getBoundingClientRect(); const nav = parseFloat(getComputedStyle(sec).getPropertyValue("--top-h")) || 44;
-    const debajo = sec.classList.contains("is-averia") && getComputedStyle(panel).position === "relative"; // en vertical, los consejos van por debajo de la casa
-    casa.hueco = debajo ? { izq: 0, abajo: 0, arriba: nav } : abierto ? (ancho ? { izq: panel.offsetLeft + panel.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: panel.offsetHeight, arriba: nav }) : marco.clientHeight < 480 && innerWidth > 640 ? { izq: c.offsetLeft + c.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: ancho ? 0 : 40, arriba: c.offsetTop + c.offsetHeight }; casa.medir();
+  /* ---------- «¿Qué te pasa?» ---------- */
+  function problemas() {
+    const lista = document.querySelector(".pasa__lista"), Y = T.averias; if (!lista) return;
+    const con112 = (t) => { const [a, b] = t.split(/112(?!.*112)/); return b == null ? [t] : [a, el("a", { href: "tel:112" }, "112"), b]; }, dato = (t, x) => el("div", { class: "pasa__dato" }, el("h4", {}, t), el("p", {}, x));
+    const abre = (li, si) => { li.classList.toggle("is-open", si); li.querySelector("button").setAttribute("aria-expanded", String(si)); };
+    lista.replaceChildren(...Object.entries(Y.lista).map(([id, a]) => {
+      const peligro = a.peligro == null ? (["salta", "noluz", "grifo"].includes(id) ? Y.electrico : "") : a.peligro, chev = el("span", { class: "pasa__mas", "aria-hidden": "true" });
+      const li = el("li", { class: "pasa__item" }, el("h3", {}, el("button", { type: "button", id: `pasa-${id}`, class: "pasa__fila", "aria-expanded": "false", "aria-controls": `pasa-${id}-r` }, el("span", {}, a.nombre), chev)),
+        el("div", { class: "pasa__abre", id: `pasa-${id}-r`, role: "region", "aria-labelledby": `pasa-${id}` }, el("div", { class: "pasa__dentro" }, el("div", { class: "pasa__datos" }, dato(Y.suele, a.suele), dato(Y.mientras, a.mientras), dato(a.tituloNo || Y.no, a.no)), peligro && el("p", { class: "pasa__peligro" }, ...con112(peligro)),
+          el("div", { class: "pasa__salidas" }, el("a", { class: "btn", href: tel }, Y.llamar), el("a", { class: "btn", href: wa(a.whatsapp), target: "_blank", rel: "noopener" }, Y.ayuda)))));
+      li.querySelector("button").addEventListener("click", () => {
+        const si = !li.classList.contains("is-open"), antes = li.getBoundingClientRect().top; lista.querySelectorAll(".is-open").forEach((o) => o !== li && abre(o, false)); abre(li, si);
+        if (si) setTimeout(() => { const t = li.getBoundingClientRect().top; if (t < 70 || t > innerHeight * 0.45) scrollTo({ top: scrollY + t - 90, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, antes < 0 ? 0 : 380);
+      });
+      return li;
+    }));
   }
-  new ResizeObserver(() => { medir(); despierta(); }).observe(marco); new ResizeObserver(() => { if (vista !== "casa") { medir(); despierta(); } }).observe(panel);
-
-  /* ---------- Bucle: solo pinta cuando algo se mueve y la sección se ve ---------- */
-  function despierta() { if (casa && visible && !pinta) { antes = 0; pinta = requestAnimationFrame(bucle); } }
-  function bucle(t) {
-    const dt = antes ? Math.min(0.05, (t - antes) / 1000) : 0.016; if (antes) mideRitmo(t - antes); antes = t; const sigue = casa.cuadro(dt); etiquetas(); alPintar && alPintar(dt); pinta = visible && !document.hidden && sigue ? requestAnimationFrame(bucle) : 0;
-  }
-  function mideRitmo(ms) { // si el aparato no llega a 45 imágenes por segundo, se baja la nitidez
-    if (ms > 120) return; suma += ms; if (++medidos < 40) return; const m = suma / medidos; suma = medidos = 0; if (m > 22 && casa.dpr > 1) { lentos++; buenos = 0; casa.dpr = Math.max(1, casa.dpr * 0.78); casa.medir(); } else if (m < 17.6 && casa.dpr < casa.dprMax && lentos < 3 && ++buenos > 8) { buenos = 0; casa.dpr = Math.min(casa.dprMax, casa.dpr / 0.78); casa.medir(); }
-  }
-  new IntersectionObserver((e) => { if (e[0].isIntersecting && soporta()) cargar(); else if (e[0].isIntersecting) sec.classList.add("is-fija"); }, { rootMargin: "120% 0px" }).observe(sec);
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; document.documentElement.classList.toggle("casa-abierta", visible && vista !== "casa"); despierta(); }, { rootMargin: "4% 0px" }).observe(marco); document.addEventListener("visibilitychange", despierta);
-
-  /* ---------- Etiquetas sobre la casa ---------- */
-  function etiquetas() {
-    if (vista !== "casa") return; const alto = marco.clientHeight, an = marco.clientWidth;
-    for (const p of partes) { const q = casa.punto(mod.ANCLAS[p.dataset.parte]), poste = +(estrecho.matches ? p.dataset.posteM : p.dataset.poste) * (alto < 480 ? 0.42 : 1), w = p.offsetWidth, x = Math.min(Math.max(q.x, 8), an - 8), izq = x + w > an - 12, bajo = poste < 0; p.classList.toggle("is-izq", izq); p.classList.toggle("is-abajo", bajo); p.style.setProperty("--poste", Math.abs(poste) + "px"); p.style.transform = `translate(${(izq ? x - w : x).toFixed(1)}px, ${(bajo ? q.y : Math.min(alto - 60, q.y - poste)).toFixed(1)}px)`; }
-  }
-  for (const p of partes) $("a", p).addEventListener("click", (e) => { if (!casa && !soporta()) return; e.preventDefault(); if (casa) ver(p.dataset.parte); else { cargar.luego = p.dataset.parte; cargar(); } });
-
-  /* ---------- Girar con el dedo, el ratón o el teclado ---------- */
-  let dedo = null; lienzo.addEventListener("pointerdown", (e) => { if (!casa || e.button) return; dedo = { x: e.clientX, y: e.clientY, id: e.pointerId }; lienzo.setPointerCapture(e.pointerId); lienzo.classList.add("is-asida"); });
-  lienzo.addEventListener("pointermove", (e) => { if (!dedo || e.pointerId !== dedo.id) return; casa.girar(e.clientX - dedo.x, e.pointerType === "mouse" ? e.clientY - dedo.y : 0); dedo.x = e.clientX; dedo.y = e.clientY; pista.classList.add("is-vista"); despierta(); });
-  for (const n of ["pointerup", "pointercancel"]) lienzo.addEventListener(n, () => { dedo = null; lienzo.classList.remove("is-asida"); });
-  lienzo.addEventListener("keydown", (e) => { const d = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d && casa) { e.preventDefault(); casa.girar(...d); despierta(); } }); sec.addEventListener("keydown", (e) => { if (e.key === "Escape" && vista !== "casa") vista in Y.lista ? ver("averias") : cerrar(); });
-
-  /* ---------- Piezas del panel ---------- */
-  let alPintar = null, texto = null;
-  const di = (t) => { if (texto && texto.textContent !== t) { texto.textContent = t; texto.classList.remove("is-nuevo"); void texto.offsetWidth; texto.classList.add("is-nuevo"); } };
-  const boton = (t, fn, clase = "casa__ficha") => el("button", { type: "button", class: clase, onclick: fn }, t);
-  const fichas = (nombre, lista, fn) => el("div", { class: "casa__fichas", role: "group", "aria-label": nombre }, ...lista.map(([k, t, on]) => { const b = boton(t, () => fn(k, b)); b.dataset.k = k; b.setAttribute("aria-pressed", !!on); return b; }));
-  const elige = (nombre, lista, fn) => { const g = el("div", { class: "casa__elige", role: "group", "aria-label": nombre }, ...lista.map(([k, t, on]) => { const b = boton(t, () => { [...g.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); fn(k); despierta(); }, "casa__opcion"); b.setAttribute("aria-pressed", !!on); return b; })); return g; };
-  function montaPanel(k, cuerpo) {
-    const t = X[k]; texto = el("p", { class: "casa__texto", "aria-live": "polite" });
-    panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, t.titulo), texto, el("div", { class: "casa__mandos" }, ...cuerpo), el("div", { class: "casa__salidas" },
-      el("a", { class: "btn", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t.whatsapp)}`, target: "_blank", rel: "noopener" }, X.quiero), boton(X.volver, () => cerrar(), "casa__volver link")));
-  }
-
-  function limpia() { // todo encendido y en su sitio
-    turno++; alPintar = null; const f = casa.f; [f.pv, f.aCasa, f.aBat, f.deBat, f.red, f.aRed, f.gasA, f.gasB, f.chispa, f.chorroBano, f.chorroCocina, ...Object.values(f.luz), ...Object.values(f.agua)].forEach((x) => x.pon(false)); casa.secar(); casa.dif.meta = 0; casa.puerta.meta = 0; casa.corte.meta = 1; casa.clima.meta = 0; for (const k in casa.lamp) casa.lamp[k].meta = 1; if (casa.obra) casa.obra.t = 99;
-  }
-  function ver(k) {
-    limpia(); vista = k; estado = {}; const av = k === "averias" || k in Y.lista; sec.classList.toggle("is-averia", av); sec.classList.add("is-dentro"); document.documentElement.classList.add("casa-abierta"); sec.dataset.vista = k; panel.hidden = false; panel.scrollTop = 0; panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = ""; av ? averia(k) : ESCENAS[k](); medir(); casa.ir(av ? (AVERIAS[k] || { vista: "casa" }).vista : k); despierta(); const h = $(".casa__titulo"); h && h.focus({ preventScroll: true });
-    const r = marco.getBoundingClientRect(); if (Math.abs(r.top) > 60) scrollTo({ top: r.top + scrollY, behavior: quieto.matches ? "auto" : "smooth" });
-  }
-  function cerrar() { const k = vista; limpia(); vista = "casa"; sec.classList.remove("is-dentro", "is-averia"); document.documentElement.classList.remove("casa-abierta"); delete sec.dataset.vista; panel.hidden = true; casa.hora = 20.5; medir(); casa.ir("casa"); despierta(); const p = partes.find((x) => x.dataset.parte === k); (p ? $("a", p) : $(".casa__pasa")).focus({ preventScroll: true }); }
-
-  /* ---------- Las cuatro escenas ---------- */
-  const ESCENAS = {
-    placas() {
-      const t = X.placas, reloj = el("output", { class: "casa__valor" }), nivel = el("span", { class: "casa__nivel" }), pct = el("span", { class: "casa__valor" }), mando = el("input", { type: "range", class: "casa__rango", min: "6", max: "30", step: "0.25", value: "13", id: "casa-hora" });
-      const pon = (h) => {
-        const m = casa.energia(h), hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60), s = `${hh}:${String(mm).padStart(2, "0")}`; reloj.textContent = s; mando.setAttribute("aria-valuetext", s); mando.style.setProperty("--lleno", ((h - 6) / 24).toFixed(4)); nivel.style.transform = `scaleX(${m.nivel.toFixed(3)})`; pct.textContent = Math.round(m.nivel * 100) + " %"; casa.hora = h;
-        di(t.estados[m.sol > 0.06 ? (m.sobra > 0.06 ? "llena" : m.aBat > 0.06 ? "sobra" : m.deBat > 0.06 ? "justa" : "amanece") : m.deBat > 0.06 ? "noche" : "red"]); despierta();
-      };
-      const obra = () => { turno++; const n = turno; di(t.obra); caja.inert = true; caja.classList.add("is-espera"); casa.hora = 10; casa.instalar(() => { if (n !== turno) return; caja.inert = false; caja.classList.remove("is-espera"); let h = 10; if (quieto.matches) return pon((mando.value = 13)); alPintar = (dt) => { h = Math.min(13, h + dt * 1.6); mando.value = h; pon(+mando.value); if (h >= 13) alPintar = null; }; }); despierta(); };
-      mando.addEventListener("input", () => { alPintar = null; pon(+mando.value); });
-      const caja = el("div", { class: "casa__dia" }, el("div", { class: "casa__fila" }, el("label", { for: "casa-hora" }, t.hora), reloj), mando, el("div", { class: "casa__fila" }, el("span", {}, t.bateria), pct), el("div", { class: "casa__bateria", "aria-hidden": "true" }, nivel), el("p", { class: "casa__nota" }, t.ejemplo));
-      montaPanel("placas", [caja, boton(t.repetir, obra, "casa__ficha casa__ficha--sola")]); obra();
-    },
-
-    luz() {
-      const t = X.luz, K = ["salon", "cocina", "recibidor", "dormitorio", "bano", "fuera"], dentro = ["salon", "cocina"]; casa.hora = 22.5;
-      const pon = (k, on, b) => { casa.lamp[k].meta = on ? 1 : 0; casa.f.luz[k].pon(on); b && b.setAttribute("aria-pressed", on); };
-      const g = fichas(t.habitaciones, K.map((k) => [k, t[k], dentro.includes(k)]), (k, b) => { pon(k, b.getAttribute("aria-pressed") !== "true", b); di(K.some((q) => casa.lamp[q].meta) ? t.texto : t.apagada); despierta(); });
-      const fuga = boton(t.fuga, async () => {
-        turno++; const lista = [...g.children]; if (!estado.salto) {
-          fuga.disabled = true; g.inert = true; g.classList.add("is-espera"); pon("cocina", true, lista.find((b) => b.dataset.k === "cocina")); di(t.fugaAhora); casa.f.chispa.pon(true); despierta(); await espera(2600);
-          casa.ir("cuadro"); casa.puerta.meta = 1; despierta(); await espera(1500); casa.dif.meta = 1; await espera(60); casa.corte.meta = 0; casa.f.chispa.pon(false); K.forEach((k) => casa.f.luz[k].pon(false)); casa.f.red.pon(false); di(t.fugaSalta); despierta(); await espera(900); estado.salto = true; fuga.textContent = t.rearmar; fuga.disabled = false;
-        } else {
-          fuga.disabled = true; casa.dif.meta = 0; despierta(); await espera(260); casa.corte.meta = 1; di(t.fugaFin); casa.f.red.pon(true); K.forEach((k) => casa.lamp[k].meta && casa.f.luz[k].pon(true)); despierta(); await espera(1300); casa.puerta.meta = 0; casa.ir("luz"); g.inert = false; g.classList.remove("is-espera"); estado.salto = false; fuga.textContent = t.fuga; fuga.disabled = false; despierta();
-        }
-      }, "casa__ficha casa__ficha--sola");
-      montaPanel("luz", [g, fuga]); di(t.texto); casa.f.red.pon(true); K.forEach((k) => pon(k, dentro.includes(k)));
-    },
-
-    agua() {
-      const t = X.agua, f = casa.f, on = { cocina: true, bano: false }; let cal = false, rota = false, cerrada = false; casa.hora = 20.6;
-      const pon = () => {
-        const a = !cerrada, c = on.cocina && a && !rota, b = on.bano && a && !rota; f.agua.entrada.pon((c || b || rota) && a); f.agua.termo.pon((c || b) && cal); f.agua.cocinaF.pon((c && !cal) || (rota && a)); f.agua.cocinaC.pon(c && cal); f.agua.banoF.pon(b && !cal); f.agua.banoC.pon(b && cal);
-        f.chorroCocina.pon(c, cal ? 0xffc9b0 : 0xbfe2ff); f.chorroBano.pon(b, cal ? 0xffc9b0 : 0xbfe2ff); f.fuga.pon(rota && a); casa.fugaAgua = rota; if (!rota && !cerrada) di(c || b ? (cal ? t.saleCaliente : t.sale) : t.texto); despierta();
-      };
-      const g = fichas(t.grifos, [["cocina", t.cocina, true], ["bano", t.bano, false]], (k, b) => { on[k] = !on[k]; b.setAttribute("aria-pressed", on[k]); pon(); }), te = elige(t.temperatura, [["f", t.fria, true], ["c", t.caliente]], (k) => { cal = k === "c"; pon(); });
-      const caja = el("div", { class: "casa__grupo" }, g, te);
-      const fuga = boton(t.fuga, async () => {
-        turno++; if (!rota) { rota = true; caja.inert = true; caja.classList.add("is-espera"); di(t.fugaAhora); pon(); fuga.textContent = t.cerrar; fuga.classList.add("is-urgente"); }
-        else if (!cerrada) { fuga.disabled = true; casa.ir("llave"); despierta(); await espera(1300); casa.llave.meta = 1; despierta(); await espera(700); cerrada = true; pon(); di(t.fugaCerrada); fuga.classList.remove("is-urgente"); fuga.textContent = t.reparar; fuga.disabled = false; await espera(1900); casa.ir("agua"); despierta(); }
-        else { rota = cerrada = false; casa.secar(); casa.ir("agua"); caja.inert = false; caja.classList.remove("is-espera"); pon(); di(t.fugaFin); fuga.textContent = t.fuga; }
-      }, "casa__ficha casa__ficha--sola");
-      montaPanel("agua", [caja, fuga]); pon();
-    },
-
-    clima() {
-      const t = X.clima; let frio = true, meta = 24, ahora = 31; const val = el("output", { class: "casa__grados" }), sala = el("p", { class: "casa__nota" });
-      const pon = () => { val.textContent = meta + " °C"; casa.clima.frio = frio; casa.clima.meta = 1; casa.hora = frio ? 18.4 : 21; casa.f.gasA.pon(true, frio ? 0x3f9dff : 0xff5a3c); casa.f.gasB.pon(true, frio ? 0xff5a3c : 0x3f9dff); di(frio ? (meta < 22 ? t.derrocheFrio : t.textoFrio) : meta > 23 ? t.derrocheCalor : t.textoCalor); despierta(); };
-      const paso = (d) => { meta = Math.max(16, Math.min(30, meta + d)); pon(); };
-      alPintar = (dt) => { ahora += Math.sign(meta - ahora) * Math.min(Math.abs(meta - ahora), dt * 1.5); const s = t.sala.replace("{grados}", Math.round(ahora)); if (sala.textContent !== s) sala.textContent = s; };
-      montaPanel("clima", [elige(t.modo, [["frio", t.frio, true], ["calor", t.calor]], (k) => { frio = k === "frio"; meta = frio ? 24 : 21; ahora = frio ? 31 : 14; pon(); }), el("div", { class: "casa__termo", role: "group", "aria-label": t.temperatura }, el("button", { type: "button", class: "casa__mas", "aria-label": t.baja, onclick: () => paso(-1) }, "−"), val, el("button", { type: "button", class: "casa__mas", "aria-label": t.sube, onclick: () => paso(1) }, "+")), sala]); casa.lamp.salon.meta = 1; pon();
-    },
-  };
-  /* ---------- «¿Qué te pasa?»: seis problemas, cada uno en el sitio de la casa donde suele estar ---------- */
-  const AVERIAS = {
-    salta: { vista: "cuadro", async haz() { casa.hora = 22.5; casa.puerta.meta = 1; casa.f.red.pon(true); await espera(1900); casa.dif.meta = 1; await espera(60); casa.corte.meta = 0; casa.f.red.pon(false); despierta(); } },
-    noluz: { vista: "luz", async haz() { casa.hora = 21.4; casa.f.red.pon(true); await espera(1500); casa.corte.meta = 0; casa.f.red.pon(false); despierta(); } },
-    grifo: { vista: "grifo", haz() { casa.hora = 20.6; casa.f.agua.entrada.pon(true); casa.f.agua.cocinaF.pon(true); casa.f.chorroCocina.pon(true, 0xbfe2ff); } },
-    caliente: { vista: "termo", haz() { casa.hora = 20.6; casa.f.agua.entrada.pon(true); casa.f.agua.termo.pon(true); } },
-    aire: { vista: "clima", haz() { casa.hora = 18.4; casa.clima.frio = true; casa.clima.meta = 0.3; casa.f.gasA.pon(true, 0x3f9dff); casa.f.gasB.pon(true, 0xff5a3c); } },
-    ahorro: { vista: "placas", haz() { casa.hora = 13; casa.energia(13); } },
-  };
-  const conTelefonos = (t) => { const p = el("p", { class: "averia__peligro" }); t.split("112").forEach((x, i, l) => p.append(x, ...(i < l.length - 1 ? [el("a", { href: "tel:112" }, "112")] : []))); return p; };
-  const pideAyuda = (a) => el("a", { class: "btn", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(a.whatsapp)}`, target: "_blank", rel: "noopener" }, Y.ayuda);
-  const consejos = (a) => [a.peligro === "" ? null : conTelefonos(a.peligro || Y.electrico), el("dl", { class: "averia__datos" }, ...["suele", "mientras", "no"].map((k) => el("div", {}, el("dt", {}, Y[k]), el("dd", {}, a[k]))))].filter(Boolean);
-  const llama = () => el("a", { class: "link casa__volver", href: `tel:${String(S.telefono).replace(/\D/g, "")}` }, Y.llamar);
-  function averia(k) {
-    texto = null; const a = Y.lista[k];
-    if (!a) return panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, Y.titulo), el("p", { class: "casa__texto" }, Y.texto), el("ul", { class: "averia__lista", role: "list" }, ...Object.entries(Y.lista).map(([n, x]) => { const b = boton(x.nombre, () => ver(n), "averia__fila"); b.insertAdjacentHTML("beforeend", '<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>'); return el("li", {}, b); })), el("div", { class: "casa__salidas" }, boton(Y.volver, () => cerrar(), "casa__volver link")));
-    panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, a.nombre + "."), ...consejos(a), el("div", { class: "casa__salidas" }, pideAyuda(a), llama(), boton(Y.otra, () => ver("averias"), "casa__volver link"))); AVERIAS[k].haz();
-  }
-  // Sin 3D, los mismos consejos en una lista que se despliega
-  function averiasSinCasa() { if ($(".casa__averias")) return; const d = el("div", { class: "casa__averias" }, el("h3", { class: "casa__titulo" }, Y.titulo), ...Object.values(Y.lista).map((a) => el("details", {}, el("summary", {}, a.nombre), ...consejos(a), el("div", { class: "casa__salidas" }, pideAyuda(a), llama())))); marco.append(d); }
-  new MutationObserver(() => sec.classList.contains("is-fija") && averiasSinCasa()).observe(sec, { attributes: true, attributeFilter: ["class"] });
-  const abreAverias = () => { if (sec.classList.contains("is-fija") || !soporta()) { sec.classList.add("is-fija"); averiasSinCasa(); $(".casa__averias").scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" }); } else if (casa) ver("averias"); else { cargar.luego = "averias"; cargar(); sec.scrollIntoView(); } };
-  document.addEventListener("click", (e) => { const a = e.target.closest('a[href="#que-te-pasa"], .casa__pasa'); if (a) { e.preventDefault(); abreAverias(); } }); if (location.hash === "#que-te-pasa") abreAverias();
-  sec.verParte = (k) => (casa ? (k === "casa" ? cerrar() : ver(k)) : null);
 })();

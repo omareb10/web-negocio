@@ -63,11 +63,11 @@
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="tokens.css?v=20261223b" />
-  <link rel="stylesheet" href="base.css?v=20261223b" />
-  <link rel="stylesheet" href="styles.css?v=20261223b" />
+  <link rel="stylesheet" href="tokens.css?v=20261223d" />
+  <link rel="stylesheet" href="base.css?v=20261223d" />
+  <link rel="stylesheet" href="styles.css?v=20261223d" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261223b"></script>
+  <script src="config.js?v=20261223d"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -511,29 +511,57 @@
       </div>
     </section>
 
-    <!-- La casa interactiva: el 3D se descarga solo al acercarse (casa.js). Los textos de los mandos están en textos.js -->
-    <section class="casa" id="casa" aria-labelledby="casa-title" data-casa="img/3d/casa-2/">
-      <div class="casa__marco">
-        <div class="casa__copy">
-          <h2 id="casa-title">Tu casa, por dentro.</h2>
-          <p class="casa__lema">Toca una parte y mira cómo funciona.</p>
-          <button type="button" class="casa__ficha casa__ficha--sola casa__pasa" id="que-te-pasa">¿Qué te pasa?</button>
+    <!-- La casa: cuatro botones y una frase para cada uno (casa.js). Las frases están en textos.js -->
+    <section class="section casa" id="casa" aria-labelledby="casa-title" data-casa="img/3d/casa-3/">
+      <div class="wrap--wide">
+        <div class="casa__copy lockup">
+          <h2 class="t-chapter" id="casa-title">Tu casa, por dentro.</h2>
+          <p class="lead">Toca un botón y mira cómo funciona.</p>
         </div>
-        <canvas class="casa__lienzo" role="img" aria-label="Casa en 3D"></canvas>
-        <img class="casa__fija" src="img/3d/casa-2/fija.webp" width="1600" height="900" alt="Casa mediterránea de noche, con placas en el tejado, las luces encendidas, piscina y aire acondicionado en la fachada" loading="lazy" decoding="async" />
-        <ul class="casa__partes" role="list">
-          <li class="casa__parte" data-parte="placas" data-poste="78" data-poste-m="64"><a href="#solar"><strong>Placas</strong><span>Del sol a la batería</span></a></li>
-          <li class="casa__parte" data-parte="luz" data-poste="150" data-poste-m="-128"><a href="#electricidad"><strong>Luz</strong><span>El cuadro y sus circuitos</span></a></li>
-          <li class="casa__parte" data-parte="agua" data-poste="210" data-poste-m="-92"><a href="#fontaneria"><strong>Agua</strong><span>De la llave al grifo</span></a></li>
-          <li class="casa__parte" data-parte="clima" data-poste="170" data-poste-m="116"><a href="#climatizacion"><strong>Clima</strong><span>Frío en verano, calor en invierno</span></a></li>
+        <div class="casa__marco">
+          <div class="casa__escena">
+            <picture class="casa__foto">
+              <source media="(max-width: 734px)" srcset="img/3d/casa-3/casa-v.webp" width="1080" height="1350" />
+              <img src="img/3d/casa-3/casa-h.webp" width="1920" height="1080" alt="Casa de noche con las luces encendidas, placas negras en el tejado, porche, piscina y aire acondicionado en la fachada" loading="lazy" decoding="async" />
+            </picture>
+            <div class="casa__cerca" aria-hidden="true">
+              <canvas class="casa__lienzo"></canvas>
+              <canvas class="casa__aire"></canvas>
+              <canvas class="casa__vaho"></canvas>
+              <svg class="casa__energia" preserveAspectRatio="xMidYMid slice"></svg>
+            </div>
+          </div>
+          <div class="casa__mandos" data-fab-hide>
+            <ul class="casa__botones" role="list">
+              <li><button type="button" class="casa__boton" data-parte="luz"><svg aria-hidden="true"><use href="#i-bolt" /></svg>Luz</button></li>
+              <li><button type="button" class="casa__boton" data-parte="agua"><svg aria-hidden="true"><use href="#i-drop" /></svg>Agua</button></li>
+              <li><button type="button" class="casa__boton" data-parte="aire"><svg aria-hidden="true"><use href="#i-snow" /></svg>Aire</button></li>
+              <li><button type="button" class="casa__boton" data-parte="placas"><svg aria-hidden="true"><use href="#i-sun" /></svg>Placas</button></li>
+            </ul>
+            <div class="casa__parte" hidden>
+              <p class="casa__frase" aria-live="polite"></p>
+              <div class="casa__elige" role="group"></div>
+              <button type="button" class="casa__volver"><svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>Volver</button>
+              <a class="btn casa__pedir" href="https://wa.me/34696192616" target="_blank" rel="noopener">Pedir presupuesto</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ¿QUÉ TE PASA?: la lista se escribe sola a partir de textos.js (casa.js) -->
+    <section class="section section--alt pasa" id="que-te-pasa" aria-labelledby="pasa-title">
+      <div class="wrap">
+        <h2 class="t-chapter" id="pasa-title">¿Qué te pasa?</h2>
+        <p class="lead">Toca tu problema y te decimos qué hacer.</p>
+        <ul class="pasa__lista" role="list" data-fab-hide>
+          <li><a class="btn" data-tel href="tel:696192616">Llámanos y te ayudamos</a></li>
         </ul>
-        <p class="casa__pista" aria-hidden="true">Arrastra para girarla</p>
-        <div class="casa__panel" role="region" aria-labelledby="casa-title" hidden></div>
       </div>
     </section>
 
     <!-- REFORMAS DE BAÑO Y COCINA -->
-    <section class="section section--alt xblock" id="reformas" aria-labelledby="reformas-title">
+    <section class="section xblock" id="reformas" aria-labelledby="reformas-title">
       <div class="wrap lockup" data-stagger>
         <h2 class="lockup__title" id="reformas-title"><span class="eyebrow fx">Reformas de baño y cocina<span class="visually-hidden">.</span></span> <span class="t-chapter fx">Agua y luz, con el mismo equipo.</span></h2>
         <p class="lead lockup__copy fx">En la reforma de tu baño o tu cocina hacemos <strong>toda la parte de agua y electricidad</strong>, de principio a fin y <strong>con el mismo equipo</strong>.</p>

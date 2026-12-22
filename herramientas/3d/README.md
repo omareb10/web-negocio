@@ -3,6 +3,30 @@
 Aquí se hacen los fotogramas de las cuatro secciones 3D de la web: Clima (split de aire acondicionado), Luz (cuadro eléctrico), Agua (calentador) y Sol (placas solares). Los cuatro objetos son genéricos, sin marca.
 **La web no carga nada de esta carpeta**: solo usa los WebP que salen de aquí, en `img/3d/<sección>/`. Por eso esta carpeta no se publica (está en `.vercelignore`).
 
+## La casa (`cerca/`)
+
+La sección «Tu casa, por dentro» son renders de Blender (Cycles), no 3D en directo. Cada parte es una escena:
+
+- `cerca/casa.py`: la casa entera al anochecer. Usa el modelo de `casa/modelo.py` y sus luces, `casa/luces.py`.
+- `cerca/luz.py`: el cuadro del despiece, montado, con sus palancas en movimiento.
+- `cerca/agua.py`: el grifo del despiece en un lavabo, con el agua corriendo (24 fotogramas que se repiten).
+- `cerca/aire.py`: el split del despiece en un salón, en verano y en invierno.
+- `cerca/placas.py`: placas, inversor y batería en una fachada, con el paso del día a la noche.
+
+Se necesita Python con `bpy` 5.2. Primero, los dos modelos: `python casa/modelo.py casa.blend` y `python despiece/modelo.py split.blend`. Después, cada escena a tamaño final:
+
+```
+python cerca/casa.py casa.blend F/casa 1920 128
+python cerca/luz.py F/luz 1920 96
+python cerca/aire.py split.blend F/aire 1920 128
+python cerca/placas.py F/placas 1920 110 'dia-.' 'noche-.'
+python cerca/placas.py F/placas-paso 1280 40 'cae-.*'
+python cerca/agua.py F/agua 1920 110 '(fria|caliente)-.'
+python cerca/agua.py F/agua-paso 1280 40 'gira-.*'
+python cerca/agua.py F/agua 1920 56 '(fria|caliente)-.-[0-9]+'
+node cerca/empaquetar.mjs F ../../img/3d/casa-3
+```
+
 ## Preparar (una vez)
 
 ```
