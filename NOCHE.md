@@ -14,8 +14,8 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | 4. Calculadora | Hecho |
 | 5. Reseñas y sugerencias | Hecho |
 | 6. Cable de luz | Hecho |
-| 7. ¿Qué te pasa? | En curso |
-| 8. Acabado profesional | Pendiente |
+| 7. ¿Qué te pasa? | Hecho |
+| 8. Acabado profesional | En curso |
 
 ## Decisiones tomadas
 
@@ -40,6 +40,8 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 
 - Cable: sigue el orden que ya tiene la página (split, cuadro, grifo, placas), no el del encargo (cuadro, tubería, split, placas), para no mover secciones. En Contacto hay un botón nuevo, «Pedir presupuesto»: ahí se enchufa.
 - Arreglado un fallo del bloque 2: en el grifo y las placas, al encajar la última pieza, el resto desaparecía un momento.
+
+- «¿Qué te pasa?» es un botón dentro de la casa, no una sección más. Si el móvil no puede con el 3D, salen los mismos consejos en una lista.
 
 ## Medidas (primera visita, 4G simulado de 9 Mb/s)
 

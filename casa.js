@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const sec = document.querySelector("[data-casa]"), S = window.SITE || {}; if (!sec || !window.TEXTOS) return;
-  const X = window.TEXTOS.casa, $ = (q, e = sec) => e.querySelector(q), marco = $(".casa__marco"), lienzo = $(".casa__lienzo"), panel = $(".casa__panel"), pista = $(".casa__pista"), partes = [...sec.querySelectorAll(".casa__parte")];
+  const X = window.TEXTOS.casa, Y = window.TEXTOS.averias, $ = (q, e = sec) => e.querySelector(q), marco = $(".casa__marco"), lienzo = $(".casa__lienzo"), panel = $(".casa__panel"), pista = $(".casa__pista"), partes = [...sec.querySelectorAll(".casa__parte")];
   const quieto = matchMedia("(prefers-reduced-motion: reduce)"), estrecho = matchMedia("(max-width: 734px)");
   let casa = null, mod = null, vista = "casa", visible = false, pinta = 0, antes = 0, turno = 0, lentos = 0, buenos = 0, medidos = 0, suma = 0, estado = {};
 
@@ -23,7 +23,8 @@
 
   function medir() {
     if (!casa) return; const ancho = panel.offsetWidth ? panel.offsetWidth < marco.clientWidth * 0.7 : innerWidth > 1068, abierto = vista !== "casa", c = $(".casa__copy"), r = marco.getBoundingClientRect(); const nav = parseFloat(getComputedStyle(sec).getPropertyValue("--top-h")) || 44;
-    casa.hueco = abierto ? (ancho ? { izq: panel.offsetLeft + panel.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: panel.offsetHeight, arriba: nav }) : marco.clientHeight < 480 && innerWidth > 640 ? { izq: c.offsetLeft + c.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: ancho ? 0 : 40, arriba: c.offsetTop + c.offsetHeight }; casa.medir();
+    const debajo = sec.classList.contains("is-averia") && getComputedStyle(panel).position === "relative"; // en vertical, los consejos van por debajo de la casa
+    casa.hueco = debajo ? { izq: 0, abajo: 0, arriba: nav } : abierto ? (ancho ? { izq: panel.offsetLeft + panel.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: panel.offsetHeight, arriba: nav }) : marco.clientHeight < 480 && innerWidth > 640 ? { izq: c.offsetLeft + c.offsetWidth, abajo: 0, arriba: nav } : { izq: 0, abajo: ancho ? 0 : 40, arriba: c.offsetTop + c.offsetHeight }; casa.medir();
   }
   new ResizeObserver(() => { medir(); despierta(); }).observe(marco); new ResizeObserver(() => { if (vista !== "casa") { medir(); despierta(); } }).observe(panel);
 
@@ -49,7 +50,7 @@
   let dedo = null; lienzo.addEventListener("pointerdown", (e) => { if (!casa || e.button) return; dedo = { x: e.clientX, y: e.clientY, id: e.pointerId }; lienzo.setPointerCapture(e.pointerId); lienzo.classList.add("is-asida"); });
   lienzo.addEventListener("pointermove", (e) => { if (!dedo || e.pointerId !== dedo.id) return; casa.girar(e.clientX - dedo.x, e.pointerType === "mouse" ? e.clientY - dedo.y : 0); dedo.x = e.clientX; dedo.y = e.clientY; pista.classList.add("is-vista"); despierta(); });
   for (const n of ["pointerup", "pointercancel"]) lienzo.addEventListener(n, () => { dedo = null; lienzo.classList.remove("is-asida"); });
-  lienzo.addEventListener("keydown", (e) => { const d = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d && casa) { e.preventDefault(); casa.girar(...d); despierta(); } }); sec.addEventListener("keydown", (e) => { if (e.key === "Escape" && vista !== "casa") cerrar(); });
+  lienzo.addEventListener("keydown", (e) => { const d = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d && casa) { e.preventDefault(); casa.girar(...d); despierta(); } }); sec.addEventListener("keydown", (e) => { if (e.key === "Escape" && vista !== "casa") vista in Y.lista ? ver("averias") : cerrar(); });
 
   /* ---------- Piezas del panel ---------- */
   let alPintar = null, texto = null;
@@ -67,10 +68,10 @@
     turno++; alPintar = null; const f = casa.f; [f.pv, f.aCasa, f.aBat, f.deBat, f.red, f.aRed, f.gasA, f.gasB, f.chispa, f.chorroBano, f.chorroCocina, ...Object.values(f.luz), ...Object.values(f.agua)].forEach((x) => x.pon(false)); casa.secar(); casa.dif.meta = 0; casa.puerta.meta = 0; casa.corte.meta = 1; casa.clima.meta = 0; for (const k in casa.lamp) casa.lamp[k].meta = 1; if (casa.obra) casa.obra.t = 99;
   }
   function ver(k) {
-    limpia(); vista = k; estado = {}; sec.classList.add("is-dentro"); document.documentElement.classList.add("casa-abierta"); sec.dataset.vista = k; panel.hidden = false; ESCENAS[k](); medir(); casa.ir(k); despierta(); const h = $(".casa__titulo"); h && h.focus({ preventScroll: true });
+    limpia(); vista = k; estado = {}; const av = k === "averias" || k in Y.lista; sec.classList.toggle("is-averia", av); sec.classList.add("is-dentro"); document.documentElement.classList.add("casa-abierta"); sec.dataset.vista = k; panel.hidden = false; panel.scrollTop = 0; panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = ""; av ? averia(k) : ESCENAS[k](); medir(); casa.ir(av ? (AVERIAS[k] || { vista: "casa" }).vista : k); despierta(); const h = $(".casa__titulo"); h && h.focus({ preventScroll: true });
     const r = marco.getBoundingClientRect(); if (Math.abs(r.top) > 60) scrollTo({ top: r.top + scrollY, behavior: quieto.matches ? "auto" : "smooth" });
   }
-  function cerrar() { const k = vista; limpia(); vista = "casa"; sec.classList.remove("is-dentro"); document.documentElement.classList.remove("casa-abierta"); delete sec.dataset.vista; panel.hidden = true; casa.hora = 20.5; medir(); casa.ir("casa"); despierta(); const p = partes.find((x) => x.dataset.parte === k); p && $("a", p).focus({ preventScroll: true }); }
+  function cerrar() { const k = vista; limpia(); vista = "casa"; sec.classList.remove("is-dentro", "is-averia"); document.documentElement.classList.remove("casa-abierta"); delete sec.dataset.vista; panel.hidden = true; casa.hora = 20.5; medir(); casa.ir("casa"); despierta(); const p = partes.find((x) => x.dataset.parte === k); (p ? $("a", p) : $(".casa__pasa")).focus({ preventScroll: true }); }
 
   /* ---------- Las cuatro escenas ---------- */
   const ESCENAS = {
@@ -125,5 +126,28 @@
       montaPanel("clima", [elige(t.modo, [["frio", t.frio, true], ["calor", t.calor]], (k) => { frio = k === "frio"; meta = frio ? 24 : 21; ahora = frio ? 31 : 14; pon(); }), el("div", { class: "casa__termo", role: "group", "aria-label": t.temperatura }, el("button", { type: "button", class: "casa__mas", "aria-label": t.baja, onclick: () => paso(-1) }, "−"), val, el("button", { type: "button", class: "casa__mas", "aria-label": t.sube, onclick: () => paso(1) }, "+")), sala]); casa.lamp.salon.meta = 1; pon();
     },
   };
+  /* ---------- «¿Qué te pasa?»: seis problemas, cada uno en el sitio de la casa donde suele estar ---------- */
+  const AVERIAS = {
+    salta: { vista: "cuadro", async haz() { casa.hora = 22.5; casa.puerta.meta = 1; casa.f.red.pon(true); await espera(1900); casa.dif.meta = 1; await espera(60); casa.corte.meta = 0; casa.f.red.pon(false); despierta(); } },
+    noluz: { vista: "luz", async haz() { casa.hora = 21.4; casa.f.red.pon(true); await espera(1500); casa.corte.meta = 0; casa.f.red.pon(false); despierta(); } },
+    grifo: { vista: "grifo", haz() { casa.hora = 20.6; casa.f.agua.entrada.pon(true); casa.f.agua.cocinaF.pon(true); casa.f.chorroCocina.pon(true, 0xbfe2ff); } },
+    caliente: { vista: "termo", haz() { casa.hora = 20.6; casa.f.agua.entrada.pon(true); casa.f.agua.termo.pon(true); } },
+    aire: { vista: "clima", haz() { casa.hora = 18.4; casa.clima.frio = true; casa.clima.meta = 0.3; casa.f.gasA.pon(true, 0x3f9dff); casa.f.gasB.pon(true, 0xff5a3c); } },
+    ahorro: { vista: "placas", haz() { casa.hora = 13; casa.energia(13); } },
+  };
+  const conTelefonos = (t) => { const p = el("p", { class: "averia__peligro" }); t.split("112").forEach((x, i, l) => p.append(x, ...(i < l.length - 1 ? [el("a", { href: "tel:112" }, "112")] : []))); return p; };
+  const pideAyuda = (a) => el("a", { class: "btn btn--wa", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(a.whatsapp)}`, target: "_blank", rel: "noopener" }, Y.ayuda);
+  const consejos = (a) => [a.peligro === "" ? null : conTelefonos(a.peligro || Y.electrico), el("dl", { class: "averia__datos" }, ...["suele", "mientras", "no"].map((k) => el("div", {}, el("dt", {}, Y[k]), el("dd", {}, a[k]))))].filter(Boolean);
+  const llama = () => el("a", { class: "link casa__volver", href: `tel:${String(S.telefono).replace(/\D/g, "")}` }, Y.llamar);
+  function averia(k) {
+    texto = null; const a = Y.lista[k];
+    if (!a) return panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, Y.titulo), el("p", { class: "casa__texto" }, Y.texto), el("ul", { class: "averia__lista", role: "list" }, ...Object.entries(Y.lista).map(([n, x]) => { const b = boton(x.nombre, () => ver(n), "averia__fila"); b.insertAdjacentHTML("beforeend", '<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>'); return el("li", {}, b); })), el("div", { class: "casa__salidas" }, boton(Y.volver, () => cerrar(), "casa__volver link")));
+    panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, a.nombre + "."), ...consejos(a), el("div", { class: "casa__salidas" }, pideAyuda(a), llama(), boton(Y.otra, () => ver("averias"), "casa__volver link"))); AVERIAS[k].haz();
+  }
+  // Sin 3D, los mismos consejos en una lista que se despliega
+  function averiasSinCasa() { if ($(".casa__averias")) return; const d = el("div", { class: "casa__averias" }, el("h3", { class: "casa__titulo" }, Y.titulo), ...Object.values(Y.lista).map((a) => el("details", {}, el("summary", {}, a.nombre), ...consejos(a), el("div", { class: "casa__salidas" }, pideAyuda(a), llama())))); marco.append(d); }
+  new MutationObserver(() => sec.classList.contains("is-fija") && averiasSinCasa()).observe(sec, { attributes: true, attributeFilter: ["class"] });
+  const abreAverias = () => { if (sec.classList.contains("is-fija") || !soporta()) { sec.classList.add("is-fija"); averiasSinCasa(); $(".casa__averias").scrollIntoView({ behavior: quieto.matches ? "auto" : "smooth" }); } else if (casa) ver("averias"); else { cargar.luego = "averias"; cargar(); sec.scrollIntoView(); } };
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href="#que-te-pasa"], .casa__pasa'); if (a) { e.preventDefault(); abreAverias(); } }); if (location.hash === "#que-te-pasa") abreAverias();
   sec.verParte = (k) => (casa ? (k === "casa" ? cerrar() : ver(k)) : null);
 })();

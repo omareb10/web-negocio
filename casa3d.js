@@ -205,6 +205,8 @@ const VISTAS = {
   cuadro: { hacia: [-2.18, 1.83, 1.75], az: 45, el: 7, w: 0.72, h: 0.62, libre: 0.25, quita: { fach_a: 0, vidrio_a: 0, fach_b: 0, vidrio_b: 0, porche: 0, h_olivo1: 0, olivo1: 0, inversor: 0, bateria: 0 } },
   agua: { hacia: [-2.75, 2.0, 2.85], az: 1, el: 11, w: 8.8, h: 7.8, libre: 0.45, quita: { fach_a: 0.05, vidrio_a: 0, h_olivo1: 0, olivo1: 0, inversor: 0, bateria: 0 } },
   llave: { hacia: [-2.62, 0.7, 0.72], az: -38, el: 12, w: 1.7, h: 1.4, libre: 0.25, quita: { fach_a: 0, vidrio_a: 0, h_resto: 0, h_olivo1: 0, olivo1: 0, inversor: 0, bateria: 0 } },
+  grifo: { hacia: [-4.15, 3.7, 1.0], az: 14, el: 19, w: 2.9, h: 2.5, libre: 0.3, quita: { fach_a: 0, vidrio_a: 0, h_resto: 0, h_olivo1: 0, olivo1: 0, inversor: 0, bateria: 0 } },
+  termo: { hacia: [-3.0, 4.1, 1.6], az: -24, el: 7, w: 2.7, h: 2.4, libre: 0.3, quita: { fach_a: 0, vidrio_a: 0, h_resto: 0, h_olivo1: 0, olivo1: 0, inversor: 0, bateria: 0 } },
   clima: { hacia: [4.1, 3.3, 1.75], az: 36, el: 15, w: 9.2, h: 5.6, libre: 0.45, quita: { fach_b: 0.05, vidrio_b: 0, lat_b: 0.10, vidrio_l: 0, porche: 0.05, azotea: 0.05, h_olivo2: 0 } },
 };
 export const ANCLAS = { placas: tej(-3.4, 2.1, 0.2), luz: [-1.28, 0.1, 2.35], agua: [-4.1, 0, 1.85], clima: [7.35, 3.4, 1.8] };
@@ -236,7 +238,7 @@ export class Casa {
     const oro = 0xffb648, azul = 0x3f9dff, rojo = 0xff5a3c;
     this.f = { pv: new Flujo(this, [PV], oro, { radio: 0.024 }), aCasa: new Flujo(this, [A_CASA], oro, { radio: 0.02 }), aBat: new Flujo(this, [[[-0.07, -0.22, 1.62], [-0.07, -0.22, 0.75]]], oro, { radio: 0.02, paso: 0.5, vel: 0.7 }), deBat: new Flujo(this, [[[-0.07, -0.22, 0.75], [-0.07, -0.22, 1.7]]], 0x67e08f, { radio: 0.02, paso: 0.5, vel: 0.7 }), red: new Flujo(this, [RED], 0xcfe0ff, { radio: 0.022 }), aRed: new Flujo(this, [RED.slice().reverse()], oro, { radio: 0.022 }), luz: {}, agua: {}, gasA: new Flujo(this, [COBRE(0)], azul, { radio: 0.02, vel: 1.1 }), gasB: new Flujo(this, [COBRE(0.09).reverse()], rojo, { radio: 0.026, vel: 1.1 }) };
     for (const k of LAMPARAS) this.f.luz[k] = new Flujo(this, RUTAS[k], oro, { radio: 0.024, cuerpo: 0.5, halo: 4, fijo: { color: 0x6b6a66, luz: 0.10, vistas: "luz cuadro" } });
-    for (const k in AGUA) this.f.agua[k] = new Flujo(this, AGUA[k], /C$/.test(k) ? rojo : azul, { radio: 0.026, vel: 1.2, paso: 0.9, cuerpo: 0.85, halo: 3.4, fijo: { color: /C$/.test(k) ? 0xc23b26 : 0x2468c8, luz: 0.28, vistas: "agua llave" } });
+    for (const k in AGUA) this.f.agua[k] = new Flujo(this, AGUA[k], /C$/.test(k) ? rojo : azul, { radio: 0.026, vel: 1.2, paso: 0.9, cuerpo: 0.85, halo: 3.4, fijo: { color: /C$/.test(k) ? 0xc23b26 : 0x2468c8, luz: 0.28, vistas: "agua llave grifo termo" } });
     // chorros de los grifos, fuga y charco
     const ch = (pts, r, c = 0xbfe2ff) => new Flujo(this, [pts], c, { radio: r, vel: 1.4, paso: 0.16, cuerpo: 0.75, halo: 2 });
     this.f.chorroCocina = ch([[-4.4, 3.98, 1.27], [-4.4, 3.98, 1.03]], 0.016); this.f.chorroBano = ch([[-0.8, 4.13, 4.13], [-0.8, 4.13, 3.99]], 0.013);
