@@ -135,7 +135,7 @@
     const ancha = (t.ancho || 0) > (t.alto || 0);
     const m = `${t.archivo}-m.webp`; const g = `${t.archivo}-g.webp`;
     return `<li class="tile work${ancha ? " tile--wide" : ""}" data-cat="${esc(t.categoria)}"><figure>`
-      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, ${ancha ? 696 : 372}px" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /></a>`
+      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) ${ancha ? "78vw, 723px" : "44vw, 380px"}" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /></a>`
       + `<figcaption class="tile__cap">${conClave(t.pie, t.clave)}</figcaption></figure></li>`;
   };
   const quitarSeccion = (id) => {
@@ -336,7 +336,16 @@
     const gos = $$(".hl__go", hlBox);
     const playBtn = $(".hl__play", hlBox);
     const DUR = 5500;
-    let actual = 0; let anim = null;
+    let actual = 0; let anim = null; let paradas = items.length;
+    // En pantallas anchas se ven varias fotos a la vez: al llegar al final ya no hay más que deslizar, y sobran puntos
+    const nombres = gos.map((g) => g.getAttribute("aria-label"));
+    const tope = () => track.scrollWidth - track.clientWidth;
+    const sitio = (i) => Math.min(items[i].offsetLeft - items[0].offsetLeft, tope());
+    const medir = () => {
+      const t = tope(); paradas = 1 + Math.max(0, items.findIndex((_, i) => sitio(i) >= t - 2));
+      gos.forEach((g, i) => { g.hidden = i >= paradas; g.setAttribute("aria-label", i === paradas - 1 ? nombres.slice(i).join(", ") : nombres[i]); });
+      if (actual >= paradas) { actual = paradas - 1; marcar(actual, false); progreso(); }
+    };
     let pausaUsuario = reduce.matches; let encima = false; let foco = false; let enVista = false;
 
     const reproduciendo = () => !pausaUsuario && !encima && !foco && enVista;
@@ -358,12 +367,12 @@
       if (pausaUsuario) return; // barra llena y quieta
       const nivel = $(".hl__level", gos[actual]);
       anim = nivel.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: DUR, easing: "linear", fill: "forwards" });
-      anim.onfinish = () => { if (reproduciendo()) ir((actual + 1) % items.length); };
+      anim.onfinish = () => { if (reproduciendo()) ir((actual + 1) % paradas); };
       if (!reproduciendo()) anim.pause();
     };
     const ir = (i) => {
       actual = i;
-      track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduce.matches ? "auto" : "smooth" });
+      track.scrollTo({ left: sitio(i), behavior: reduce.matches ? "auto" : "smooth" });
       marcar(i);
       progreso();
     };
@@ -391,15 +400,14 @@
     track.addEventListener("scroll", () => {
       clearTimeout(quieto);
       quieto = setTimeout(() => {
-        const paso = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
-        const i = clamp(Math.round(track.scrollLeft / paso), 0, items.length - 1);
+        let i = 0; for (let k = 1; k < paradas; k++) if (Math.abs(sitio(k) - track.scrollLeft) < Math.abs(sitio(i) - track.scrollLeft)) i = k;
         if (i !== actual) { actual = i; marcar(i); progreso(); }
       }, 140);
     }, { passive: true });
     if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { enVista = en.isIntersecting; sync(); }, { threshold: 0.35 }).observe(track);
     else enVista = true;
 
-    boton(); marcar(0, false); progreso();
+    boton(); marcar(0, false); progreso(); medir(); addEventListener("resize", medir);
   }
 
   /* =========================================================

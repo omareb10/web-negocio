@@ -23,7 +23,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 }
 fs.mkdirSync(sal, { recursive: true }); await sharp(O, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 3 }).toFile(sal + '/revelada.png'); console.log(W, H);
 // Recortes: apaisado (ordenador) y vertical (móvil), en AVIF y en WebP de reserva
-const F = sal + '/revelada.png', AP = { left: 0, top: 190, width: 3024, height: 2016 }, VE = { left: 40, top: 0, width: 2580, height: 3870 };
+const F = sal + '/revelada.png', AP = { left: 0, top: 130, width: 3024, height: 2076 }, VE = { left: 40, top: 0, width: 2580, height: 3870 };
 for (const [n, r, T] of [['karim-escalera-a', AP, [1400, 2000, 3024]], ['karim-escalera-v', VE, [800, 1200, 1700]]]) for (const w of T) {
   const b = await sharp(F).extract(r).resize(w, null, { kernel: 'lanczos3' }).sharpen({ sigma: 0.6, m1: 0.3, m2: 0.8 }).toBuffer();
   for (const [e, o] of [['avif', { quality: w > 2500 ? 60 : 64, effort: 6, chromaSubsampling: '4:4:4' }], ['webp', { quality: w > 2500 ? 78 : 80, effort: 6 }]]) { const i = await sharp(b)[e](o).toFile(`${sal}/${n}-${w}.${e}`); console.log(n, w, e, i.width + 'x' + i.height, Math.round(i.size / 1024) + ' KB'); }

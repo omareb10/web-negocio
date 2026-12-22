@@ -246,7 +246,7 @@
     },
   };
 
-  // ---------- Aire: láminas finas que salen de la boca y caen hacia quien mira (sombreador WebGL propio) ----------
+  // ---------- Aire: un velo muy tenue y sin hebras que sale de la boca y se deshace al caer (sombreador WebGL propio) ----------
   const crearAire = (lienzo, filas, tipo) => {
     const gl = lienzo && lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return null;
@@ -260,14 +260,12 @@ varying vec2 v;uniform float t,k,f;uniform vec3 col,cerca;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1.,0.)),q.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),q.x),q.y);}
 void main(){float y=v.y,x=v.x;
-x+=(n(vec2(x*2.6+f*7.,y*1.5-t*.3))-.5)*(.015+.13*y*y)+(n(vec2(x*7.+f*3.,y*3.2-t*.55))-.5)*.035*y;
-float a1=n(vec2(x*24.+f*61.,y*.85-t*.5)),a2=n(vec2(x*66.+f*17.,y*1.3-t*.8)),a3=n(vec2(x*9.+f*29.,y*1.2-t*.42));
-float hebra=pow(1.-abs(2.*a1-1.),7.)*.55+pow(1.-abs(2.*a2-1.),5.)*.3*(1.-y);
-float velo=smoothstep(.34,.86,mix(a1,a3,.35+.65*y))*.42;
-float racha=mix(.22,1.,smoothstep(.22,.74,n(vec2(x*3.1+f*9.,y*.8-t*.3))));
-float cae=smoothstep(0.,.1,y)*mix(.34,1.,smoothstep(.16,.4,y))*pow(1.-y,1.35);
-float lado=smoothstep(0.,.07,v.x)*smoothstep(0.,.07,1.-v.x);
-vec3 c=mix(cerca,col,smoothstep(.2,.95,y))*(hebra+velo)*racha*cae*lado*k;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`; // el alfa acompaña al color: con alfa 0, Safari no pinta nada
+x+=(n(vec2(x*1.7+f*7.,y*1.2-t*.24))-.5)*(.04+.2*y);
+float a1=n(vec2(x*3.4+f*61.,y*1.1-t*.34)),a2=n(vec2(x*7.6+f*17.,y*1.9-t*.5));
+float velo=smoothstep(.12,1.,a1*.68+a2*.32)*.4;
+float cae=smoothstep(0.,.18,y)*pow(1.-y,2.1);
+float lado=smoothstep(0.,.24,v.x)*smoothstep(0.,.24,1.-v.x);
+vec3 c=mix(cerca,col,smoothstep(.2,.95,y))*velo*cae*lado*k;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`; // el alfa acompaña al color: con alfa 0, Safari no pinta nada
     // Agua: una columna lisa que se estrecha al caer; brillo en los bordes, vetas que bajan y burbujas del aireador cerca de la boca
     const FS_AGUA = `precision highp float;varying vec2 v;uniform float t,k,f;uniform vec3 col;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
@@ -312,7 +310,6 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     };
   };
 
-  K.crearAire = crearAire; // también lo usa la casa (casa.js)
 
   const montar = (sec) => {
     const E0 = ESCENAS[sec.dataset.despiece];

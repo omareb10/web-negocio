@@ -46,7 +46,7 @@ c = coleccion('visillo'); vis = material('vis', (.80, .79, .76), rug=.95); vis.n
 v = []; NP = 260
 for z in (0, 2640):
     for i in range(NP + 1): x = -2900 + 1300 * i / NP; v.append(V(x, 70 + 34 * sin(i * .42) + 12 * sin(i * .19 + 1), z))
-objeto('visillo', v, [(i, i + 1, NP + 2 + i, NP + 1 + i) for i in range(NP)], vis, c, ang=80); cilindro('barra', V(-3000, 78, 2650), (1, 0, 0), 11, 1500, neg, c)
+objeto('visillo', v, [(i, i + 1, NP + 2 + i, NP + 1 + i) for i in range(NP)], vis, c, ang=80); cilindro('barra', V(-3000, 78, 2650), (1, 0, 0), 11, 1500, neg, c); VIS = list(c.objects)
 # --- luces
 dia = luz('dia', (-2900, 1500, 1700), (200, 200, 1200), 1500, 1900, (.80, .90, 1), 60); _s = luz('sol_n', (-2600, 2000, 2500), (0, 0, 1500), 120, 120, (1, .90, .74), 0); rell = luz('relleno', (1800, 3300, 1500), (0, 0, 1500), 1800, 1600, (.75, .84, 1), 10); noche = luz('noche', (-2900, 1500, 1700), (0, 200, 1200), 1500, 1900, (.26, .42, 1), 0); techo = luz('techo', (0, 1700, 2650), (0, 500, 1500), 1200, 500, (1, .72, .45), 0)
 SOL = bpy.data.lights.new('sol', 'SUN'); SOL.angle = .012; SOL.color = (1, .86, .66); so = bpy.data.objects.new('sol', SOL); bpy.context.scene.collection.objects.link(so); so.rotation_euler = Vector((.80, .72, -.46)).to_track_quat('-Z', 'Y').to_euler()
@@ -61,11 +61,19 @@ g.visible_camera = g.visible_glossy = g.visible_diffuse = g.visible_transmission
 ambiente('interior', .10)
 def estado(e):
     f = e['frio']; dia.data.energy = 64 if f else 0; SOL.energy = 6 if f else 0; rell.data.energy = 26 if f else 3; noche.data.energy = 0 if f else 11; techo.data.energy = 0 if f else 7; b_l.data.energy = 0 if f else 46; pan.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0 if f else 2.2
+    for o in VIS: o.location.x = e.get('vis', 0) * .001
+    # Capas para que la cortina ondee en la web: «fondo» (todo menos ella, con su sombra), «tela» (solo ella) y «sofa» (lo que tiene delante)
+    capa = e.get('capa'); sofa = set(bpy.data.collections['sofa'].objects); s.render.film_transparent = capa in ('tela', 'sofa'); s.render.image_settings.color_mode = 'RGBA' if s.render.film_transparent else 'RGB'
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o is not g: o.visible_camera = {None: True, 'fondo': o not in VIS, 'tela': o in VIS, 'sofa': o in sofa}[capa]
     lama(e.get('lama', 42)); estudio.encender(5 if e.get('on', 1) else 0)
 CH = camara('h', (60, 100, 1560), 3050, 13, 1, 42, 4, (0, 210, 2050)); CV = camara('v', (0, 100, 1530), 1330, 13, 1, 52, 4, (0, 210, 2050))
 FILAS = [[(x, d, h + ALTO) for x in (-380, -190, 0, 190, 380)] for d, h in ((168, 40), (205, 30), (250, 4), (310, -38), (385, -98), (475, -180), (570, -285), (680, -420), (800, -580))]
-TOMAS = {}
+TOMAS, VX, TELA = {}, {'h': 420, 'v': 1050}, {'h': (0, 0, .1875, 1), 'v': (0, 0, .25, 1)}  # TELA: el trozo de imagen que ocupa la cortina
 for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
-    for n, f in (('frio', 1), ('calor', 0)): TOMAS[f'{n}-{a}'] = (cam, dict(frio=f), asp, None)
-DATOS = {a: dict(filas=[[punto(cam, p, asp) for p in f] for f in FILAS]) for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5))}
+    for n, f in (('frio', 1), ('calor', 0)): TOMAS[f'{n}-{a}'] = (cam, dict(frio=f, vis=VX[a]), asp, None)
+for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
+    for n, f in (('frio', 1), ('calor', 0)):
+        for q in ('fondo', 'tela', 'sofa'): TOMAS[f'{q}-{n}-{a}'] = (cam, dict(frio=f, vis=VX[a], capa=q), asp, TELA[a])
+DATOS = {a: dict(tela=TELA[a], filas=[[punto(cam, p, asp) for p in f] for f in FILAS]) for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5))}
 if __name__ == '__main__': apuntar(DATOS); tomar(TOMAS, estado)

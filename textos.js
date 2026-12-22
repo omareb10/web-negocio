@@ -8,7 +8,7 @@ window.TEXTOS = {
   casa: {
     luz: {
       nombre: "Luz", opciones: ["Encender", "Apagar"], whatsapp: "Hola, quería pedir presupuesto de electricidad.",
-      frases: ["Si hay peligro, la palanca azul baja sola y corta la luz.", "La primera palanca apaga la luz de toda la casa."],
+      frases: ["Si hay una fuga de corriente, la palanca azul baja sola y corta la luz.", "La primera palanca apaga la luz de toda la casa."],
     },
     agua: {
       nombre: "Agua", opciones: ["Fría", "Caliente"], whatsapp: "Hola, quería pedir presupuesto de fontanería.",

@@ -15,11 +15,18 @@ async function tira(fichas, reg, a, cols, q, F = 12) {
   }
   await sharp({ create: { width: cols * w, height: Math.ceil(L.length / cols) * h, channels: 3, background: '#000' } }).composite(L).webp({ quality: q, effort: 6, smartSubsample: true }).toFile(sal(a)); return [x, y, w, h];
 }
+// La cortina, en tres capas una al lado de otra: lo que tiene detrás, ella sola y el sofá que tiene delante
+async function capas(L, a) {
+  const I = await Promise.all(L.map((f) => sharp(path.join(E, f + '.png')).ensureAlpha().toBuffer({ resolveWithObject: true }))), { width: w, height: h } = I[0].info;
+  await sharp({ create: { width: w * 3, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(I.map((i, k) => ({ input: i.data, left: k * w, top: 0 }))).webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true }).toFile(sal(a));
+}
 const luz = lee('luz'), agua = lee('agua'), aire = lee('aire'), placas = lee('placas'), casa = lee('casa'), D = {}, dos = (n) => String(n).padStart(2, '0'), T = [];
 for (const v of ['h', 'v']) {
-  D[v] = { sitios: casa[v], aire: aire[v].filas, baja: placas[v].baja, casa: placas[v].casa, boca: agua[v].boca, fondo: agua[v].fondo };
+  D[v] = { sitios: casa[v], tela: aire[v].tela[2], baja: placas[v].baja, casa: placas[v].casa, boca: agua[v].boca, fondo: agua[v].fondo };
   T.push(una(`casa/casa-${v}`, `casa-${v}`, 82)); for (const n of ['on', 'salta', 'off']) T.push(una(`luz/${n}-${v}`, `luz-${v}-${n}`, 80)); for (const n of ['fria', 'caliente']) T.push(una(`agua/${n}-${v}`, `agua-${v}-${n}`, 80));
   for (const n of ['frio', 'calor']) T.push(una(`aire/${n}-${v}`, `aire-${v}-${n}`, 82)); for (const n of ['dia', 'noche']) T.push(una(`placas/${n}-${v}`, `placas-${v}-${n}`, 78));
+  for (const n of ['pared', 'tubos']) T.push(una(`agua/${n}-${v}`, `agua-${v}-${n}`, 74)); // la misma pared cerrada y abierta, con más alto que las demás: la cámara baja por ella hasta el grifo
+  for (const n of ['frio', 'calor']) T.push(capas(['fondo', 'tela', 'sofa'].map((q) => `aire/${q}-${n}-${v}`), `aire-${v}-${n}-tela`));
   for (let k = 1; k < 10; k++) T.push(una(`agua-paso/gira-${v}-${dos(k)}`, `agua-${v}-gira-${k}`, 66)); for (let k = 1; k < 16; k++) T.push(una(`placas-paso/cae-${v}-${dos(k)}`, `placas-${v}-cae-${k}`, 60));
   const R = [1, 2, 3, 4, 5];
   D[v].diferencial = await tira([...R.map((k) => [`luz/diferencial-on-${v}-${k}`, `luz/on-${v}`]), ...R.map((k) => [`luz/diferencial-salta-${v}-${k}`, `luz/salta-${v}`])], luz[v].diferencial, `luz-${v}-diferencial`, 5, 84);

@@ -11,11 +11,11 @@
   problemas();
 
   function casa() {
-    const X = T.casa, $ = (q) => sec.querySelector(q), escena = $(".casa__escena"), foto = $(".casa__foto"), lienzo = $(".casa__lienzo"), aireC = $(".casa__aire"), vahoC = $(".casa__vaho"), energia = $(".casa__energia"), botones = $(".casa__botones"), mandos = $(".casa__parte");
+    const X = T.casa, $ = (q) => sec.querySelector(q), escena = $(".casa__escena"), foto = $(".casa__foto"), lienzo = $(".casa__lienzo"), vahoC = $(".casa__vaho"), energia = $(".casa__energia"), botones = $(".casa__botones"), mandos = $(".casa__parte");
     const frase = $(".casa__frase"), elige = $(".casa__elige"), volver = $(".casa__volver"), pedir = $(".casa__pedir"), quieto = matchMedia("(prefers-reduced-motion: reduce)"), movil = matchMedia("(max-width: 734px)"), g = lienzo.getContext("2d");
     if (!g) return;
-    const base = sec.dataset.casa, TAM = { h: [1920, 1080], v: [1080, 1350] }, NOMBRES = { luz: ["on", "off"], agua: ["fria", "caliente"], aire: ["frio", "calor"], placas: ["dia", "noche"] };
-    let D = null, v = "h", parte = "", modo = 0, turno = 0, actual = null, visible = false, corre = 0, hora = 0, aire = null, vaho = null, soplo = [0, 0], nube = [0, 0], origen = null;
+    const base = sec.dataset.casa, TAM = { h: [1920, 1080], v: [1080, 1350] }, NOMBRES = { luz: ["on", "off"], agua: ["pared"], aire: ["frio", "calor"], placas: ["dia", "noche"] };
+    let D = null, v = "h", parte = "", modo = 0, turno = 0, actual = null, visible = false, corre = 0, hora = 0, vaho = null, soplo = [0, 0], nube = [0, 0], origen = null;
     const guardadas = {};
     const imagen = (n) => guardadas[n] || (guardadas[n] = new Promise((si, no) => { const i = new Image(); i.src = `${base}${n}.webp`; (i.decode ? i.decode() : new Promise((a, b) => { i.onload = a; i.onerror = b; })).then(() => si(i), (e) => { delete guardadas[n]; no(e); }); }));
     const datos = () => (D ? Promise.resolve(D) : fetch(`${base}datos.json`).then((r) => r.json()).then((d) => (D = d))), n_ = (a, b) => `${a}-${v}-${b}`, serie = (n, k) => Array.from({ length: k }, (_, i) => `${n}-${i + 1}`);
@@ -23,24 +23,36 @@
 
     /* ---------- Dibujo: una imagen entera, dos fundidas o un recorte encima ---------- */
     const pinta = (i, a = 1) => { g.globalAlpha = a; g.drawImage(i, 0, 0, lienzo.width, lienzo.height); g.globalAlpha = 1; };
+    const baja = (i, q, a = 1) => { const [W, H] = TAM[v]; g.globalAlpha = a; g.drawImage(i, 0, q * (i.naturalHeight - H), W, H, 0, 0, W, H); g.globalAlpha = 1; }; // una imagen más alta que la pantalla: q va de arriba (0) a abajo (1)
     const recorte = (tira, k, cols, [x, y, w, h]) => { const o = 3; g.drawImage(tira, (k % cols) * w + o, Math.floor(k / cols) * h + o, w - 2 * o, h - 2 * o, x + o, y + o, w - 2 * o, h - 2 * o); }; // sin los 3 píxeles del borde: ahí la compresión mezcla un recorte con el de al lado
     const anima = async (ms, n, f) => { const t0 = performance.now(); for (;;) { const p = quieto.matches ? 1 : Math.min(1, (performance.now() - t0) / ms); f(p); if (p >= 1) return true; await cuadro(); if (n !== turno) return false; } };
     const funde = (de, a, ms, n) => anima(ms, n, (p) => { pinta(de); pinta(a, suave(p)); });
 
-    /* ---------- Lo que se mueve solo: agua, aire y vaho ---------- */
-    let agua = null;
+    /* ---------- Lo que se mueve solo: agua, cortina y vaho ---------- */
+    let agua = null, cambiando = false;
     const bucle = (t) => {
       corre = 0; if (!visible || !parte) return; const dt = Math.min(60, t - (hora || t)) / 1000; hora = t; let sigue = false;
       if (agua && !quieto.matches) { recorte(agua.tira, Math.floor((t / 1000) * 24) % 24, 6, D[v].chorro); sigue = true; }
-      for (const [q, k] of [[aire, soplo], [vaho, nube]]) { if (!q) continue; k[0] += (k[1] - k[0]) * (1 - Math.exp(-dt * 2.6)); if (k[1] === 0 && k[0] < 0.01) k[0] = 0; q.pinta(quieto.matches ? 4 : t / 1000, quieto.matches ? k[1] : k[0]); if (k[0] > 0 || k[1] > 0) sigue = !quieto.matches; }
+      if (cortina && parte === "aire" && !quieto.matches && actual) { soplo[0] += (soplo[1] - soplo[0]) * (1 - Math.exp(-dt * 0.9)); if (!cambiando) cortina.pinta(soplo[0], calor); sigue = true; }
+      for (const [q, k] of [[vaho, nube]]) { if (!q) continue; k[0] += (k[1] - k[0]) * (1 - Math.exp(-dt * 2.6)); if (k[1] === 0 && k[0] < 0.01) k[0] = 0; q.pinta(quieto.matches ? 4 : t / 1000, quieto.matches ? k[1] : k[0]); if (k[0] > 0 || k[1] > 0) sigue = !quieto.matches; }
       if (sigue) despierta();
     };
     const despierta = () => { if (!corre && visible && parte) corre = requestAnimationFrame(bucle); };
-    let calor = 0;
-    const montaAire = () => {
-      if (aire && aire.v === v) return; const K = window.KARIM, [w, h] = v === "h" ? [960, 540] : [540, 675];
-      const m = K && K.crearAire && K.crearAire(aireC, D[v].aire.map((f) => f.map(([x, y]) => [(x * w) / h, y])), "aire"); if (!m) return (aire = null);
-      m.medir(w, h); aire = { v, pinta: (t, k) => m.pintar(t, k, [0, 0], h, calor ? [[1, 0.74, 0.46], [1, 0.42, 0.16]] : [[0.78, 0.9, 1], [0.42, 0.68, 1]]) };
+    /* La cortina del salón: tres capas del mismo render (lo de detrás, la tela y el sofá de delante). El aire la mece; el aire en sí no se ve, como en casa */
+    let cortina = null, calor = 0;
+    const montaCortina = async () => {
+      if (cortina && cortina.v === v) return; const mia = v, [W, H] = TAM[mia], w = Math.round(D[mia].tela * W), L = await Promise.all(NOMBRES.aire.map((n) => imagen(n_("aire", `${n}-tela`)))), lz = document.createElement("canvas"); lz.width = w; lz.height = H;
+      const gl = lz.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl || mia !== v) return; const pr = gl.createProgram(), sh = (tp, s) => { const o = gl.createShader(tp); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); };
+      sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}");
+      sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 q;uniform float t,k,m;uniform sampler2D a,b;
+vec4 capa(float n,vec2 u){vec2 c=vec2((n+clamp(u.x,.004,.996))/3.,u.y);return mix(texture2D(a,c),texture2D(b,c),m);}
+void main(){float y=q.y,g=k*pow(y,1.4),o=sin(q.x*19.-t*1.5+y*3.4);
+float d=.034*sin(t*.72+y*1.5)+.02*sin(t*1.31+y*2.7+1.)+.02*sin(t*.31)+.011*o;
+vec4 T=capa(1.,vec2(q.x-g*d*smoothstep(0.,.55,q.x),y)),S=capa(2.,q);vec3 c=capa(0.,q).rgb;c=c*(1.-T.a)+T.rgb*(1.+.1*g*o);c=c*(1.-S.a)+S.rgb;float f=1.-smoothstep(.88,.96,q.x);gl_FragColor=vec4(c*f,f);}`);
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr); gl.viewport(0, 0, w, H); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+      const u = (x) => gl.getUniformLocation(pr, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      L.forEach((i, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [x, y] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, x, y); gl.uniform1i(u("ab"[n]), n); });
+      const ut = u("t"), uk = u("k"), um = u("m"); cortina = { v: mia, pinta: (k, m) => { gl.uniform1f(ut, (performance.now() / 1000) % 3600); gl.uniform1f(uk, k); gl.uniform1f(um, m); gl.drawArrays(gl.TRIANGLES, 0, 3); g.drawImage(lz, 0, 0); } };
     };
     /* El vaho del agua caliente: humo muy suave que sube del chorro */
     const montaVaho = () => {
@@ -76,8 +88,19 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
         async pon(m, n) { const a = await imagen(n_("luz", m ? "off" : "on")), de = await imagen(n_("luz", m ? "on" : "off")); if (n !== turno) return; pinta(de); if (await palanca("general", m ? 0 : 1, !!m, 190, n)) await funde(de, (actual = a), m ? 130 : 320, n); },
       },
       agua: {
-        trae: () => [n_("agua", "fria"), n_("agua", "fria-corre"), n_("agua", "caliente"), n_("agua", "caliente-corre"), ...serie(n_("agua", "gira"), 9)],
-        async llega(n) { montaVaho(); const t = await imagen(n_("agua", "fria-corre")); if (n === turno) { agua = { tira: t }; despierta(); } },
+        trae: () => [n_("agua", "pared"), n_("agua", "tubos"), n_("agua", "fria"), n_("agua", "fria-corre"), n_("agua", "caliente"), n_("agua", "caliente-corre"), ...serie(n_("agua", "gira"), 9)],
+        entra: (i) => baja(i, 0),
+        // La pared se abre y se ven los dos tubos, fría y caliente; la cámara baja por ellos, la pared se cierra y sale el agua
+        async llega(n) {
+          montaVaho(); const [pared, tubos, fria, t] = await Promise.all(["pared", "tubos", "fria", "fria-corre"].map((x) => imagen(n_("agua", x)))); if (n !== turno) return;
+          if (quieto.matches) { baja(tubos, 0); await espera(2200); if (n !== turno) return; }
+          else {
+            await espera(250); if (n !== turno || !(await anima(650, n, (p) => { baja(pared, 0); baja(tubos, 0, suave(p)); }))) return; await espera(1100);
+            if (n !== turno || !(await anima(1900, n, (p) => { const q = suave(p); baja(tubos, q); if (p > 0.62) baja(pared, q, suave((p - 0.62) / 0.38)); }))) return;
+            if (!(await anima(220, n, (p) => { baja(pared, 1); pinta(fria, p); }))) return;
+          }
+          pinta(fria); actual = fria; agua = { tira: t }; despierta();
+        },
         async pon(m, n) {
           agua = null; const L = await Promise.all([n_("agua", "fria"), ...serie(n_("agua", "gira"), 9), n_("agua", "caliente")].map(imagen)), t = await imagen(n_("agua", m ? "caliente-corre" : "fria-corre")); if (n !== turno) return;
           nube[1] = m; if (!(await anima(620, n, (p) => { const q = suave(p); pinta(L[Math.round((m ? q : 1 - q) * 10)]); }))) return; actual = L[m ? 10 : 0]; agua = { tira: t }; despierta();
@@ -85,8 +108,11 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
       },
       aire: {
         trae: () => [n_("aire", "frio"), n_("aire", "calor")],
-        async llega() { calor = 0; montaAire(); soplo[1] = 1; despierta(); },
-        async pon(m, n) { const a = await imagen(n_("aire", m ? "calor" : "frio")); if (n !== turno) return; soplo[1] = 0; await funde(actual, a, 700, n); if (n !== turno) return; actual = a; calor = m; soplo[1] = 1; despierta(); },
+        async llega(n) { calor = 0; await montaCortina(); if (n !== turno) return; soplo[1] = 1; despierta(); },
+        async pon(m, n) {
+          const [de, a] = await Promise.all([m ? "frio" : "calor", m ? "calor" : "frio"].map((x) => imagen(n_("aire", x)))); await montaCortina(); if (n !== turno) return; soplo[1] = 1; const c0 = calor; cambiando = true;
+          const fin = await anima(700, n, (p) => { const q = suave(p); pinta(de); pinta(a, q); calor = c0 + (m - c0) * q; if (cortina && !quieto.matches) cortina.pinta(soplo[0], calor); }); if (n === turno) cambiando = false; if (!fin) return; actual = a; calor = m; despierta();
+        },
       },
       placas: {
         trae: () => [n_("placas", "dia"), n_("placas", "noche"), ...serie(n_("placas", "cae"), 15)],
@@ -101,7 +127,7 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
 
     const di = (texto) => { frase.classList.remove("is-dicha"); frase.textContent = texto; void frase.offsetWidth; frase.classList.add("is-dicha"); };
     const marca = () => elige.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === modo)));
-    const limpia = () => { agua = null; soplo = [0, 0]; nube = [0, 0]; escena.dataset.energia = ""; [aire, vaho].forEach((q) => q && q.pinta(0, 0)); };
+    const limpia = () => { agua = null; soplo = [0, 0]; nube = [0, 0]; escena.dataset.energia = ""; cambiando = false; if (vaho) vaho.pinta(0, 0); };
     const apunta = (n) => { // la foto se acerca hasta que la parte elegida queda en el centro
       const W = escena.clientWidth, H = escena.clientHeight, [w, h] = TAM[v], k = Math.max(W / w, H / h), [x, y] = D[v].sitios[n], z = 3.4; foto.style.transform = `translate(${W / 2 - ((x - 0.5) * w * k + W / 2) * z}px, ${H / 2 - ((y - 0.5) * h * k + H / 2) * z}px) scale(${z})`;
     };
@@ -113,7 +139,7 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
       elige.replaceChildren(...X_.opciones.map((t, i) => el("button", { type: "button", class: "casa__opcion", "aria-pressed": String(i === 0), onclick: () => cambia(i) }, t))); elige.firstElementChild.focus({ preventScroll: true }); alaVista();
       try {
         const lista = P.trae(), primera = Promise.all([datos(), imagen(lista[0])]); await datos(); if (n !== turno) return; apunta(nombre); escena.classList.add("is-cerca"); const [[, i]] = await Promise.all([primera, espera(quieto.matches ? 0 : 620)]); if (n !== turno) return;
-        [lienzo.width, lienzo.height] = TAM[v]; actual = i; pinta(i); escena.classList.add("is-llega"); lista.slice(1).forEach((x) => imagen(x).catch(() => {})); await espera(quieto.matches ? 0 : 420); if (n !== turno) return; di(X_.frases[0]); await P.llega(n);
+        [lienzo.width, lienzo.height] = TAM[v]; actual = i; (P.entra || pinta)(i); escena.classList.add("is-llega"); lista.slice(1).forEach((x) => imagen(x).catch(() => {})); await espera(quieto.matches ? 0 : 420); if (n !== turno) return; di(X_.frases[0]); await P.llega(n);
       } catch (e) { if (n === turno) di(X_.frases[0]); }
     }
     async function cambia(m) { if (m === modo || !parte) return; const n = ++turno; modo = m; marca(); di(X[parte].frases[m]); try { await PARTES[parte].pon(m, n); } catch (e) { /* sin conexión: se queda la imagen que había */ } }

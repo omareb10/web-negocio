@@ -113,11 +113,11 @@ def ceramica(n, c=(.86, .85, .82), rug=.09): return material(n, c, rug=rug, capa
 
 # ---------- Tomas ----------
 def tomar(TOMAS, preparar):
-    """TOMAS: {nombre: (cámara, estado, (x0, y0, x1, y1) o None)}; la región es de 0 a 1 desde arriba a la izquierda y sale recortada"""
+    """TOMAS: {nombre: (cámara, estado, proporción, (x0, y0, x1, y1) o None[, sube])}; la región es de 0 a 1 desde arriba a la izquierda y sale recortada; sube: cuánta imagen de más por arriba (0.6 = un 60 %), con el mismo encuadre abajo"""
     carpeta, ancho, spp = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); pide = sys.argv[4:]; s = motor(spp) if not bpy.context.scene.world else bpy.context.scene; s.cycles.samples = spp; os.makedirs(carpeta, exist_ok=True)
-    for n, (cam, estado, asp, reg) in TOMAS.items():
+    for n, (cam, estado, asp, reg, *mas) in TOMAS.items():
         if pide and not any(re.fullmatch(p, n) for p in pide): continue
-        t = time.time(); preparar(estado); s.camera = cam; w = ancho if asp > 1 else round(ancho * .5625); s.render.resolution_x = w; s.render.resolution_y = round(w / asp); s.render.use_border = s.render.use_crop_to_border = bool(reg)
+        t = time.time(); preparar(estado); s.camera = cam; w = ancho if asp > 1 else round(ancho * .5625); s.render.resolution_x = w; sube = mas[0] if mas else 0; s.render.resolution_y = round(w / asp * (1 + sube)); cam.data.shift_y = sube / asp / 2; s.render.use_border = s.render.use_crop_to_border = bool(reg)
         if reg: s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = reg[0], reg[2], 1 - reg[3], 1 - reg[1]
         s.render.filepath = os.path.join(carpeta, n + '.png'); bpy.ops.render.render(write_still=True); print('toma', n, round(time.time() - t, 1), 's', flush=True)
 

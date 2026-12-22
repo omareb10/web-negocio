@@ -1,4 +1,4 @@
-# Encargo 2 (22 dic 2026), tal cual lo escribió Omar. Foto adjunta: /Users/omareb/Downloads/IMG_4114.HEIC
+# Encargo 2 (22 dic 2026), tal cual lo escribió Omar. Foto adjunta: IMG_4114.HEIC
 
 He revisado la rama "noche". Los despieces 3D me gustan, pero el resto parece hecho por IA. Sigue en la rama "noche", con commits locales por punto, sin push y sin tocar main ni version-iphone. Hazlo en este orden y no pares entre puntos.
 

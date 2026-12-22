@@ -88,8 +88,9 @@
   --c-scrim-strong: rgba(0, 0, 0, 0.8);
   --c-scrim: rgba(0, 0, 0, 0.72);
   --c-scrim-soft: rgba(0, 0, 0, 0.45);
-  /* La foto de la portada se apaga en el negro: tumbada, de pie y en el móvil tumbado */
-  --c-velo-portada: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 16%, rgba(0, 0, 0, 0.62) 32%, rgba(0, 0, 0, 0.18) 50%, transparent 62%), linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 11%), linear-gradient(to right, #000, rgba(0, 0, 0, 0.2) 3%, transparent 7%, transparent 86%, rgba(0, 0, 0, 0.4) 96%, #000);
+  /* La foto de la portada se pierde en el negro. Tumbada: la luz cae poco a poco desde Karim hacia arriba y hacia la derecha (curva 1 − t^1,3) y llega al negro justo en el borde, sin franja; de pie y en el móvil tumbado, solo hacia el texto */
+  --c-velo-portada: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 16%, rgba(0, 0, 0, 0.62) 32%, rgba(0, 0, 0, 0.18) 50%, transparent 62%), linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.858) 3.6%, rgba(0, 0, 0, 0.721) 7.1%, rgba(0, 0, 0, 0.590) 10.7%, rgba(0, 0, 0, 0.466) 14.2%, rgba(0, 0, 0, 0.348) 17.8%, rgba(0, 0, 0, 0.240) 21.3%, rgba(0, 0, 0, 0.142) 24.9%, rgba(0, 0, 0, 0.057) 28.4%, transparent 32%), linear-gradient(to left, #000, rgba(0, 0, 0, 0.858) 5.3%, rgba(0, 0, 0, 0.721) 10.7%, rgba(0, 0, 0, 0.590) 16.0%, rgba(0, 0, 0, 0.466) 21.3%, rgba(0, 0, 0, 0.348) 26.7%, rgba(0, 0, 0, 0.240) 32.0%, rgba(0, 0, 0, 0.142) 37.3%, rgba(0, 0, 0, 0.057) 42.7%, transparent 48%), linear-gradient(to right, #000, rgba(0, 0, 0, 0.789) 1.3%, rgba(0, 0, 0, 0.590) 2.7%, rgba(0, 0, 0, 0.406) 4.0%, rgba(0, 0, 0, 0.240) 5.3%, rgba(0, 0, 0, 0.097) 6.7%, transparent 8%);
+  --c-velo-portada-lado: linear-gradient(to right, #000, rgba(0, 0, 0, 0.747) 17%, rgba(0, 0, 0, 0.523) 33%, rgba(0, 0, 0, 0.330) 50%, rgba(0, 0, 0, 0.172) 67%, rgba(0, 0, 0, 0.057) 83%, transparent);
   --c-velo-portada-pie: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.86) 10%, rgba(0, 0, 0, 0.3) 24%, transparent 36%), linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 12%);
   --c-velo-portada-tumbado: linear-gradient(to right, #000, rgba(0, 0, 0, 0.5) 16%, transparent 40%), linear-gradient(to top, #000, transparent 30%);
   --c-shadow-rest: rgba(0, 0, 0, 0.08);
@@ -189,11 +190,9 @@
   --r-paddle: 36px;
   --r-field: 12px;
   --r-small: 8px;
-  --hl-h: 612px;
-  --hl-ratio: auto;
-  --tile-w: 372px;
-  --tile-w-wide: 696px;
-  --tile-h: 580px;
+  /* Las tarjetas de fotos tienen la forma de su foto: de pie 3:4 (tres a la vista) y tumbada 4:3 (--wide), todas igual de altas. Nada se recorta */
+  --tile-w: calc((100% - 2 * var(--space-20)) / 3);
+  --tile-w-wide: calc(var(--tile-w) * 16 / 9);
   --tile-h-short: 452px;
   --light-card-w: 344px;
   --light-card-h: 471px;
@@ -203,8 +202,7 @@
   --icon-index: 56px;
   --peek: 32px;
   --seg-cap: 18px;            /* media altura de una pestaña (36px) */
-  --zoom-ratio: 2 / 1;
-  --about-h: 600px;
+  --zoom-ratio: 4 / 3;
   --viewer-btn: 44px;
   --scrub-h: 350svh;           /* pista de las secciones 3D: 3,5 pantallas */
   --gutter: max(6.25%, calc((100% - var(--w-wide)) / 2));
@@ -270,14 +268,8 @@
     --hl-pad-bottom: var(--space-176);
     --hero-pad: var(--space-48);
     --w-wide: 100%;
-    --hl-h: auto;
-    --hl-ratio: 14 / 9;
-    --tile-w: 344px;
-    --tile-w-wide: 643px;
-    --tile-h: 536px;
+    --tile-w: calc((100% - var(--space-20)) / 2);
     --tile-h-short: 416px;
-    --zoom-ratio: 16 / 10;
-    --about-h: 520px;
   }
 }
 
@@ -308,14 +300,11 @@
     --hl-pad-top: var(--space-96);
     --hl-pad-bottom: var(--space-144);
     --hero-pad: var(--space-24);
-    --hl-ratio: 2 / 3;
     --tile-w: calc(100% - var(--peek));
     --tile-w-wide: calc(100% - var(--peek));
-    --tile-h: 408px;
     --tile-h-short: 316px;
     --light-card-w: calc(100% - var(--peek));
     --scrub-h: 450svh;          /* móvil: 4,5 pantallas (unos 3.000 px en un iPhone, como en el ordenador): con el dedo se baja más deprisa */
-    --zoom-ratio: 4 / 5;
     --icon-index: 48px;
   }
 }

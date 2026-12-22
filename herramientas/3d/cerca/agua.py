@@ -1,4 +1,5 @@
 # AGUA: el grifo del despiece en un lavabo de cerámica, con azulejo hecho a mano detrás. Sale agua: fría (maneta a un lado) o caliente (al otro).
+# «tubos» es la misma pared sin el azulejo: la roza abierta en el ladrillo y los dos tubos, fría y caliente, que bajan hasta el grifo.
 from comun import *
 s = motor(200, exp=-.35)
 G = traer('grifo'); [bpy.data.collections[n].__setattr__('hide_render', True) for n in ('juntas', 'latiguillos', 'llaves', 'cartucho')]
@@ -28,6 +29,50 @@ for i in range(-15, 13):
 c = coleccion('cosas'); bar = material('barro', (.50, .47, .43), rug=.75, canto=.8, grano=.2, escala=260); torno('vasito', [(0, 0), (0, 33), (3, 36), (92, 38), (95, 36.6), (92, 34.6), (8, 32), (8, 0)], V(255, -150, -150), (0, 0, 1), bar, c, n=96)
 mad = roble('mad', 1.05, 'z', .5)
 for a, l, k in ((10, 172, -.10), (150, 160, .13)): cilindro('cepillo', V(255 + 12 * cos(a), -150 + 10 * sin(a), -140), (k, .06, 1), 4.2, l, mad, c, bis=1.5); q = V(255 + 12 * cos(a), -150 + 10 * sin(a), -140) + Vector((k, .06, 1)).normalized() * l * .001 * .93; cilindro('cerdas', q, (cos(a) * 1, sin(a) * .4, .05), 4.4, 11, material('cerda', (.85, .83, .78), rug=.8), c, bis=.6)
+# --- la pared por dentro: mortero picado, ladrillo al fondo de la roza y dos tubos corrugados (azul, fría; rojo, caliente) sujetos con pegotes de yeso
+from mathutils import noise as nz
+c = coleccion('muro'); TD = -352; CAL, FRI = -272, -192  # x de cada bajante
+def camino(x, h, r=62):
+    """Viene de la izquierda a la altura h, dobla y baja por x"""
+    P = [Vector((q, h + 2.2 * sin(q * .011 + h), 0)) for q in range(-1300, int(x - r), 2)]; P += [Vector((x - r + r * sin(t), h - r + r * cos(t) + 2.2 * sin((x - r) * .011 + h) * (1 - t / (pi / 2)), 0)) for t in [pi / 2 * i / 50 for i in range(51)]]
+    return P + [Vector((x + 1.8 * sin((h - r - q) * .013), q, 0)) for q in range(int(h - r), -240, -2)]
+FRIA, CALIENTE = camino(FRI, 306), camino(CAL, 238)
+def corrugado(n, P, r, m):
+    v, L, A_, paso = [], 0, 22, 4.4; Q = [P[0]]
+    for a, b in zip(P, P[1:]):  # puntos cada 1,1 mm: cuatro por anilla
+        d = (b - a).length; k = 1.1 - (L % 1.1) if L % 1.1 else 0
+        while k <= d: Q.append(a.lerp(b, k / d)); k += 1.1
+        L += d
+    for i, q in enumerate(Q):
+        t = (Q[min(i + 1, len(Q) - 1)] - Q[max(i - 1, 0)]).normalized(); nn = Vector((-t.y, t.x, 0)); rr_ = r + (1.0 if (i % 4) < 2 else -.8)
+        for j in range(A_): a = 2 * pi * j / A_; w = q + nn * (rr_ * cos(a)); v.append(V(w.x, TD + rr_ * sin(a), w.y))
+    return objeto(n, v, [(i * A_ + j, i * A_ + (j + 1) % A_, (i + 1) * A_ + (j + 1) % A_, (i + 1) * A_ + j) for i in range(len(Q) - 1) for j in range(A_)], m, c, ang=50)
+corrugado('fria', FRIA, 12.5, material('azul', (.018, .125, .46), rug=.36, capa=.25, capa_rug=.2)); corrugado('caliente', CALIENTE, 12.5, material('rojo', (.52, .030, .016), rug=.36, capa=.25, capa_rug=.2))
+def muro():
+    paso, x0, x1, h0, h1 = 2.6, -1050, 640, -170, 860; NX, NH = int((x1 - x0) / paso), int((h1 - h0) / paso); v, col = [], []
+    def cerca(x, h):  # distancia a la roza (un canal que abraza los dos tubos), con el canto roto a cincel
+        q = Vector((x * .021, h * .021, 1.7)); q2 = Vector((x * .09, h * .09, 5)); n = 13 * nz.noise(q) + 5 * nz.noise(q2) + 2.2 * nz.noise(q2 * 2.7)
+        d1 = max(abs(h - 272) - 70, x - (FRI + 44)) if x < (CAL + FRI) / 2 else 1e9; d2 = max(abs(x - (CAL + FRI) / 2) - 76, h - 340); return min(d1, d2) + n
+    for j in range(NH + 1):
+        for i in range(NX + 1):
+            x, h = x0 + i * paso, h0 + j * paso; d = cerca(x, h); k = max(0, min(1, (3 - d) / 9)); k = k * k * (3 - 2 * k); g_ = 1.5 * nz.noise(Vector((x * .012, h * .012, 0))) + .9 * nz.noise(Vector((x * .05, h * .05, 3))) + .5 * nz.noise(Vector((x * .19, h * .19, 7)))
+            f = 4.5 * nz.noise(Vector((x * .04, h * .04, 9))) + 2.4 * nz.noise(Vector((x * .13, h * .13, 11))); hil = (h + 160) % 78; jx = (x + (110 if int((h + 160) // 78) % 2 else 0)) % 236; ju = max(0, 1 - min(hil, 78 - hil, jx, 236 - jx) / 6)  # hiladas de ladrillo, con su junta hundida
+            v.append(V(x, (-336 + g_) * (1 - k) + (-372 + f - 5 * ju) * k, h)); col.append((k, ju, 0, 1))
+    F = [(j * (NX + 1) + i, j * (NX + 1) + i + 1, (j + 1) * (NX + 1) + i + 1, (j + 1) * (NX + 1) + i) for j in range(NH) for i in range(NX)]
+    m = material('mortero', (.42, .40, .37), rug=.95, espec=.2); nt = m.node_tree; b = nt.nodes['Principled BSDF']; N, L = nt.nodes.new, nt.links.new; import comun as K
+    at = N('ShaderNodeVertexColor'); at.layer_name = 'roza'; sp = N('ShaderNodeSeparateColor'); L(at.outputs[0], sp.inputs[0])
+    mor = K._rampa(nt, K._ruido(nt, 7, 8, .65), [(.32, (.235, .222, .205)), (.55, (.335, .318, .292)), (.74, (.44, .42, .385))]); lad = K._rampa(nt, K._ruido(nt, 22, 6, .7), [(.3, (.25, .092, .055)), (.55, (.40, .155, .092)), (.75, (.52, .25, .165))])
+    def mez(f, a, b_): x = N('ShaderNodeMix'); x.data_type = 'RGBA'; L(f, x.inputs[0]); (L(a, x.inputs[6]) if hasattr(a, 'node') else setattr(x.inputs[6], 'default_value', (*a, 1))); (L(b_, x.inputs[7]) if hasattr(b_, 'node') else setattr(x.inputs[7], 'default_value', (*b_, 1))); return x.outputs[2]
+    L(mez(sp.outputs[0], mor, mez(sp.outputs[1], lad, (.36, .335, .30))), b.inputs['Base Color']); L(K._bulto(nt, K._ruido(nt, 420, 5, .75), .5, .0011, K._bulto(nt, K._ruido(nt, 85, 6, .7), .55, .003)), b.inputs['Normal'])
+    o = objeto('muro', v, F, m, c, ang=70, recalcular=False); a = o.data.color_attributes.new('roza', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', [q for k in col for q in k]); return o
+muro(); yes = yeso('pegote', (.60, .575, .53), (.50, .475, .435), 1.6)
+for k, (x, h) in enumerate(((-560, 272), (-905, 272), (-236, 78))):
+    v, f = [], []; U, W_ = 72, 30; gir = abs(x) < 400
+    for i in range(W_ + 1):
+        for j in range(U):
+            a, b_ = 2 * pi * j / U, pi / 2 * i / W_; e = 1 + .34 * nz.noise(Vector((cos(a) * 1.5, sin(a) * 1.5, k * 7 + 2))) + .16 * nz.noise(Vector((cos(a) * 5, sin(a) * 5, k * 7))) + .07 * nz.noise(Vector((cos(a) * 14, sin(a) * 14, k * 7))); w, t = ((80, 27) if gir else (28, 80)); q = cos(b_) ** .55
+            px, ph = w * e * q * cos(a), t * e * q * sin(a); v.append(V(x + px, -355 + (19.5 + 4.2 * nz.noise(Vector((px * .045, ph * .09, k))) + 1.5 * nz.noise(Vector((px * .17, ph * .3, k + 4)))) * sin(b_) ** .6, h + ph))
+    objeto('pegote', v, [(i * U + j, i * U + (j + 1) % U, (i + 1) * U + (j + 1) % U, (i + 1) * U + j) for i in range(W_) for j in range(U)], yes, c, ang=80)
 # --- el agua: un hilo liso que se estrecha al caer, con ondas que bajan; y las ondas donde toca el fondo. Todo se repite cada NF fotogramas
 NF = 24; c = coleccion('agua'); agua = material('agua', (1, 1, 1), rug=.0, trans=1, ior=1.333); agua.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .5
 ON = [(rr.choice((1, 2, 2, 3)), rr.uniform(.02, .075), rr.choice((1, 1, 2, 2, 3)), rr.uniform(0, 6.28), rr.uniform(.012, .030)) for _ in range(9)]
@@ -56,11 +101,13 @@ ventana = luz('ventana', (-1500, 500, 900), (-60, 0, 0), 900, 1300, (.86, .93, 1
 ambiente('interior', .30, 200)
 mz = lambda a, b, t: tuple(x + (y - x) * t for x, y in zip(a, b))
 def estado(e):
-    t = e['t']; maneta(26 - 52 * t, 15 + 4 * sin(pi * t)); hacer_agua(e.get('f', 0)); ventana.data.color = mz((.60, .80, 1), (1, .84, .66), t); ventana.data.energy = 30 - 8 * t; lamp.data.energy = 9 + 21 * t
+    t = e['t']; maneta(26 - 52 * t, 15 + 4 * sin(pi * t)); hacer_agua(e.get('f', 0)); seca, abierta = e.get('seca', 0), e.get('abierta', 0); bpy.data.collections['agua'].hide_render = bool(seca); bpy.data.collections['muro'].hide_render = not abierta; bpy.data.collections['azulejo'].hide_render = bool(abierta); ventana.data.color = mz((.60, .80, 1), (1, .84, .66), t); ventana.data.energy = 30 - 8 * t; lamp.data.energy = 9 + 21 * t
 CH = camara('h', (-70, 0, 2), 640, 24, 31, 75, 9, (-70, 20, 20)); CV = camara('v', (-62, 0, 6), 372, 24, 31, 80, 9, (-70, 20, 20))
-TOMAS, DATOS, NT = {}, {}, 10
+TOMAS, DATOS, NT = {}, {}, 10; SUBE = {'h': .80, 'v': .56}
 for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
     r = region(cam, asp, cubo(-137.5 - 14, -137.5 + 14, 46, 74, -112, 0) + cubo(-137.5 - 74, -137.5 + 74, -14, 134, -112, -109), (4, 0, 4, 4)); DATOS[a] = dict(chorro=r, boca=punto(cam, (-137.5, 60, 0), asp), fondo=punto(cam, (-137.5, 60, -110), asp))
+    DATOS[a]['tubos'] = {n: [punto(cam, (q.x, TD, q.y), asp) for q in P[::12] if q.y > -40] for n, P in (('fria', FRIA), ('caliente', CALIENTE))}; DATOS[a]['sube'] = SUBE[a]
+    for n, e in (('pared', dict(t=0, seca=1)), ('tubos', dict(t=0, seca=1, abierta=1))): TOMAS[f'{n}-{a}'] = (cam, e, asp, None, SUBE[a])
     for n, t in (('fria', 0), ('caliente', 1)):
         TOMAS[f'{n}-{a}'] = (cam, dict(t=t), asp, None)
         for f in range(NF): TOMAS[f'{n}-{a}-{f:02d}'] = (cam, dict(t=t, f=f), asp, r)

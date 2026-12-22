@@ -1,7 +1,27 @@
 # NOCHE.md · estado de los encargos
 
-Segundo encargo de Omar, tal cual: `.hallmark/noche/encargo-2.md` (el primero está en `encargo.md`). Para retomar: «sigue».
-Rama: `noche`. Solo commits locales, uno por punto. Nada de push ni tocar `main` o `version-iphone`.
+Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md` y `encargo-3.md`. Para retomar: «sigue».
+Rama: `noche`, subida a GitHub por orden de Omar el 22 de diciembre de 2026 para probarla en el iPhone. `main` y `version-iphone`, sin tocar.
+
+## Encargo 3: retoques
+
+El encargo 2 está aprobado. Los seis puntos del 3, hechos:
+
+| Punto | Qué se ha hecho |
+|---|---|
+| 1. Casa | Casa algo más pequeña en ordenador: título, casa y botones enteros desde 1280 × 650 |
+| 2. Aire | Sin chorro: se mueve la cortina. En la sección Climatización, el mismo dibujo de aire pasa a un velo muy tenue |
+| 3. Portada | Fundido más largo por arriba y por la derecha, y foto con más pared por arriba |
+| 4. Luz | Frase de Omar, tal cual |
+| 5. Agua | La pared se abre, se ven las tuberías (azul fría, roja caliente), se cierra y sale el grifo |
+| 6. Fotos | Enteras: verticales en tarjeta vertical y apaisadas en tarjeta apaisada, con el texto debajo |
+
+Capturas de antes y después: `.hallmark/capturas/noche-3/comparar.html`.
+
+- La única foto que se recorta es la de portada, porque ocupa toda la pantalla. Karim y la máquina se ven enteros en ordenador.
+- Con «reducir movimiento», las tuberías salen quietas un momento y la cortina no se mueve.
+- `img/3d/casa-3` ya está publicada: si se vuelve a renderizar, carpeta nueva (`casa-4`), porque los navegadores la guardan.
+- Página entera en ordenador con pantalla retina: 5,1 MB (antes, 5,5).
 
 ## Encargo 2
 
