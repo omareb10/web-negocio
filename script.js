@@ -423,16 +423,23 @@
      ve el salto de una imagen a otra. Al parar, el fundido acaba en el fotograma más cercano (como
      mucho medio fotograma, en ~0,3 s) para que nunca se quede una imagen doble.
      Con «reducir movimiento» o si no cargan, queda el último fotograma fijo.
+     Para que vaya bien la primera vez que se entra, con todo por descargar:
+     · los fotogramas llegan de grueso a fino: primero 1 de cada 8 y el último (con eso, la octava
+       parte del peso, la animación ya va de principio a fin), luego 1 de cada 4, 1 de cada 2 y el resto.
+       Los gruesos también: el primero, el último, el del medio… así, llegue lo que llegue, hay final;
+     · hay una sola cola para las cuatro secciones, con 16 descargas a la vez (Vercel sirve HTTP/2);
+     · al cargar la página (o a los 2 s, si tarda) se baja lo grueso de las cuatro; el resto de cada una, cuando está a cuatro
+       pantallas, antes la que está más cerca, y siempre después de las fotos que se estén viendo;
+     · mientras falta un fotograma, el fundido va del anterior al siguiente que ya estén: con pocos
+       fotogramas el fundido es más largo, pero la animación nunca se queda parada y siempre llega al final.
      Para que vaya fluido:
-     · los fotogramas (comprimidos) se descargan cuando la sección está a dos pantallas,
-       el primero antes que ninguno;
      · se decodifican fuera del hilo principal (createImageBitmap en un worker) y solo los de alrededor
-       del actual, más por delante en el sentido del scroll; los demás se liberan;
+       del actual, más por delante en el sentido del scroll; los demás se liberan (a dos pantallas, todos);
      · el canvas mide lo que el fotograma (como mucho a devicePixelRatio 2) y el CSS lo
        escala: dibujar es copiar (dos copias durante el fundido), sin decodificar ni reescalar,
        y solo si cambia lo que hay que pintar;
      · mientras está cerca pero fuera de la vista, solo guarda los primeros fotogramas por
-       los que se va a entrar; al quedar lejos, suelta todos los decodificados.
+       los que se va a entrar.
      <section data-scrub="img/3d/clima" data-frames="120" data-frames-m="120">
      ========================================================= */
   const vertical = matchMedia("(orientation: portrait)");
@@ -477,6 +484,43 @@
   // Fundido entre un fotograma y el siguiente: pasos de opacidad, y cuánto tiempo quieto (ms) hace falta para darlo
   // por parado y acabar el fundido en el fotograma más cercano (como mucho medio fotograma: así nunca se queda una imagen doble)
   const FUNDIDO = 64, REPOSO = 150;
+  // Parado sobre un fotograma que aún no ha llegado: se le espera este tiempo (ms) y, si tarda más, queda el más cercano que haya
+  const ESPERA = 600;
+  // Cola de descargas, común a las cuatro secciones: cada hueco libre es para la sección con el turno más bajo
+  const DESCARGAS = 16, GRUESO = 8, A_TIRO = 4; // a la vez; 1 de cada 8 es lo grueso; pantallas de antelación para lo fino
+  const cola = []; // en cada sección, la función que dice qué fotograma pide ahora: { turno, bajar } o null
+  let bajando = 0, cargada = document.readyState === "complete", pausa = 0, demora = 0;
+  const repartir = () => {
+    while (bajando < DESCARGAS && !pausa) {
+      let mejor = null;
+      for (const pedir of cola) { const p = pedir(); if (p && (!mejor || p.turno < mejor.turno)) mejor = p; }
+      if (!mejor) return;
+      bajando++;
+      mejor.bajar().finally(() => { bajando--; repartir(); });
+    }
+  };
+  // Si se corta la red (un túnel, cambio de wifi a datos), la cola espera 1 s, 2 s, 4 s… y sigue
+  const esperarRed = () => {
+    if (pausa) return;
+    demora = Math.min(8000, demora * 2 || 1000);
+    pausa = setTimeout(() => { pausa = 0; repartir(); }, demora);
+  };
+  // Las fotos que se están viendo van antes que lo fino de una sección que aún no se ve: mientras falte alguna, eso espera
+  const fotos = $$("img");
+  let aviso = 0;
+  const faltaFoto = () => {
+    const si = fotos.some((f) => {
+      if (f.complete) return false;
+      const r = f.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    });
+    if (si && !aviso) aviso = setTimeout(() => { aviso = 0; repartir(); }, 300);
+    return si;
+  };
+  // Lo que no urge espera a que la página haya cargado; con la red lenta «load» puede tardar 25 s (fotos de la galería
+  // a medias), así que como mucho 2 s
+  const yaCargada = () => { if (!cargada) { cargada = true; repartir(); } };
+  if (!cargada) { addEventListener("load", yaCargada); setTimeout(yaCargada, 2000); }
   $$("[data-scrub]").forEach((sec) => {
     const track = $(".scrub__track", sec); const canvas = $(".scrub__canvas", sec); const stage = $(".scrub__stage", sec);
     const ctx = canvas && canvas.getContext && canvas.getContext("2d", { alpha: false });
@@ -485,11 +529,15 @@
     const base = sec.dataset.scrub;
     let juego = null;          // fotogramas según la orientación: { dir, n, w, h }
     let datos = [];            // cada fotograma descargado (Blob comprimido)
+    let faltan = new Set();    // los que aún no se han pedido
+    let veces = [];            // intentos fallidos de cada uno
+    let anclas = [];           // descargados que hacen falta para dibujar: anterior, siguiente y el que viene después
     const listos = new Map();  // decodificados: índice -> ImageBitmap
     const enCurso = new Set(); // decodificándose ahora
-    let fallos = 0, pedido = false, cerca = false, activa = false;
-    let prog = null, idx = 0, sentido = 1, pintado = -1, antes = 0;
+    let fallos = 0, cerca = false, activa = false; // a dos pantallas y a media
+    let prog = null, idx = 0, sentido = 1, pintado = "", antes = 0;
     let visto = null, movido = 0; // último objetivo visto y cuándo cambió por última vez
+    let quieta = false; // si el scroll está parado, se descarga antes el fotograma que toca
     let tam = { w: 0, h: 0 }, pista = { top: 0, alto: 1, vh: 1 };
 
     // Pista y escenario se miden aquí (al acercarse y al cambiar de tamaño), nunca con innerHeight en cada fotograma
@@ -498,13 +546,16 @@
       pista = { top: r.top + scrollY, alto: Math.max(1, r.height), vh: (stage && stage.offsetHeight) || innerHeight };
     };
     const objetivo = () => clamp((scrollY + pista.vh - pista.top) / pista.alto);
-    const soltar = () => { for (const b of listos.values()) b.close && b.close(); listos.clear(); pintado = -1; };
+    const soltar = () => { for (const b of listos.values()) b.close && b.close(); listos.clear(); pintado = ""; };
     const elegir = () => {
       const v = vertical.matches;
       soltar();
       juego = { dir: v ? "900" : "1600", n: (v && +sec.dataset.framesM) || +sec.dataset.frames || 1, w: 0, h: 0 };
-      datos = new Array(juego.n).fill(null); fallos = 0; pedido = false;
+      datos = new Array(juego.n).fill(null); faltan = new Set(datos.keys()); veces = []; fallos = 0;
     };
+    // De grueso a fino, por mitades: 0 son el primero y el último, y luego 1 de cada 64, 32, 16, 8, 4, 2 y 1
+    const nivel = (i) => { if (!i || i === juego.n - 1) return 0; let g = 7; while (g > 1 && i % 2 === 0) { i /= 2; g--; } return g; };
+    const grueso = (i) => i % GRUESO === 0 || i === juego.n - 1;
     const ruta = (i) => `${base}/${juego.dir}/${String(i + 1).padStart(3, "0")}.webp`;
     // Tamaño del canvas: el del fotograma en pantalla (object-fit: contain), a dpr ≤ 2, sin pasar del original
     const ajustar = () => {
@@ -513,15 +564,25 @@
       if (!cw || !ch) return;
       const k = Math.min(cw / juego.w, ch / juego.h) * Math.min(devicePixelRatio || 1, 2);
       const w = Math.min(juego.w, Math.round(juego.w * k)); const h = Math.round((w * juego.h) / juego.w);
-      if (w !== tam.w || h !== tam.h) { tam = { w, h }; canvas.width = w; canvas.height = h; pintado = -1; }
+      if (w !== tam.w || h !== tam.h) { tam = { w, h }; canvas.width = w; canvas.height = h; pintado = ""; }
     };
-    // Ventana decodificada: en pantalla, la de alrededor del actual; fuera, solo los fotogramas de entrada
+    // Los dos fotogramas que cumplen «hay» y encierran la posición: el de antes (−1 si no hay) y el de después (n si no hay)
+    const entorno = (pos, hay) => {
+      let a = Math.floor(pos), b = a + 1;
+      while (a >= 0 && !hay(a)) a--;
+      while (b < juego.n && !hay(b)) b++;
+      return [a, b];
+    };
+    const descargado = (i) => !!datos[i], decodificado = (i) => listos.has(i);
+    // Ventana decodificada: en pantalla, la de alrededor del actual; fuera, solo los fotogramas de entrada.
+    // Y siempre las anclas, que con la descarga a medias pueden quedar más lejos
     const enVentana = (i) => {
+      if (anclas.includes(i)) return true;
       const del = activa ? DELANTE : 2, det = activa ? DETRAS : 0;
       return sentido > 0 ? i >= idx - det && i <= idx + del : i <= idx + det && i >= idx - del;
     };
     // Fuera de la vista, la sección se queda en el fotograma por el que se va a entrar (el primero o el último)
-    const situar = () => { prog = objetivo(); idx = Math.round(prog * (juego.n - 1)); sentido = prog < 0.5 ? 1 : -1; antes = 0; };
+    const situar = () => { prog = objetivo(); idx = Math.round(prog * (juego.n - 1)); sentido = prog < 0.5 ? 1 : -1; antes = 0; quieta = false; };
     const decodificar = (i) => {
       const mio = juego;
       enCurso.add(i);
@@ -530,74 +591,85 @@
         if (mio !== juego || !cerca || !enVentana(i)) { bmp.close && bmp.close(); bombear(); return; }
         listos.set(i, bmp);
         if (!juego.w) { juego.w = bmp.width; juego.h = bmp.height; ajustar(); }
-        if (pintado < 0 || Math.abs(i - idx) <= 1 || Math.abs(i - idx) < Math.abs(pintado - idx)) despertar();
+        despertar();
         bombear();
-      }, () => { enCurso.delete(i); if (mio === juego) { datos[i] = null; fallos++; } bombear(); });
+      }, () => { enCurso.delete(i); if (mio === juego) perdido(i); bombear(); });
     };
-    // Suelta lo que queda fuera de la ventana y pide lo que falta, del más cercano al más lejano
+    // Suelta lo que queda fuera de la ventana y pide lo que falta: primero los dos que se dibujan y luego del más
+    // cercano al más lejano. Los que se están dibujando no se sueltan hasta que haya otros mejores
     const bombear = () => {
       if (!cerca || !juego) return;
-      for (const [i, b] of listos) if (!enVentana(i) && (i !== pintado || !activa)) { b.close && b.close(); listos.delete(i); }
-      for (let d = 0; d <= DELANTE && enCurso.size < A_LA_VEZ; d++) {
-        for (const i of d ? [idx + sentido * d, idx - sentido * d] : [idx]) {
-          if (enCurso.size >= A_LA_VEZ) break;
-          if (i >= 0 && i < juego.n && datos[i] && !listos.has(i) && !enCurso.has(i) && enVentana(i)) decodificar(i);
-        }
-      }
+      const pos = clamp(prog) * (juego.n - 1);
+      const [a, b] = entorno(pos, descargado);
+      let c = sentido > 0 ? b : a;
+      do c += sentido; while (c >= 0 && c < juego.n && !datos[c]);
+      anclas = [a, b, c];
+      const [x, y] = entorno(pos, decodificado);
+      for (const [i, bmp] of listos) if (!enVentana(i) && i !== x && i !== y) { bmp.close && bmp.close(); listos.delete(i); }
+      const pide = (i) => { if (enCurso.size < A_LA_VEZ && datos[i] && !listos.has(i) && !enCurso.has(i) && enVentana(i)) decodificar(i); };
+      pide(a); pide(b);
+      for (let d = 0; d <= DELANTE; d++) { pide(idx + sentido * d); pide(idx - sentido * d); }
+      pide(c);
     };
     // Pinta la posición exacta del scroll: el fotograma de antes y, encima, el siguiente con la opacidad de lo
     // que falta para llegar a él (fundido), así al bajar despacio no se ve el salto de un fotograma al otro.
-    // Si alguno de los dos aún no está decodificado, el fotograma más cercano que haya (si no hay ninguno, se queda el que está).
+    // Son los más cercanos que ya estén: con todo descargado, dos seguidos; si no, el fundido cubre el hueco.
     const dibujar = () => {
       if (!tam.w) return;
       const pos = clamp(prog) * (juego.n - 1);
-      let a = Math.floor(pos), mezcla = Math.round((pos - a) * FUNDIDO) / FUNDIDO;
-      if (mezcla >= 1 || a >= juego.n - 1) { a = Math.min(juego.n - 1, a + (mezcla >= 1 ? 1 : 0)); mezcla = 0; }
-      if (listos.has(a) && (!mezcla || listos.has(a + 1))) {
-        const clave = a + mezcla;
-        if (clave === pintado) return;
-        ctx.globalAlpha = 1;
-        ctx.drawImage(listos.get(a), 0, 0, tam.w, tam.h);
-        if (mezcla) { ctx.globalAlpha = mezcla; ctx.drawImage(listos.get(a + 1), 0, 0, tam.w, tam.h); ctx.globalAlpha = 1; }
-        pintado = clave;
-        return;
-      }
-      let j = idx;
-      if (!listos.has(j)) {
-        j = -1;
-        for (let d = 1; d <= DELANTE + DETRAS && j < 0; d++) j = listos.has(idx - d) ? idx - d : listos.has(idx + d) ? idx + d : -1;
-        if (j < 0 || (pintado >= 0 && Math.abs(j - idx) >= Math.abs(pintado - idx))) return;
-      }
-      if (j === pintado) return;
+      let [a, b] = entorno(pos, decodificado);
+      const hayA = a >= 0, hayB = b < juego.n;
+      if (!hayA && !hayB) return;
+      let mezcla = !hayA ? 1 : !hayB ? 0 : Math.round(((pos - a) / (b - a)) * FUNDIDO) / FUNDIDO;
+      if (mezcla >= 1) { a = b; mezcla = 0; }
+      const clave = mezcla ? `${a}-${b}-${mezcla}` : `${a}`;
+      if (clave === pintado) return;
       ctx.globalAlpha = 1;
-      ctx.drawImage(listos.get(j), 0, 0, tam.w, tam.h);
-      pintado = j;
+      ctx.drawImage(listos.get(a), 0, 0, tam.w, tam.h);
+      if (mezcla) { ctx.globalAlpha = mezcla; ctx.drawImage(listos.get(b), 0, 0, tam.w, tam.h); ctx.globalAlpha = 1; }
+      pintado = clave;
     };
     const fijo = () => { cerca = false; soltar(); sec.classList.remove("is-live"); medir(); };
-    const bajar = (i, mio, prioridad) => fetch(ruta(i), { priority: prioridad })
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then((b) => { if (mio === juego) datos[i] = b; return true; }, () => { if (mio === juego) fallos++; return false; });
-    // Primero el fotograma 1 (para que nunca se vea vacío); después, del más cercano al más lejano
-    const pedir = async () => {
-      if (pedido) return;
-      pedido = true;
+    // Un fotograma suelto que no llega lo tapa el fundido; si faltan más de dos de los gruesos, se deja la imagen fija
+    const perdido = (i) => { datos[i] = null; if (grueso(i) && ++fallos > 2) fijo(); };
+    const bajar = (i, prioridad) => {
       const mio = juego;
-      if (!(await bajar(0, mio, "high"))) { if (mio === juego) fijo(); return; }
-      if (mio !== juego) return;
-      bombear();
-      // Cada descarga pide el que falta más cerca del fotograma actual (antes el de delante, en el sentido del scroll):
-      // si se baja deprisa con la red lenta, llegan primero los que se van a ver
-      const faltan = new Set([...Array(juego.n).keys()].slice(1));
-      const siguiente = () => {
-        let mejor = -1, dm = Infinity;
-        for (const i of faltan) { const d = Math.abs(i - idx) + ((i - idx) * sentido < 0 ? 0.5 : 0); if (d < dm) { dm = d; mejor = i; } }
-        faltan.delete(mejor);
-        return mejor;
-      };
-      const hilo = async () => { while (faltan.size && mio === juego) { await bajar(siguiente(), mio, "auto"); bombear(); } };
-      await Promise.all(Array.from({ length: 6 }, hilo));
-      if (mio === juego && fallos > juego.n * 0.1) fijo();
+      faltan.delete(i);
+      return fetch(ruta(i), { priority: prioridad })
+        .then((r) => { if (!r.ok) throw r.status; return r.blob(); })
+        .then((blob) => { demora = 0; if (mio === juego) { datos[i] = blob; bombear(); if (activa) despertar(); } }, (e) => {
+          if (mio !== juego) return;
+          veces[i] = (veces[i] || 0) + 1;
+          if (typeof e !== "number" && veces[i] < 4) { faltan.add(i); esperarRed(); } else perdido(i);
+        });
     };
+    // Qué fotograma pide esta sección. Lo grueso va siempre antes; dentro de la sección, lo fino que queda justo
+    // delante va antes que lo menos fino de más allá, y lo que ha quedado atrás, al final. Si el scroll está parado,
+    // lo primero es el fotograma que toca y luego los de alrededor, a los dos lados.
+    // Turno: lo grueso de las cercanas (o el que toca, si está parado), lo grueso de las demás y lo fino. Lo grueso, por
+    // niveles: antes el principio y el final de la siguiente sección que todos los de esta. A igualdad, la que está más
+    // cerca (la que ha quedado arriba cuenta como si estuviera al doble de distancia).
+    cola.push(() => {
+      if (!faltan.size || !sec.classList.contains("is-live")) return null;
+      // Se mide aquí, con el scroll de ahora: los avisos de «está cerca» llegan sección por sección
+      const abajo = pista.top - scrollY - pista.vh, arriba = scrollY - pista.top - pista.alto;
+      const aTiro = Math.max(abajo, arriba) <= A_TIRO * pista.vh, meta = Math.round(objetivo() * (juego.n - 1));
+      const fino = activa || (aTiro && cargada && !faltaFoto());
+      let mejor = -1, menor = Infinity;
+      for (const i of faltan) {
+        const g = nivel(i), gr = grueso(i);
+        if (gr ? !aTiro && !cargada : !fino) continue;
+        const d = (i - meta) * sentido;
+        const p = quieta && !d ? -2000 : (d >= 0 ? d : quieta ? -d : 2000 - d) + g * (activa && !gr ? DELANTE : juego.n) - (gr ? 1000 : 0);
+        if (p < menor) { menor = p; mejor = i; }
+      }
+      if (mejor < 0) return null;
+      const urge = grueso(mejor) || (quieta && mejor === meta);
+      return {
+        turno: (!urge ? 2000 : (aTiro ? 0 : 1000) + (grueso(mejor) ? nivel(mejor) * 100 : 0)) + Math.min(99, Math.max(0, abajo, arriba * 2) / pista.vh),
+        bajar: () => bajar(mejor, activa || (aTiro && urge) ? "high" : "low"),
+      };
+    });
 
     elegir(); medirPista();
     nuevaEscena(sec, () => {
@@ -605,9 +677,20 @@
       const ahora = performance.now(); const f = juego.n - 1 || 1;
       let t = objetivo();
       if (visto == null || Math.abs(t - visto) * f > 0.001) { visto = t; movido = ahora; }
-      // Parado: el objetivo pasa a ser el fotograma entero más cercano, para terminar el fundido
-      const parado = ahora - movido > REPOSO;
-      if (parado) t = Math.round(t * f) / f;
+      // Parado: el objetivo pasa a ser el fotograma entero más cercano, para terminar el fundido. Si aún no ha llegado,
+      // se le espera un momento y, si tarda, se queda en el más cercano que haya (cuando llegue, pasará a él)
+      const quieto = ahora - movido, parado = quieto > REPOSO;
+      let falta = false;
+      quieta = parado;
+      if (parado) {
+        let r = Math.round(t * f);
+        falta = !datos[r] && quieto <= ESPERA;
+        if (!datos[r] && !falta) {
+          const [a, b] = entorno(r, descargado);
+          if (a >= 0 || b < juego.n) r = b >= juego.n || (a >= 0 && r - a <= b - r) ? a : b;
+        }
+        t = r / f;
+      }
       if (prog == null) prog = t;
       else {
         // Se acerca al objetivo sin pasarse (igual a 60 que a 120 Hz) y sin quedarse más de MAX_RETRASO fotogramas atrás
@@ -616,22 +699,24 @@
       }
       if (Math.abs(t - prog) * f < 0.05) prog = t;
       const nuevo = Math.round(prog * (juego.n - 1));
-      if (nuevo !== idx) { sentido = nuevo > idx ? 1 : -1; idx = nuevo; bombear(); }
+      if (nuevo !== idx) { if (!parado) sentido = nuevo > idx ? 1 : -1; idx = nuevo; bombear(); }
       dibujar();
       antes = prog !== t ? ahora : 0;
       // Sigue mientras no ha llegado, y si se ha quedado entre dos fotogramas, hasta darlo por parado y terminar el fundido
-      return prog !== t || (!parado && Math.abs(t * f - Math.round(t * f)) > 0.001);
-    }, (v) => { activa = v; if (!cerca) return; if (!v) situar(); bombear(); });
-    // Cerca (a dos pantallas): descarga y decodifica. Lejos: suelta lo decodificado.
+      return prog !== t || falta || (!parado && Math.abs(t * f - Math.round(t * f)) > 0.001);
+    }, (v) => { activa = v; if (cerca) { if (!v) situar(); bombear(); } repartir(); });
+    // Al llegar a cuatro pantallas ya puede bajar lo fino: se reparte otra vez
+    new IntersectionObserver(repartir, { rootMargin: `${A_TIRO * 100}% 0px` }).observe(sec);
+    // Cerca (a dos pantallas): decodifica. Lejos: suelta lo decodificado.
     new IntersectionObserver(([e]) => {
       cerca = e.isIntersecting;
-      if (cerca) { medirPista(); ajustar(); situar(); if (!pedido) pedir(); else bombear(); despertar(); }
+      if (cerca) { medirPista(); ajustar(); situar(); bombear(); despertar(); }
       else { soltar(); enCurso.clear(); prog = visto = null; antes = 0; }
     }, { rootMargin: "200% 0px 200% 0px" }).observe(sec);
     if (window.ResizeObserver) new ResizeObserver(() => { medirPista(); ajustar(); despertar(); }).observe(document.body);
     let rz = 0;
     addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { medirPista(); ajustar(); despertar(); }); });
-    vertical.addEventListener("change", () => { elegir(); if (cerca) pedir(); });
+    vertical.addEventListener("change", () => { elegir(); repartir(); });
   });
 
   /* =========================================================
