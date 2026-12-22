@@ -995,6 +995,6 @@
   addEventListener("resize", repintar);
   document.fonts?.ready.then(repintar);
 
-  window.KARIM = { $, $$, esc, S, reduce, movil, clamp, nuevaEscena, despertar, medir };
+  window.KARIM = { $, $$, esc, S, reduce, movil, clamp, nuevaEscena, despertar, medir, cola, repartir, faltaFoto, cargada: () => cargada };
   window.KARIM_OK = true;
 })();

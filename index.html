@@ -63,11 +63,11 @@
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="tokens.css?v=20261220a" />
-  <link rel="stylesheet" href="base.css?v=20261220a" />
-  <link rel="stylesheet" href="styles.css?v=20261220a" />
+  <link rel="stylesheet" href="tokens.css?v=20261222a" />
+  <link rel="stylesheet" href="base.css?v=20261222a" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261220a"></script>
+  <script src="config.js?v=20261222a"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -260,18 +260,29 @@
     </section>
 
     <!-- CLIMATIZACIÓN: el split en 3D avanza con el scroll (fotogramas en un canvas; la web no lleva 3D) -->
-    <section class="scrub" id="climatizacion" aria-labelledby="clima-title" data-scrub="img/3d/clima" data-frames="120" data-frames-m="120">
+    <section class="scrub despiece" id="climatizacion" aria-labelledby="clima-title" data-despiece="clima">
       <div class="scrub__track">
         <div class="scrub__stage">
-          <picture class="scrub__poster">
-            <source media="(orientation: portrait)" srcset="img/3d/clima/900/120.webp" width="900" height="1200" />
-            <img src="img/3d/clima/1600/120.webp" width="1600" height="1000" alt="Split de aire acondicionado blanco, de frente, encendido a 22 grados y con la lama abierta" loading="lazy" decoding="async" />
-          </picture>
-          <canvas class="scrub__canvas" aria-hidden="true"></canvas>
-          <div class="scrub__shade" aria-hidden="true"></div>
           <div class="scrub__copy" data-stagger>
             <h2 class="scrub__title" id="clima-title"><span class="eyebrow fx">Climatización<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Frío en verano.</span> <span class="scrub__line fx">Calor en invierno.</span></h2>
           </div>
+          <picture class="despiece__fija">
+            <source media="(orientation: portrait)" srcset="img/3d/clima-2/montado-v.webp" width="900" height="852" />
+            <img src="img/3d/clima-2/montado-h.webp" width="1600" height="700" alt="Split de aire acondicionado montado, encendido a 22 grados y echando aire" loading="lazy" decoding="async" />
+          </picture>
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <canvas class="despiece__aire" aria-hidden="true"></canvas>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="Piezas de un split, en el orden en que se montan">
+            <li class="despiece__texto" data-pieza="turbina"><img class="despiece__foto" src="img/3d/clima-2/m/s_turbina.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Turbina</strong> <span class="despiece__frase">Mueve el aire por todo el split.</span></li>
+            <li class="despiece__texto" data-pieza="motor"><img class="despiece__foto" src="img/3d/clima-2/m/s_motor.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Motor</strong> <span class="despiece__frase">Hace girar la turbina.</span></li>
+            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="img/3d/clima-2/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Batería de intercambio</strong> <span class="despiece__frase">Enfría o calienta el aire que pasa.</span></li>
+            <li class="despiece__texto" data-pieza="bandeja"><img class="despiece__foto" src="img/3d/clima-2/m/s_bandeja.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Bandeja de condensados</strong> <span class="despiece__frase">Recoge el agua y la lleva al desagüe.</span></li>
+            <li class="despiece__texto" data-pieza="placa"><img class="despiece__foto" src="img/3d/clima-2/m/s_placa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Placa electrónica</strong> <span class="despiece__frase">Recibe el mando y lo controla todo.</span></li>
+            <li class="despiece__texto" data-pieza="lamas"><img class="despiece__foto" src="img/3d/clima-2/m/p_lamas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Lamas</strong> <span class="despiece__frase">Dirigen el aire hacia donde quieras.</span></li>
+            <li class="despiece__texto" data-pieza="filtros"><img class="despiece__foto" src="img/3d/clima-2/m/p_filtros.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Filtros</strong> <span class="despiece__frase">Retienen el polvo. Se lavan en casa.</span></li>
+            <li class="despiece__texto" data-pieza="carcasa"><img class="despiece__foto" src="img/3d/clima-2/m/s_carcasa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Carcasa frontal</strong> <span class="despiece__frase">Lo protege todo y deja entrar el aire.</span></li>
+          </ol>
         </div>
       </div>
       <div class="scrub__body">
@@ -891,6 +902,7 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=20261220a" defer></script>
+  <script src="script.js?v=20261222a" defer></script>
+  <script src="despiece.js?v=20261222a" defer></script>
 </body>
 </html>
