@@ -64,11 +64,11 @@
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="tokens.css?v=20261222b" />
-  <link rel="stylesheet" href="base.css?v=20261222b" />
-  <link rel="stylesheet" href="styles.css?v=20261222b" />
+  <link rel="stylesheet" href="tokens.css?v=20261222c" />
+  <link rel="stylesheet" href="base.css?v=20261222c" />
+  <link rel="stylesheet" href="styles.css?v=20261222c" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261222b"></script>
+  <script src="config.js?v=20261222c"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -332,18 +332,25 @@
     </section>
 
     <!-- ELECTRICIDAD: el cuadro eléctrico en 3D se abre y se enciende con el scroll (fotogramas en un canvas) -->
-    <section class="scrub" id="electricidad" aria-labelledby="elec-title" data-scrub="img/3d/luz" data-frames="120" data-frames-m="120">
+    <section class="scrub despiece" id="electricidad" aria-labelledby="elec-title" data-despiece="cuadro">
       <div class="scrub__track">
         <div class="scrub__stage">
-          <picture class="scrub__poster">
-            <source media="(orientation: portrait)" srcset="img/3d/luz/900/120.webp" width="900" height="1200" />
-            <img src="img/3d/luz/1600/120.webp" width="1600" height="1000" alt="Cuadro eléctrico blanco empotrado en la pared, de frente, con la puerta abierta y todos los interruptores subidos" loading="lazy" decoding="async" />
-          </picture>
-          <canvas class="scrub__canvas" aria-hidden="true"></canvas>
-          <div class="scrub__shade" aria-hidden="true"></div>
           <div class="scrub__copy" data-stagger>
             <h2 class="scrub__title" id="elec-title"><span class="eyebrow fx">Electricidad<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Cada cable,</span> <span class="scrub__line fx">en su sitio.</span></h2>
           </div>
+          <img class="despiece__fija despiece__fija--cuadro" src="img/3d/cuadro-1/montado.webp" width="1000" height="1098" alt="Cuadro eléctrico montado, con todas las palancas subidas y la luz encendida" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="Piezas de un cuadro eléctrico, en el orden en que se montan">
+            <li class="despiece__texto" data-pieza="caja"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_caja.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Caja</strong> <span class="despiece__frase">Guarda y protege todo el cuadro.</span></li>
+            <li class="despiece__texto" data-pieza="carril"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_carril.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Carril DIN</strong> <span class="despiece__frase">Sujeta todos los aparatos en fila.</span></li>
+            <li class="despiece__texto" data-pieza="general"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_general.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Interruptor general</strong> <span class="despiece__frase">Corta la luz de toda la casa.</span></li>
+            <li class="despiece__texto" data-pieza="sobre"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_sobre.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Protección contra sobretensiones</strong> <span class="despiece__frase">Frena los picos de tensión de la red.</span></li>
+            <li class="despiece__texto" data-pieza="diferencial"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_diferencial.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Diferencial</strong> <span class="despiece__frase">Si hay una fuga, salta y te protege.</span></li>
+            <li class="despiece__texto" data-pieza="magnetos"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_magnetos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Magnetotérmicos</strong> <span class="despiece__frase">Cortan el circuito que se sobrecarga.</span></li>
+            <li class="despiece__texto" data-pieza="cableado"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_cableado.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cableado</strong> <span class="despiece__frase">Lleva la corriente a cada circuito.</span></li>
+            <li class="despiece__texto" data-pieza="tapa"><img class="despiece__foto" src="img/3d/cuadro-1/m/s_tapa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Tapa</strong> <span class="despiece__frase">Evita que toques nada con corriente.</span></li>
+          </ol>
         </div>
       </div>
       <div class="scrub__body">
@@ -399,18 +406,25 @@
     </section>
 
     <!-- FONTANERÍA: el calentador en 3D muestra el agua por dentro con el scroll (fotogramas en un canvas) -->
-    <section class="scrub" id="fontaneria" aria-labelledby="font-title" data-scrub="img/3d/agua" data-frames="120" data-frames-m="120">
+    <section class="scrub despiece" id="fontaneria" aria-labelledby="font-title" data-despiece="grifo">
       <div class="scrub__track">
         <div class="scrub__stage">
-          <picture class="scrub__poster">
-            <source media="(orientation: portrait)" srcset="img/3d/agua/900/120.webp" width="900" height="1200" />
-            <img src="img/3d/agua/1600/120.webp" width="1600" height="1000" alt="Calentador de agua blanco colgado en la pared, de frente, con la pantalla a 50 grados y las dos llaves de paso debajo" loading="lazy" decoding="async" />
-          </picture>
-          <canvas class="scrub__canvas" aria-hidden="true"></canvas>
-          <div class="scrub__shade" aria-hidden="true"></div>
           <div class="scrub__copy" data-stagger>
             <h2 class="scrub__title" id="font-title"><span class="eyebrow fx">Fontanería<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Agua caliente,</span> <span class="scrub__line fx">cuando la necesitas.</span></h2>
           </div>
+          <img class="despiece__fija despiece__fija--grifo" src="img/3d/grifo-1/montado.webp" width="760" height="1435" alt="Grifo monomando montado, con sus latiguillos y sus dos llaves de escuadra" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <canvas class="despiece__aire" aria-hidden="true"></canvas>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="Piezas de un grifo monomando, en el orden en que se montan">
+            <li class="despiece__texto" data-pieza="cuerpo"><img class="despiece__foto" src="img/3d/grifo-1/m/s_cuerpo.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cuerpo</strong> <span class="despiece__frase">De latón cromado. Lo aguanta todo.</span></li>
+            <li class="despiece__texto" data-pieza="juntas"><img class="despiece__foto" src="img/3d/grifo-1/m/s_juntas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Juntas y fijación</strong> <span class="despiece__frase">Lo sujetan y evitan que se escape agua.</span></li>
+            <li class="despiece__texto" data-pieza="latiguillos"><img class="despiece__foto" src="img/3d/grifo-1/m/s_latiguillos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Latiguillos</strong> <span class="despiece__frase">Traen el agua fría y la caliente.</span></li>
+            <li class="despiece__texto" data-pieza="llaves"><img class="despiece__foto" src="img/3d/grifo-1/m/s_llaves.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Llaves de escuadra</strong> <span class="despiece__frase">Cierran el agua solo de ese grifo.</span></li>
+            <li class="despiece__texto" data-pieza="cartucho"><img class="despiece__foto" src="img/3d/grifo-1/m/s_cartucho.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cartucho cerámico</strong> <span class="despiece__frase">Abre, cierra y mezcla el agua.</span></li>
+            <li class="despiece__texto" data-pieza="maneta"><img class="despiece__foto" src="img/3d/grifo-1/m/s_maneta.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Maneta</strong> <span class="despiece__frase">Regula el caudal y la temperatura.</span></li>
+            <li class="despiece__texto" data-pieza="aireador"><img class="despiece__foto" src="img/3d/grifo-1/m/s_aireador.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Aireador</strong> <span class="despiece__frase">Mezcla aire con el agua: gastas menos.</span></li>
+          </ol>
         </div>
       </div>
       <div class="scrub__body">
@@ -468,18 +482,23 @@
     </section>
 
     <!-- ENERGÍA SOLAR: las placas en 3D se descubren con el scroll y el sol las recorre (fotogramas en un canvas) -->
-    <section class="scrub" id="solar" aria-labelledby="solar-title" data-scrub="img/3d/sol-2" data-frames="120" data-frames-m="120">
+    <section class="scrub despiece" id="solar" aria-labelledby="solar-title" data-despiece="placas">
       <div class="scrub__track">
         <div class="scrub__stage">
-          <picture class="scrub__poster">
-            <source media="(orientation: portrait)" srcset="img/3d/sol-2/900/120.webp" width="900" height="1200" />
-            <img src="img/3d/sol-2/1600/120.webp" width="1600" height="1000" alt="Seis placas solares negras sobre su estructura de aluminio, inclinadas e iluminadas sobre fondo negro" loading="lazy" decoding="async" />
-          </picture>
-          <canvas class="scrub__canvas" aria-hidden="true"></canvas>
-          <div class="scrub__shade" aria-hidden="true"></div>
           <div class="scrub__copy" data-stagger>
             <h2 class="scrub__title" id="solar-title"><span class="eyebrow fx">Energía solar<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Produce tu propia</span> <span class="scrub__line fx">electricidad.</span></h2>
           </div>
+          <img class="despiece__fija despiece__fija--placas" src="img/3d/placas-1/montado.webp" width="1600" height="622" alt="Tres placas solares sobre su estructura, con el inversor, la batería y la caja de protecciones, al sol" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="Partes de una instalación solar, en el orden en que se montan">
+            <li class="despiece__texto" data-pieza="estructura"><img class="despiece__foto" src="img/3d/placas-1/m/s_estructura.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Estructura</strong> <span class="despiece__frase">Da a las placas su inclinación.</span></li>
+            <li class="despiece__texto" data-pieza="modulos"><img class="despiece__foto" src="img/3d/placas-1/m/s_modulo_2.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Placas</strong> <span class="despiece__frase">Convierten la luz del sol en electricidad.</span></li>
+            <li class="despiece__texto" data-pieza="cableado"><img class="despiece__foto" src="img/3d/placas-1/m/s_cableado.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cableado</strong> <span class="despiece__frase">Une las placas con el inversor.</span></li>
+            <li class="despiece__texto" data-pieza="protecciones"><img class="despiece__foto" src="img/3d/placas-1/m/s_protecciones.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Protecciones</strong> <span class="despiece__frase">Cortan la corriente si algo falla.</span></li>
+            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="img/3d/placas-1/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Batería</strong> <span class="despiece__frase">Guarda lo que sobra para la noche.</span></li>
+            <li class="despiece__texto" data-pieza="inversor"><img class="despiece__foto" src="img/3d/placas-1/m/s_inversor.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Inversor</strong> <span class="despiece__frase">Hace que esa energía sirva en casa.</span></li>
+          </ol>
         </div>
       </div>
       <div class="scrub__body">
@@ -897,8 +916,8 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=20261222b" defer></script>
-  <script src="despiece.js?v=20261222b" defer></script>
-  <script src="portada.js?v=20261222b" defer></script>
+  <script src="script.js?v=20261222c" defer></script>
+  <script src="despiece.js?v=20261222c" defer></script>
+  <script src="portada.js?v=20261222c" defer></script>
 </body>
 </html>

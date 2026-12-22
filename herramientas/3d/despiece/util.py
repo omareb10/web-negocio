@@ -4,7 +4,8 @@ import bpy, bmesh
 from math import sin, cos, pi, radians, hypot
 from mathutils import Vector, Matrix
 
-MM = 0.001
+import os
+MM = 0.001 * float(os.environ.get("ESCALA_MODELO", 1))   # los modelos pequeños se agrandan para que la luz y la cámara sean las mismas
 piezas = {}                       # nombre -> colección de Blender
 
 
@@ -274,3 +275,30 @@ def material(nombre, color=(0.8, 0.8, 0.8), rug=0.4, metal=0.0, capa=0.0, capa_r
     if normal:
         nt.links.new(normal, b.inputs['Normal'])
     return m
+
+
+def loft(nombre, anillos, mat, col, tapa0=False, tapa1=False, **k):
+    """Une contornos (x, h) del mismo número de puntos puestos a distintas profundidades: [(contorno, d), …]."""
+    m = len(anillos[0][0]); verts = [V(x, d, h) for c, d in anillos for x, h in c]
+    caras = [(a * m + i, a * m + (i + 1) % m, (a + 1) * m + (i + 1) % m, (a + 1) * m + i) for a in range(len(anillos) - 1) for i in range(m)]
+    if tapa0: caras.append(tuple(range(m)))
+    if tapa1: caras.append(tuple((len(anillos) - 1) * m + i for i in range(m)))
+    return objeto(nombre, verts, caras, mat, col, **k)
+
+
+def torno(nombre, perfil, base, eje, mat, col, n=72, **k):
+    """Revolución alrededor de un eje cualquiera: perfil [(alto, radio)…] en mm desde «base» (Vector)."""
+    q = Vector((0, 0, 1)).rotation_difference(Vector(eje).normalized()).to_matrix(); m = len(perfil)
+    verts = [base + q @ Vector((r * MM * cos(2 * pi * i / n), r * MM * sin(2 * pi * i / n), h * MM)) for h, r in perfil for i in range(n)]
+    caras = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)]
+    if perfil[0][1] > 0.01: caras.append(tuple(range(n - 1, -1, -1)))
+    if perfil[-1][1] > 0.01: caras.append(tuple((m - 1) * n + i for i in range(n)))
+    return objeto(nombre, verts, caras, mat, col, **k)
+
+
+def letra(nombre, texto, x, d, h, alto, mat, col, centro=True):
+    """Marcado impreso (calibres, símbolos): letra plana mirando al frente."""
+    c = bpy.data.curves.new(nombre, 'FONT'); c.body = texto; c.size = alto * MM; c.extrude = 0.00002; c.align_x = 'CENTER' if centro else 'LEFT'; c.align_y = 'CENTER'; c.materials.append(mat)
+    o = bpy.data.objects.new(nombre, c); o.location = V(x, d, h); o.rotation_euler = (pi / 2, 0, 0); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.transform(o.matrix_world); bpy.data.objects.remove(o)
+    ob = bpy.data.objects.new(nombre, me); col.objects.link(ob); return ob

@@ -9,8 +9,8 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 |---|---|
 | 0. Split desmontado | Hecho: guardado en `clima-despiece` y montado en `noche` |
 | 1. Portada nueva | Hecho: A (casa que se enciende) puesta; B (interruptor) en `portada-b.html` |
-| 2. Cuadro, grifo y placas desmontados | En curso |
-| 3. Casa 3D interactiva | Pendiente |
+| 2. Cuadro, grifo y placas desmontados | Hecho |
+| 3. Casa 3D interactiva | En curso |
 | 4. Calculadora | Pendiente |
 | 5. Reseñas y sugerencias | Pendiente |
 | 6. Cable de luz | Pendiente |
@@ -29,6 +29,10 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 - La franja gris tenía la frase «Presupuesto gratis y sin compromiso»: «gratis» ha pasado al botón de la portada.
 - La foto de Karim sale de la portada, pero sigue en Trabajos y como imagen del negocio para Google (ahí no conviene una casa en 3D, que no es un trabajo vuestro).
 
+- Cuadro: caja de 12 módulos con el orden habitual en una vivienda: general 25 A, sobretensiones, diferencial de 30 mA y cinco magnetotérmicos (C10, C16, C25, C20 y C16). **Que Karim lo mire**: es el único dibujo con calibres a la vista.
+- Placas: las protecciones se montan antes que la batería, y el inversor al final, porque va encima de ella.
+- Fontanería: antes había un calentador; ahora, el grifo. El titular «Agua caliente, cuando la necesitas» se queda.
+
 ## Medidas (primera visita, 4G simulado de 9 Mb/s)
 
 | | Ordenador | Móvil |
@@ -36,7 +40,11 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | Antes: página entera | 8,98 MB | 7,23 MB |
 | Antes: al abrir (2,5 s después) | 0,33 MB (1,96 MB) | 0,30 MB (1,76 MB) |
 | Antes: LCP | 704 ms | 680 ms |
+| Cuadro: fotogramas → piezas | 1,6 → 0,42 MB | 1,0 → 0,25 MB |
+| Grifo: fotogramas → piezas | 1,4 → 0,48 MB | 0,9 → 0,28 MB |
+| Placas: fotogramas → piezas | 2,2 → 0,48 MB | 1,3 → 0,27 MB |
 | Split con fotogramas → con piezas | 2,10 → 0,96 MB | 1,07 → 0,45 MB |
 
 ## Anotado para Omar
 
+- `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya no se usan. No los he borrado.

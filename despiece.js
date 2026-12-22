@@ -42,6 +42,19 @@
     return ss(fin + 0.24, fin + 0.5, q); // cuánto aire sale
   };
 
+  // Final del cuadro: suben las palancas, de la general a los circuitos, y se enciende la luz
+  const finCuadro = ({ q, fin, fijar }) => {
+    fijar("p_1", ss(fin + 0.08, fin + 0.11, q)); fijar("p_2", ss(fin + 0.2, fin + 0.23, q)); fijar("p_3", ss(fin + 0.32, fin + 0.35, q)); fijar("encendido", ss(fin + 0.42, fin + 0.62, q));
+    return 0;
+  };
+  // Final del grifo: la maneta sube (tres ángulos renderizados) y cae el agua
+  const finGrifo = ({ q, fin, fijar, ult }) => {
+    const g = 3 * ss(fin + 0.08, fin + 0.3, q); [1, 2, 3].forEach((i) => fijar(`a_${i}`, g >= i - 0.5 && (i === 3 || g < i + 0.5) ? 1 : 0)); if (g >= 0.5) fijar(ult, 0);
+    return ss(fin + 0.16, fin + 0.42, q);
+  };
+  // Final de las placas: sale el sol y la corriente recorre los cables
+  const finPlacas = ({ q, fin, fijar }) => { fijar("encendido", ss(fin + 0.06, fin + 0.4, q)); return ss(fin + 0.3, fin + 0.5, q); };
+
   /* ESCENAS. piezas: en el orden en que se montan, de dentro hacia fuera; cada una con sus capas y desde dónde entra (metros).
      modo h (ordenador, sobre 1440 × 900) y v (móvil, sobre 390 × 664), en píxeles desde el centro:
      capas: [x, y, escala, giro]; etiquetas: ancla (punto de la pieza, en metros desde su centro) y alto del poste.
@@ -95,14 +108,144 @@
       // 22° en la pantalla, la lama se abre y sale aire
       final: { capas: (D) => ["encendido", ...D.angulos.map(dos)], pintar: finSplit, flujo: "aire" },
     },
+    cuadro: {
+      carpeta: "img/3d/cuadro-1", base: "s_caja", corte: 1250,
+      piezas: [
+        { id: "caja", base: true, capas: [] },
+        { id: "carril", capas: ["s_carril"], entra: [-0.10, 0.04] },
+        { id: "general", capas: ["s_general"], entra: [-0.10, 0.045] },
+        { id: "sobre", capas: ["s_sobre"], entra: [-0.10, 0.045] },
+        { id: "diferencial", capas: ["s_diferencial"], entra: [-0.10, 0.045] },
+        { id: "magnetos", capas: ["s_magnetos"], entra: [-0.10, 0.045] },
+        { id: "cableado", capas: ["s_cableado"], entra: [-0.12, 0.05] },
+        { id: "tapa", capas: ["s_tapa"], entra: [-0.16, 0.07] },
+      ],
+      modo: {
+        h: {
+          ref: [1440, 900], S: 520, pista: 4.0, texto: "poste",
+          grupo: { z: 0.72, y: 150, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [-10, 142, 1, 0], fin: { x: -4, y: 158, S: 690 }, crece: [0.55, 2.1, 1.9],
+          textos: [-0.12, 0.012, 0.12], empieza: 0.55, paso: 0.2, viaje: 0.34,
+          capas: {
+            s_general: [-572, -252, 1.25, 0], s_sobre: [-268, -252, 1.25, 0], s_diferencial: [118, -252, 1.25, 0], s_magnetos: [470, -252, 1.2, 0],
+            s_carril: [-466, -66, 1, 0], s_cableado: [-470, 214, 0.86, 0], s_tapa: [452, 142, 1, 0],
+          },
+          etiquetas: {
+            general: { ancla: ["s_general", -0.052, -0.085], alto: 62 }, sobre: { ancla: ["s_sobre", -0.05, -0.085], alto: 62 }, diferencial: { ancla: ["s_diferencial", -0.05, -0.085], alto: 62 }, magnetos: { ancla: ["s_magnetos", -0.10, -0.092], alto: 62 },
+            carril: { ancla: ["s_carril", -0.215, -0.045], alto: 62 }, cableado: { ancla: ["s_cableado", -0.17, -0.33], alto: 60 }, caja: { ancla: ["s_caja", -0.29, -0.275], alto: 66 }, tapa: { ancla: ["s_tapa", -0.27, -0.285], alto: 66, pronto: 1 },
+          },
+        },
+        v: {
+          ref: [390, 664], S: 292, pista: 5.1, texto: "zona", alto: 1.2,
+          grupo: { z: 0.76, y: 96, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [-78, 74, 0.86, 0], fin: { x: 0, y: 84, S: 480 }, crece: [0.6, 3.5, 1],
+          empieza: 0.14, paso: 0.42, lee: 0.2, viaje: 0.24, atenua: 0.36,
+          capas: {
+            s_general: [-112, -140, 1.55, 0], s_sobre: [-42, -140, 1.55, 0], s_diferencial: [28, -140, 1.55, 0], s_magnetos: [118, -140, 1.45, 0],
+            s_carril: [6, -44, 1.25, 0], s_tapa: [88, 74, 0.86, 0], s_cableado: [8, 248, 0.82, 0],
+          },
+          etiquetas: {
+            caja: { ancla: ["s_caja", -0.30, 0.0] }, carril: { ancla: ["s_carril", -0.22, -0.01] }, general: { ancla: ["s_general", -0.066, 0.0] }, sobre: { ancla: ["s_sobre", -0.03, -0.098] },
+            diferencial: { ancla: ["s_diferencial", 0.03, -0.098], lado: "d" }, magnetos: { ancla: ["s_magnetos", 0.115, 0.0], lado: "d" }, cableado: { ancla: ["s_cableado", -0.17, 0.05] }, tapa: { ancla: ["s_tapa", 0.285, 0.0], lado: "d" },
+          },
+        },
+      },
+      // suben las palancas y se enciende la luz
+      final: { capas: () => ["p_1", "p_2", "p_3", "encendido"], pintar: finCuadro },
+    },
+    grifo: {
+      carpeta: "img/3d/grifo-1", base: "s_cuerpo", corte: 1000,
+      piezas: [
+        { id: "cuerpo", base: true, capas: [] },
+        { id: "juntas", capas: ["s_juntas"], entra: [0, 0.10] },
+        { id: "latiguillos", capas: ["s_latiguillos"], entra: [0, 0.14] },
+        { id: "llaves", capas: ["s_llaves"], entra: [0, 0.10] },
+        { id: "cartucho", capas: ["s_cartucho"], entra: [0, -0.15] },
+        { id: "maneta", capas: ["s_maneta"], entra: [0.02, -0.13] },
+        { id: "aireador", capas: ["s_aireador"], entra: [0, 0.08] },
+      ],
+      modo: {
+        h: {
+          ref: [1440, 900], S: 600, pista: 3.8, texto: "poste",
+          grupo: { z: 0.72, y: 150, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [10, 4, 1.5, 0], fin: { x: 0, y: 176, S: 600 }, crece: [0.55, 1.9, 1.1],
+          textos: [-0.12, 0.012, 0.12], empieza: 0.55, paso: 0.2, viaje: 0.34,
+          capas: {
+            s_cartucho: [-500, -206, 2.3, 0], s_maneta: [150, -262, 1.45, 0], s_aireador: [474, -196, 3.2, 0], s_juntas: [-478, 176, 2.0, 0], s_latiguillos: [446, 178, 1.15, 0], s_llaves: [-70, 300, 1.25, 0],
+          },
+          etiquetas: {
+            cartucho: { ancla: ["s_cartucho", -0.034, -0.03], alto: 90 }, maneta: { ancla: ["s_maneta", -0.095, -0.004], alto: 88 }, aireador: { ancla: ["s_aireador", -0.019, -0.012], alto: 66 }, juntas: { ancla: ["s_juntas", -0.043, -0.055], alto: 76 },
+            latiguillos: { ancla: ["s_latiguillos", -0.012, -0.215], alto: 60 }, llaves: { ancla: ["s_llaves", -0.165, 0.012], alto: 126 }, cuerpo: { ancla: ["s_cuerpo", -0.148, -0.02], alto: 72, lado: "i" },
+          },
+        },
+        v: {
+          ref: [390, 664], S: 330, pista: 4.7, texto: "zona", alto: 1.2,
+          grupo: { z: 0.76, y: 96, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [14, -46, 1.35, 0], fin: { x: 6, y: 126, S: 404 }, crece: [0.6, 3.1, 1],
+          empieza: 0.14, paso: 0.42, lee: 0.2, viaje: 0.24, atenua: 0.36,
+          capas: {
+            s_cartucho: [-112, -146, 2.0, 0], s_maneta: [16, -166, 1.3, 0], s_aireador: [132, -140, 3.0, 0], s_juntas: [-96, 92, 1.8, 0], s_latiguillos: [66, 128, 1.05, 0], s_llaves: [-34, 268, 1.2, 0],
+          },
+          etiquetas: {
+            cuerpo: { ancla: ["s_cuerpo", -0.158, -0.01] }, juntas: { ancla: ["s_juntas", -0.05, 0.0] }, latiguillos: { ancla: ["s_latiguillos", 0.125, 0.10], lado: "d" }, llaves: { ancla: ["s_llaves", -0.18, 0.02] },
+            cartucho: { ancla: ["s_cartucho", -0.04, 0.0] }, maneta: { ancla: ["s_maneta", 0.105, -0.036], lado: "d" }, aireador: { ancla: ["s_aireador", 0.023, 0.0], lado: "d" },
+          },
+        },
+      },
+      // la maneta sube y sale agua
+      final: { capas: () => ["a_1", "a_2", "a_3"], pintar: finGrifo, flujo: "agua" },
+    },
+    placas: {
+      carpeta: "img/3d/placas-1", base: "s_estructura",
+      piezas: [
+        { id: "estructura", base: true, capas: [] },
+        { id: "modulos", capas: ["s_modulo_1", "s_modulo_2", "s_modulo_3"], entra: [-0.02, -0.13] },
+        { id: "cableado", capas: ["s_cableado"], entra: [0, 0.10] },
+        { id: "protecciones", capas: ["s_protecciones"], entra: [0.10, 0.02] },
+        { id: "bateria", capas: ["s_bateria"], entra: [0.13, 0.02] },
+        { id: "inversor", capas: ["s_inversor"], entra: [0.02, -0.14] },
+      ],
+      modo: {
+        h: {
+          ref: [1440, 900], S: 800, pista: 3.6, texto: "poste",
+          grupo: { z: 0.72, y: 150, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [-352, 190, 0.98, 0], fin: { x: 12, y: 132, S: 1010 }, crece: [0.55, 1.7, 1.2],
+          textos: [-0.12, 0.012, 0.12], empieza: 0.55, paso: 0.2, viaje: 0.34,
+          capas: {
+            s_modulo_1: [-540, -200, 0.86, 0], s_modulo_2: [-316, -184, 0.86, 0], s_modulo_3: [-92, -168, 0.86, 0],
+            s_inversor: [196, -222, 1.3, 0], s_bateria: [196, 66, 1.3, 0], s_protecciones: [478, -108, 1.55, 0], s_cableado: [408, 312, 0.8, 0],
+          },
+          etiquetas: {
+            modulos: { ancla: ["s_modulo_1", -0.052, -0.10], alto: 66 }, estructura: { ancla: ["s_estructura", -0.272, -0.10], alto: 96 }, inversor: { ancla: ["s_inversor", -0.066, -0.05], alto: 66 }, bateria: { ancla: ["s_bateria", -0.068, -0.10], alto: 66 },
+            protecciones: { ancla: ["s_protecciones", -0.026, -0.09], alto: 66 }, cableado: { ancla: ["s_cableado", 0.225, -0.115], alto: 60, lado: "i" },
+          },
+        },
+        v: {
+          ref: [390, 664], S: 300, pista: 4.3, texto: "zona", alto: 1.2,
+          grupo: { z: 0.76, y: 96, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16] },
+          base: [-14, -50, 1.15, 0], fin: { x: 4, y: 66, S: 392 }, crece: [0.6, 2.6, 1],
+          empieza: 0.14, paso: 0.42, lee: 0.2, viaje: 0.24, atenua: 0.36,
+          capas: {
+            s_modulo_1: [-104, -166, 1.02, 0], s_modulo_2: [-2, -158, 1.02, 0], s_modulo_3: [100, -150, 1.02, 0],
+            s_cableado: [2, 68, 1.05, 0], s_protecciones: [-112, 204, 2.1, 0], s_bateria: [6, 208, 2.0, 0], s_inversor: [120, 186, 2.0, 0],
+          },
+          etiquetas: {
+            estructura: { ancla: ["s_estructura", -0.35, 0.05] }, modulos: { ancla: ["s_modulo_1", -0.14, 0.05] }, cableado: { ancla: ["s_cableado", -0.40, -0.05] },
+            protecciones: { ancla: ["s_protecciones", -0.03, -0.04] }, bateria: { ancla: ["s_bateria", 0.02, 0.108], lado: "d" }, inversor: { ancla: ["s_inversor", 0.08, 0.0], lado: "d" },
+          },
+        },
+      },
+      // sale el sol y la corriente recorre los cables
+      final: { capas: () => ["encendido"], pintar: finPlacas, flujo: "corriente" },
+    },
   };
 
   // ---------- Aire: láminas finas que salen de la boca y caen hacia quien mira (sombreador WebGL propio) ----------
-  const crearAire = (lienzo, filas) => {
+  const crearAire = (lienzo, filas, tipo) => {
     const gl = lienzo && lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return null;
     const VS = "attribute vec2 p;attribute vec2 a;varying vec2 v;uniform vec4 c;void main(){v=a;gl_Position=vec4((p.x*c.z+c.x),(p.y*c.w+c.y),0.,1.);}";
-    const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    const FS_AIRE = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
@@ -119,16 +262,30 @@ float racha=mix(.22,1.,smoothstep(.22,.74,n(vec2(x*3.1+f*9.,y*.8-t*.3))));
 float cae=smoothstep(0.,.1,y)*mix(.34,1.,smoothstep(.16,.4,y))*pow(1.-y,1.35);
 float lado=smoothstep(0.,.07,v.x)*smoothstep(0.,.07,1.-v.x);
 gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*racha*cae*lado*k,0.);}`;
+    // Agua: una columna lisa que se estrecha al caer; brillo en los bordes, vetas que bajan y burbujas del aireador cerca de la boca
+    const FS_AGUA = `precision highp float;varying vec2 v;uniform float t,k,f;uniform vec3 col;
+float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1.,0.)),q.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),q.x),q.y);}
+void main(){float y=v.y,x=(v.x-.5)*2.;x+=(n(vec2(y*3.-t*2.4,1.7))-.5)*.10*y;float r=abs(x);
+float baja=smoothstep(0.,.05,k*1.12-y);float d=1.-smoothstep(.86,1.,r);
+float borde=smoothstep(.45,.93,r)*(1.-smoothstep(.93,1.,r));
+float veta=n(vec2(x*5.+3.,y*7.-t*7.5))*.55+n(vec2(x*11.,y*15.-t*11.))*.45;
+float brillo=exp(-pow((x+.42)*5.5,2.))*.85+exp(-pow((x-.52)*8.,2.))*.4;
+float esp=n(vec2(x*16.,y*46.-t*15.))*smoothstep(.34,0.,y)*.55;
+float l=borde*.62+brillo*(.55+.6*veta)+veta*.17+esp;
+float a=(.13+l)*d*baja*(1.-smoothstep(.55,1.,y));
+vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}`;
+    const FS = tipo === "agua" ? FS_AGUA : FS_AIRE;
     const sh = (tp, src) => { const s = gl.createShader(tp); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+    gl.useProgram(pr); gl.enable(gl.BLEND); if (tipo === "agua") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
     const u = {}; ["c", "t", "k", "f", "col"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
-    const NX = 24, NY = 28, CAPAS = 5, v = []; let W = 0, H = 0, vacio = true;
+    const NX = 24, NY = 28, CAPAS = tipo === "agua" ? 1 : 5, v = []; let W = 0, H = 0, vacio = true;
     const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k * k * k);
     const muestra = (R, i) => { const j = clamp(Math.floor(i), 0, R.length - 2), k = i - j, g = (m) => R[clamp(m, 0, R.length - 1)]; return [0, 1].map((e) => cr(g(j - 1)[e], g(j)[e], g(j + 1)[e], g(j + 2)[e], k)); };
     for (let c = 0; c < CAPAS; c++) {
-      const f = c / (CAPAS - 1) - 0.5, g = [];
+      const f = CAPAS > 1 ? c / (CAPAS - 1) - 0.5 : 0, g = [];
       for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) {
         const fy = y / NY, col = filas.map((fila) => muestra(fila, (x / NX) * (fila.length - 1))), [px, py] = muestra(col, fy * (filas.length - 1));
         g.push([px + f * 0.03 * fy, py + f * (0.012 + 0.1 * fy), x / NX, fy]);
@@ -143,7 +300,7 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
       pintar(t, k, C, S) {
         if (k <= 0) { if (!vacio) { gl.clear(gl.COLOR_BUFFER_BIT); vacio = true; } return; }
         vacio = false; gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, k * 0.7); gl.uniform3f(u.col, 0.36, 0.62, 1);
+        gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, tipo === "agua" ? k : k * 0.7); gl.uniform3f(u.col, 0.36, 0.62, 1);
         for (let c = 0; c < CAPAS; c++) { gl.uniform1f(u.f, c * 0.37 + 0.11); gl.drawArrays(gl.TRIANGLES, c * n, n); }
       },
     };
@@ -152,7 +309,8 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
   const montar = (sec) => {
     const E0 = ESCENAS[sec.dataset.despiece];
     if (!E0) return;
-    const PIEZAS = E0.piezas, NP = PIEZAS.length, base = E0.carpeta, $ = (s) => sec.querySelector(s);
+    // Una pieza con «base: true» es la que recibe a las demás: lleva su texto, pero no viaja
+    const PIEZAS = E0.piezas, NP = PIEZAS.length, pri = PIEZAS[0].base ? 1 : 0, ULT = `m_${NP - pri}`, base = E0.carpeta, $ = (s) => sec.querySelector(s);
     const track = $(".scrub__track"), stage = $(".scrub__stage"), caja = $(".despiece__piezas"), svg = $(".despiece__lineas"), titulo = $(".scrub__copy");
     let D = null, M = null, modo = null, juego = "", imgs = {}, listo = false, U = 1, V = 1, W = 0, H = 0, top = 0, alto = 1, aire = null;
     let q = null, activa = false, corre = false, antes = 0, porBajar = [];
@@ -172,12 +330,12 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
     // Juego grande para pantallas de mucha densidad; el mediano para móviles, tabletas y monitores normales
     const cual = (m) => { const F = E0.modo[m], u = Math.min(sec.clientWidth / F.ref[0], regla.offsetHeight / F.ref[1]); return F.fin.S * u * Math.min(devicePixelRatio || 1, 3) > (E0.corte || 1400) ? "g" : "m"; };
     // El orden en la página es el de profundidad: lo que se monta después va delante
-    const nombres = () => [E0.base, ...PIEZAS.flatMap((p, i) => [...p.capas, `m_${i + 1}`]), ...E0.final.capas(D)];
+    const nombres = () => [E0.base, ...PIEZAS.flatMap((p, i) => (p.base ? [] : [...p.capas, `m_${i + 1 - pri}`])), ...E0.final.capas(D)];
     const suelta = (n) => n[0] === "s";
     // Cada capa se maqueta a un tamaño parecido al que tendrá en pantalla: así el navegador no la reduce ni la estira de más
     const dimensionar = () => {
       for (const n in imgs) {
-        const im = imgs[n], c = D.capas[n]; im._b = suelta(n) ? M.S * U * (M.capas[n] ? M.capas[n][2] : M.base[2]) : M.fin.S * U * (n[0] === "m" && n !== `m_${NP}` ? 0.8 : 1);
+        const im = imgs[n], c = D.capas[n]; im._b = suelta(n) ? M.S * U * (M.capas[n] ? M.capas[n][2] : M.base[2]) : M.fin.S * U * (n[0] === "m" && n !== ULT ? 0.8 : 1);
         im.width = Math.round(c.w * im._b); im.height = Math.round(c.h * im._b);
       }
     };
@@ -222,22 +380,25 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
     const fase = (n) => { let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; return (h / 997) * 6.283; };
     const flota = (n, t) => { const f = fase(n); return [Math.sin(t / 1.75 + f) * 0.6 + Math.sin(t / 2.9 + f * 2.1) * 0.4, Math.sin(t / 1.45 + f * 1.7) * 0.7 + Math.sin(t / 2.3 + f) * 0.3, Math.sin(t / 2.1 + f * 1.3)]; };
 
+    // Ordenador: todos los textos a la vez, así que la base no gasta turno. Móvil: de uno en uno, y la base es la primera
+    const turno = (i) => (M.texto === "poste" ? Math.max(0, i - pri) : i);
     function pintar(t) {
       const G = M.grupo, cx = W / 2, cy = H / 2, ab = ss(G.de, G.a, q), z = lerp(G.z, 1, ab), dy = lerp(G.y, 0, ab) * U, S = M.S * U;
-      const viajes = PIEZAS.map((_, i) => { const a = M.empieza + i * M.paso + (M.lee || 0); return [a, a + M.viaje]; }), fin = viajes[NP - 1][1];
+      const viajes = PIEZAS.map((_, i) => { const a = M.empieza + turno(i) * M.paso + (M.lee || 0); return [a, a + M.viaje]; }), fin = viajes[NP - 1][1];
       // el conjunto que se va montando: nace donde flota la base y acaba grande y centrado
       const kz = ss(0, 1, Math.pow(clamp((q - M.crece[0]) / (M.crece[1] - M.crece[0])), M.crece[2])), F = M.fin, B = M.base;
-      const libre = 1 - ss(viajes[0][0], viajes[0][1], q), fl = flota(E0.base, t), amp = 5 * U * z;
+      const libre = 1 - ss(viajes[pri][0], viajes[pri][1], q), fl = flota(E0.base, t), amp = 5 * U * z;
       const c0 = D.capas[E0.base], Sc = lerp(S * B[2] * z, F.S * U, kz);
       const C = [cx + lerp(B[0] * z, F.x, kz) * U - (1 - kz) * (c0.x + c0.w / 2) * Sc + fl[0] * amp * libre, cy + lerp(B[1] * z * V, F.y * V, kz) * U + dy - (1 - kz) * (c0.y + c0.h / 2) * Sc + fl[1] * amp * libre];
       const encaja = (n) => { const c = D.capas[n]; return [C[0] + (c.x + c.w / 2) * Sc, C[1] + (c.y + c.h / 2) * Sc]; };
       const fijar = (n, o) => poner(n, ...encaja(n), Sc, 0, imgs[n]._lista ? o : 0);
-      const tapado = q > fin + 0.035 && imgs[`m_${NP}`]._lista; // con la última pieza puesta, lo de dentro ya no se dibuja
+      const tapado = q > fin + 0.035 && imgs[ULT]._lista; // con la última pieza puesta, lo de dentro ya no se dibuja
       fijar(E0.base, tapado ? 0 : 1);
       const sitio = {}, foco = M.atenua ? ss(M.empieza - 0.06, M.empieza + 0.06, q) : 0;
       PIEZAS.forEach((p, i) => {
-        const [a, b] = viajes[i], e = suave(clamp((q - a) / (b - a))), w = ss(b, b + 0.035, q), m = 1 - e, m_ = `m_${i + 1}`;
-        const ini = M.empieza + i * M.paso, mia = foco ? ss(ini - 0.05, ini + 0.07, q) : 1, luz = 1 - foco * (1 - mia) * (1 - M.atenua || 0);
+        if (p.base) { const [x, y] = encaja(E0.base); sitio[E0.base] = { x, y, s: Sc, r: 0 }; return; }
+        const [a, b] = viajes[i], e = suave(clamp((q - a) / (b - a))), w = ss(b, b + 0.035, q), m = 1 - e, m_ = `m_${i + 1 - pri}`;
+        const ini = M.empieza + turno(i) * M.paso, mia = foco ? ss(ini - 0.05, ini + 0.07, q) : 1, luz = 1 - foco * (1 - mia) * (1 - M.atenua || 0);
         p.capas.forEach((n) => {
           const L = M.capas[n], d = encaja(n), f = flota(n, t), am = amp * m * m;
           const o = [cx + L[0] * U * z, cy + L[1] * U * z * V + dy], pre = [d[0] + p.entra[0] * Sc, d[1] + p.entra[1] * Sc];
@@ -251,9 +412,25 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
       // el titular se aparta mientras se leen las piezas y vuelve con el aparato montado
       const T = M.titulo; titulo.style.opacity = 1 - ss(T.sale[0], T.sale[1], q) + ss(fin + 0.02, fin + 0.26, q);
       etiquetas(sitio, viajes);
-      const k = E0.final.pintar({ q, t, fin, D, C, Sc, U, imgs, vis, fijar, sec });
+      const k = E0.final.pintar({ q, t, fin, D, C, Sc, U, imgs, vis, fijar, sec, ult: ULT });
       if (aire) aire.pintar(t, k, C, Sc);
+      if (cables.length) correr(t, k, C, Sc);
       return q < viajes[NP - 1][0] || k > 0; // ¿queda algo que se mueva sin scroll?
+    }
+
+    // Corriente: destellos dorados que recorren los cables, de las placas al inversor y del inversor a la casa
+    const cables = [];
+    const crearCables = () => D.corriente.forEach((pts, i) => {
+      const g = document.createElementNS(NS, "g"); g.setAttribute("class", "despiece__corriente"); g.innerHTML = "<path></path><path></path>"; svg.prepend(g); cables.push({ g, pts, i, a: g.firstChild, b: g.lastChild });
+    });
+    function correr(t, k, C, Sc) {
+      cables.forEach((c) => {
+        if (c._k !== k) { c._k = k; c.g.style.opacity = k; c.g.style.visibility = k > 0.002 ? "visible" : "hidden"; } if (k <= 0.002) return;
+        const P = c.pts.map(([x, y]) => [C[0] + x * Sc, C[1] + y * Sc]); let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+        for (let i = 0; i < P.length - 1; i++) { const p = P[Math.max(0, i - 1)], a = P[i], b = P[i + 1], n = P[Math.min(P.length - 1, i + 2)]; d += `C${(a[0] + (b[0] - p[0]) / 6).toFixed(1)} ${(a[1] + (b[1] - p[1]) / 6).toFixed(1)} ${(b[0] - (n[0] - a[0]) / 6).toFixed(1)} ${(b[1] - (n[1] - a[1]) / 6).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+        if (c._d !== d) { c._d = d; c.a.setAttribute("d", d); c.b.setAttribute("d", d); }
+        const paso = 0.17 * Sc, luz = 0.045 * Sc; c.b.style.strokeDasharray = `${luz.toFixed(1)} ${(paso - luz).toFixed(1)}`; c.b.style.strokeDashoffset = (-(t * 0.16 * Sc) % paso).toFixed(1);
+      });
     }
 
     function etiquetas(sitio, viajes) {
@@ -265,7 +442,7 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
         let o, x, y, d;
         if (M.texto === "poste") {
           // ordenador: todos a la vez. El poste sale recto de donde descansa la pieza; al flotar o al viajar, solo se mueve su punta
-          const ini = M.textos[0] + i * M.textos[1], R = M.capas[E.ancla[0]], izq = E.lado === "i";
+          const ini = M.textos[0] + i * M.textos[1], R = M.capas[E.ancla[0]] || M.base, izq = E.lado === "i";
           o = ss(ini, ini + M.textos[2], q) * (1 - (E.pronto ? ss(lerp(a, b, 0.05), lerp(a, b, 0.4), q) : ss(lerp(a, b, 0.4), lerp(a, b, 0.95), q)));
           x = W / 2 + (R[0] + E.ancla[1] * M.S * R[2]) * U; const pie = H / 2 + (R[1] + E.ancla[2] * M.S * R[2]) * U, sube = E.alto >= 0;
           y = pie - E.alto * U - (sube ? Math.max(0, 1 - U) * 22 : li._h - Math.max(0, 1 - U) * 22);
@@ -296,7 +473,7 @@ gl_FragColor=vec4(mix(vec3(.72,.87,1.),col,smoothstep(.2,.95,y))*(hebra+velo)*ra
     const despertar = () => { if (!corre && activa && listo && modo) { corre = true; antes = 0; requestAnimationFrame(paso); } };
 
     fetch(`${base}/capas.json`).then((r) => r.json()).then((d) => {
-      D = d; if (E0.final.flujo) aire = crearAire($(".despiece__aire"), D.aire);
+      D = d; const fl = E0.final.flujo; if (fl === "corriente") crearCables(); else if (fl) aire = crearAire($(".despiece__aire"), D[fl], fl);
       preparar();
       new IntersectionObserver(([e]) => { activa = e.isIntersecting; sec.classList.toggle("is-activa", activa); if (activa && modo) { medir(); despertar(); } else q = null; K.repartir(); }, { rootMargin: "10% 0px" }).observe(stage);
       new IntersectionObserver(() => K.repartir(), { rootMargin: "500% 0px" }).observe(sec);

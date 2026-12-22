@@ -504,6 +504,9 @@ html:not(.js) .tiles__paddles { display: none; }
 .despiece:not(.is-live) :is(.despiece__piezas, .despiece__aire, .despiece__lineas) { display: none; }
 .despiece__fija { display: block; width: min(100%, 1200px); margin-inline: auto; }
 .despiece__fija img { display: block; width: 100%; height: auto; }
+img.despiece__fija { height: auto; margin-top: var(--space-24); }
+.despiece__fija--cuadro { width: min(76%, 440px); }
+.despiece__fija--grifo { width: min(56%, 290px); }
 .despiece:not(.is-live) .despiece__textos {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-40) var(--space-24);
   width: min(var(--w-frac), var(--w-text)); margin: var(--space-24) auto 0;
@@ -527,6 +530,11 @@ html:not(.js) .tiles__paddles { display: none; }
 .despiece__punto { fill: var(--c-oro); }
 .despiece.is-live .despiece__texto { position: absolute; left: 0; top: 0; width: max-content; visibility: hidden; }
 .despiece.is-live :is(.despiece__nombre, .despiece__frase) { white-space: nowrap; }
+
+/* La corriente de las placas: el cable se ilumina y unos destellos lo recorren */
+.despiece__corriente { opacity: 0; visibility: hidden; }
+.despiece__corriente path { fill: none; stroke: var(--c-oro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+.despiece__corriente path + path { stroke: var(--c-oro-brillo); stroke-width: 3; opacity: 1; }
 
 /* =========================================================
    8d. Foto que se asienta: la de nuestras placas en Sol y el bloque XXL de reformas
