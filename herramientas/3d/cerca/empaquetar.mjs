@@ -20,9 +20,13 @@ async function capas(L, a) {
   const I = await Promise.all(L.map((f) => sharp(path.join(E, f + '.png')).ensureAlpha().toBuffer({ resolveWithObject: true }))), { width: w, height: h } = I[0].info;
   await sharp({ create: { width: w * 3, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(I.map((i, k) => ({ input: i.data, left: k * w, top: 0 }))).webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true }).toFile(sal(a));
 }
+// El aire del split (niebla.swift y niebla-tira.mjs): la región de la imagen que ocupa, dónde está la ranura dentro de ella y cuánto se ve
+const REGION = { h: [0.12, 0, 0.68, 0.88], v: [0, 0.06, 1, 0.84] }, RANURA = { h: [0.475, 0.262], v: [0.495, 0.202] }, NIEBLA = {};
+for (const v of ['h', 'v']) { const [x, y, w, h] = REGION[v], boca = [+((RANURA[v][0] - x) / w).toFixed(3), +((RANURA[v][1] - y) / h).toFixed(3)]; NIEBLA[v] = { region: REGION[v], fuerza: [50, 32] };
+  for (const n of ['frio', 'calor']) { NIEBLA[v][n] = { ...JSON.parse(fs.readFileSync(path.join(E, `niebla/${n}-${v}.json`))), paso: 0.1, boca }; for (const q of ['', '-rumbo']) fs.copyFileSync(path.join(E, `niebla/${n}-${v}${q}.webp`), sal(`aire-${v}-${n}-niebla${q}`)); } }
 const luz = lee('luz'), agua = lee('agua'), aire = lee('aire'), placas = lee('placas'), casa = lee('casa'), D = {}, dos = (n) => String(n).padStart(2, '0'), T = [];
 for (const v of ['h', 'v']) {
-  D[v] = { sitios: casa[v], tela: aire[v].tela[2], baja: placas[v].baja, casa: placas[v].casa, boca: agua[v].boca, fondo: agua[v].fondo };
+  D[v] = { sitios: casa[v], tela: aire[v].tela[2], niebla: NIEBLA[v], baja: placas[v].baja, casa: placas[v].casa, boca: agua[v].boca, fondo: agua[v].fondo };
   T.push(una(`casa/casa-${v}`, `casa-${v}`, 82)); for (const n of ['on', 'salta', 'off']) T.push(una(`luz/${n}-${v}`, `luz-${v}-${n}`, 80)); for (const n of ['fria', 'caliente']) T.push(una(`agua/${n}-${v}`, `agua-${v}-${n}`, 80));
   for (const n of ['frio', 'calor']) T.push(una(`aire/${n}-${v}`, `aire-${v}-${n}`, 82)); for (const n of ['dia', 'noche']) T.push(una(`placas/${n}-${v}`, `placas-${v}-${n}`, 78));
   for (const n of ['pared', 'tubos']) T.push(una(`agua/${n}-${v}`, `agua-${v}-${n}`, 74)); // la misma pared cerrada y abierta, con más alto que las demás: la cámara baja por ella hasta el grifo
@@ -31,6 +35,7 @@ for (const v of ['h', 'v']) {
   const R = [1, 2, 3, 4, 5];
   D[v].diferencial = await tira([...R.map((k) => [`luz/diferencial-on-${v}-${k}`, `luz/on-${v}`]), ...R.map((k) => [`luz/diferencial-salta-${v}-${k}`, `luz/salta-${v}`])], luz[v].diferencial, `luz-${v}-diferencial`, 5, 84);
   D[v].general = await tira([...R.map((k) => [`luz/general-on-${v}-${k}`, `luz/on-${v}`]), ...R.map((k) => [`luz/general-off-${v}-${k}`, `luz/off-${v}`])], luz[v].general, `luz-${v}-general`, 5, 84);
+  D[v].lama = await tira(['frio', 'calor'].flatMap((n) => Array.from({ length: 8 }, (_, k) => [`aire/lama-${n}-${v}-${k}`, `aire/${n}-${v}`])), aire[v].lama, `aire-${v}-lama`, 4, 80, 10);
   for (const n of ['fria', 'caliente']) D[v].chorro = await tira(Array.from({ length: 24 }, (_, f) => [`agua/${n}-${v}-${dos(f)}`, `agua/${n}-${v}`]), agua[v].chorro, `agua-${v}-${n}-corre`, 6, 76, 16);
 }
 await Promise.all(T); fs.writeFileSync(path.join(S, 'datos.json'), JSON.stringify(D)); const t = fs.readdirSync(S).map((f) => [f, fs.statSync(path.join(S, f)).size]);

@@ -23,14 +23,13 @@
     }
     return d + `L${P[P.length - 1].join(" ")}`;
   };
-  const CAPAS = { hilo: ["luz", "hilo"], tubo: ["tubo", "hueco", "agua"], aire: ["aire", "aire", "aire"] };
+  const CAPAS = { hilo: ["luz", "hilo"], tubo: ["tubo", "hueco", "agua"] };
 
   /* Un trozo. caminos: uno o varios «d»; caja: [x0, y0, x1, y1] en píxeles del elemento que lo lleva */
   const trozo = (host, tipo, caminos, caja, s0, s1, op = {}) => {
     const m = 16, svg = document.createElementNS(NS, "svg"), [x0, y0, x1, y1] = [Math.min(caja[0], caja[2]) - m, Math.min(caja[1], caja[3]), Math.max(caja[0], caja[2]) + m, Math.max(caja[1], caja[3])];
     svg.setAttribute("class", `cable cable--${tipo}${op.clase ? ` ${op.clase}` : ""}`); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false"); svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
     svg.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`;
-    if (tipo === "aire") { const id = `aire-${tramos.length}`; svg.innerHTML = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${caja[0]}" y1="0" x2="${caja[2]}" y2="0"><stop class="cable__a" offset="0.02"></stop><stop class="cable__b" offset="0.4"></stop></linearGradient></defs>`; svg.style.setProperty("--trazo", `url(#${id})`); }
     const L = CAPAS[tipo].map((c, i) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", `cable__${c}`); p.setAttribute("d", caminos[i % caminos.length]); svg.append(p); return p; });
     (op.racor || []).forEach(([x, yy]) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "cable__racor"); r.setAttribute("x", x - 7); r.setAttribute("y", yy - 6); r.setAttribute("width", 14); r.setAttribute("height", 12); r.setAttribute("rx", 2); svg.append(r); });
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "cable__punta"); g.innerHTML = '<circle r="9"></circle><circle r="2.5"></circle>'; svg.append(g); host.insertBefore(svg, [...host.children].find((e) => !e.classList.contains("cable")) || null); // los últimos, encima
@@ -67,7 +66,7 @@
       const cj = (p) => [Math.min(...p.map((k) => k[0])), Math.min(...p.map((k) => k[1])), Math.max(...p.map((k) => k[0])), Math.max(...p.map((k) => k[1]))];
       e[0][1] = yA; trozo(stage, tipo, [camino(e, r)], cj(e), Q(c.fin - 0.3), Q(c.fin + 0.04));
       x = sale.lado === "der" ? der : izq; const b0 = Q(c.fin + tarda), b1 = b0 + H * 0.32, fin = c.top + (c.ultimo + 1 - OJO) * H;
-      if (sale.aire) { const A = sale.aire(P, c, x, H), t = trozo(stage, "aire", A.d, A.caja, b0, b0 + H * 0.55); t.sinPunta = true; }
+      if (sale.brota) { const y0 = Math.round(H * sale.brota); trozo(stage, tipo, [`M${x} ${y0}V${H}`], [x, y0, x, H], b0, b0 + H * 0.55, { clase: "cable--brota" }); }
       else { const f = sale.puntos(P, c, x, H), u = f[f.length - 1]; trozo(stage, tipoSale, [camino(f, r)], cj(f), b0, b1); if (u[1] < H - 1) trozo(stage, tipoSale, [`M${x} ${u[1]}V${H}`], [x, u[1], x, H], b1, Math.max(b1 + 60, fin)); }
       return tras;
     };
@@ -77,8 +76,8 @@
     seccion("#servicios"); tramos[0].svg.classList.add("cable--nace"); seccion("#como-trabajamos");
     escena("#climatizacion", "hilo", {
       lado: "izq", tarda: 0.24, entra: { puntos: (P, c, g) => { const yy = Math.round(c.y + c.h * 0.4); return [[g, 0], [g, yy], [Math.round(c.x + c.w * 0.06), yy]]; } },
-      // Tres hilos de aire: salen por la lama, siguen la corriente hacia abajo y se juntan en el margen
-      sale: { lado: "izq", aire: (P, c, g, H) => { const a = [P([-0.27, 0.16]), P([-0.17, 0.175]), P([-0.06, 0.195])]; return { d: a.map(([ax, ay], i) => { const n = ax - g, b = H - r - 14 + (i - 1) * 7, m = b - ay; return `M${ax} ${ay}C${ax - n * 0.08} ${ay + m * 0.55} ${ax - n * 0.2} ${b} ${ax - n * 0.5} ${b}L${g + r} ${b}Q${g} ${b} ${g} ${b + r}V${H}`; }), caja: [g, a[0][1], a[2][0], H] }; } },
+      // Del split sale aire (niebla.js), no cable: el hilo vuelve a aparecer poco a poco en el margen, más abajo
+      sale: { lado: "izq", brota: 0.72 },
     });
     cuerpo("#climatizacion", "hilo");
     escena("#electricidad", "hilo", {

@@ -56,7 +56,6 @@
   --c-oro-brillo: #fff1cf;    /* el brillo que recorre el & en la entrada */
   --c-hilo-luz: #ffdf9e;      /* el hilo encendido que rodea Contacto */
   --c-cable-agua: #6cb4ee;   /* el agua dentro de la tubería del cable */
-  --c-cable-aire: #bcd7ee;   /* el cable convertido en aire, al salir del split */
   --c-accent: var(--c-oro);   /* una sola palabra de la portada, en el dorado del logo */
 
   /* ---------- WhatsApp accesible (icono blanco encima: 5,4:1) ---------- */

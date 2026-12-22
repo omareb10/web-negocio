@@ -508,7 +508,7 @@ img.despiece__fija { height: auto; margin-top: var(--space-24); }
 .casa__foto img { -webkit-mask-image: linear-gradient(to right, transparent, var(--c-black) 12%, var(--c-black) 90%, transparent); mask-image: linear-gradient(to right, transparent, var(--c-black) 12%, var(--c-black) 90%, transparent); }
 .casa__escena.is-cerca .casa__foto { will-change: transform; }
 .js .is-llega .casa__foto { visibility: hidden; transition: transform 1100ms cubic-bezier(0.5, 0, 0.2, 1), visibility 0s linear 900ms; } /* ya dentro, la casa de detrás no asoma por el borde */
-.casa__foto img, .casa__lienzo, .casa__vaho, .casa__energia { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.casa__foto img, .casa__lienzo, .casa__aire, .casa__vaho, .casa__energia { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .js .casa__cerca { opacity: 0; transform: scale(0.9); visibility: hidden; }
 .casa__cerca { position: absolute; inset: 0; transition: opacity 380ms linear, transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1), visibility 0s linear 380ms; }
 .js .is-llega .casa__cerca { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
@@ -677,9 +677,7 @@ main > .section, .scrub__stage, .scrub__track, .scrub__body, .casa__marco { isol
 .cable__tubo { stroke: var(--c-oro); stroke-width: 9; }
 .cable__hueco { stroke: var(--c-black); stroke-width: 6.5; }
 .cable__agua { stroke: var(--c-cable-agua); stroke-width: 2; }
-.cable__aire { stroke: var(--trazo); stroke-width: 1.25; opacity: 0.75; }
-.cable__a { stop-color: var(--c-oro); }
-.cable__b { stop-color: var(--c-cable-aire); }
+.cable--brota { -webkit-mask-image: linear-gradient(transparent, var(--c-black) 80%); mask-image: linear-gradient(transparent, var(--c-black) 80%); }
 .cable__racor { fill: var(--c-oro); }
 .cable__punta { visibility: hidden; fill: var(--c-oro-brillo); }
 .cable__punta circle:first-child { fill: var(--c-oro); opacity: 0.28; }

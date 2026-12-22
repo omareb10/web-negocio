@@ -10,7 +10,8 @@ La sección «Tu casa, por dentro» son renders de Blender (Cycles), no 3D en di
 - `cerca/casa.py`: la casa entera al anochecer. Usa el modelo de `casa/modelo.py` y sus luces, `casa/luces.py`.
 - `cerca/luz.py`: el cuadro del despiece, montado, con sus palancas en movimiento.
 - `cerca/agua.py`: el grifo del despiece en un lavabo, con el agua corriendo (24 fotogramas que se repiten).
-- `cerca/aire.py`: el split del despiece en un salón, en verano y en invierno.
+- `cerca/aire.py`: el split del despiece en un salón, en verano y en invierno, y la lama girando.
+- `cerca/niebla.swift`: el aire que sale del split, una simulación de humo vista con las mismas cámaras. `cerca/niebla-tira.mjs` la guarda en una tira que se repite y `cerca/niebla-fija.mjs` hace la foto fija de Climatización.
 - `cerca/placas.py`: placas, inversor y batería en una fachada, con el paso del día a la noche.
 
 Se necesita Python con `bpy` 5.2. Primero, los dos modelos: `python casa/modelo.py casa.blend` y `python despiece/modelo.py split.blend`. Después, cada escena a tamaño final:
@@ -24,8 +25,23 @@ python cerca/placas.py F/placas-paso 1280 40 'cae-.*'
 python cerca/agua.py F/agua 1920 110 '(fria|caliente)-.'
 python cerca/agua.py F/agua-paso 1280 40 'gira-.*'
 python cerca/agua.py F/agua 1920 56 '(fria|caliente)-.-[0-9]+'
-node cerca/empaquetar.mjs F ../../img/3d/casa-3
+node cerca/empaquetar.mjs F ../../img/3d/casa-4
 ```
+
+El aire va antes de `empaquetar.mjs` (solo en Mac, con Metal). El segundo número de cada línea de `niebla-tira.mjs` es el alto que dice `niebla` al empezar:
+
+```
+swiftc -O cerca/niebla.swift -o niebla
+./niebla frio 192 7 58 0.1 f vel=.60 baja=1.0 abre=.30 flota=-1.6 vort=.03 turb=.26 vida=2.0 visc=.06 dif=.05 h:420:.12,0,.80,.88 v:400:0,.06,1,.90 g:440:-.95,-.15,.5,.7
+./niebla calor 192 7 58 0.1 c vel=2.3 baja=2.6 abre=.40 flota=.72 lama=118 vort=.03 turb=.26 vida=2.0 visc=.05 dif=.06 h:420:.12,0,.80,.88 v:400:0,.06,1,.90
+node cerca/niebla-tira.mjs f-h.f32 420 306 48 8 F/niebla/frio-h
+node cerca/niebla-tira.mjs f-v.f32 400 420 48 8 F/niebla/frio-v
+node cerca/niebla-tira.mjs c-h.f32 420 306 48 8 F/niebla/calor-h luz=.35
+node cerca/niebla-tira.mjs c-v.f32 400 420 48 8 F/niebla/calor-v luz=.35
+node cerca/niebla-tira.mjs f-g.f32 440 258 48 8 F/niebla/frio-g abajo=.5
+```
+
+`frio-g` es el split grande: se copia como `img/3d/clima-2/niebla.webp` y `niebla-rumbo.webp`, y sus datos van en `AIRE`, en `despiece.js`.
 
 ## Preparar (una vez)
 

@@ -63,11 +63,11 @@
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="tokens.css?v=20261223i" />
-  <link rel="stylesheet" href="base.css?v=20261223i" />
-  <link rel="stylesheet" href="styles.css?v=20261223i" />
+  <link rel="stylesheet" href="tokens.css?v=20261223j" />
+  <link rel="stylesheet" href="base.css?v=20261223j" />
+  <link rel="stylesheet" href="styles.css?v=20261223j" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261223i"></script>
+  <script src="config.js?v=20261223j"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -258,8 +258,8 @@
             <h2 class="scrub__title" id="clima-title"><span class="eyebrow fx">Climatización<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Frío en verano.</span> <span class="scrub__line fx">Calor en invierno.</span></h2>
           </div>
           <picture class="despiece__fija">
-            <source media="(orientation: portrait)" srcset="img/3d/clima-2/montado-v.webp" width="900" height="852" />
-            <img src="img/3d/clima-2/montado-h.webp" width="1600" height="700" alt="Split de aire acondicionado montado, encendido a 22 grados y echando aire" loading="lazy" decoding="async" />
+            <source media="(orientation: portrait)" srcset="img/3d/clima-2/montado-niebla-v.webp" width="900" height="711" />
+            <img src="img/3d/clima-2/montado-niebla-h.webp" width="1600" height="844" alt="Split de aire acondicionado montado, encendido a 22 grados y echando aire" loading="lazy" decoding="async" />
           </picture>
           <div class="despiece__piezas" aria-hidden="true"></div>
           <canvas class="despiece__aire" aria-hidden="true"></canvas>
@@ -512,7 +512,7 @@
     </section>
 
     <!-- La casa: cuatro botones y una frase para cada uno (casa.js). Las frases están en textos.js -->
-    <section class="section casa" id="casa" aria-labelledby="casa-title" data-casa="img/3d/casa-3/">
+    <section class="section casa" id="casa" aria-labelledby="casa-title" data-casa="img/3d/casa-4/">
       <div class="wrap--wide">
         <div class="casa__copy lockup">
           <h2 class="t-chapter" id="casa-title">Tu casa, por dentro.</h2>
@@ -521,11 +521,12 @@
         <div class="casa__marco">
           <div class="casa__escena">
             <picture class="casa__foto">
-              <source media="(max-width: 734px)" srcset="img/3d/casa-3/casa-v.webp" width="1080" height="1350" />
-              <img src="img/3d/casa-3/casa-h.webp" width="1920" height="1080" alt="Casa de noche con las luces encendidas, placas negras en el tejado, porche, piscina y aire acondicionado en la fachada" loading="lazy" decoding="async" />
+              <source media="(max-width: 734px)" srcset="img/3d/casa-4/casa-v.webp" width="1080" height="1350" />
+              <img src="img/3d/casa-4/casa-h.webp" width="1920" height="1080" alt="Casa de noche con las luces encendidas, placas negras en el tejado, porche, piscina y aire acondicionado en la fachada" loading="lazy" decoding="async" />
             </picture>
             <div class="casa__cerca" aria-hidden="true">
               <canvas class="casa__lienzo"></canvas>
+              <canvas class="casa__aire"></canvas>
               <canvas class="casa__vaho"></canvas>
               <svg class="casa__energia" preserveAspectRatio="xMidYMid slice"></svg>
             </div>
@@ -912,12 +913,13 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=20261223i" defer></script>
-  <script src="despiece.js?v=20261223i" defer></script>
-  <script src="textos.js?v=20261223i" defer></script>
-  <script src="casa.js?v=20261223i" defer></script>
-  <script src="cable.js?v=20261223i" defer></script>
-  <script src="resenas.js?v=20261223i" defer></script>
-  <script src="opiniones.js?v=20261223i" defer></script>
+  <script src="script.js?v=20261223j" defer></script>
+  <script src="niebla.js?v=20261223j" defer></script>
+  <script src="despiece.js?v=20261223j" defer></script>
+  <script src="textos.js?v=20261223j" defer></script>
+  <script src="casa.js?v=20261223j" defer></script>
+  <script src="cable.js?v=20261223j" defer></script>
+  <script src="resenas.js?v=20261223j" defer></script>
+  <script src="opiniones.js?v=20261223j" defer></script>
 </body>
 </html>

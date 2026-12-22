@@ -65,6 +65,8 @@
      modo h (ordenador, sobre 1440 × 900) y v (móvil, sobre 390 × 664), en píxeles desde el centro:
      capas: [x, y, escala, giro]; etiquetas: ancla (punto de la pieza, en metros desde su centro) y alto del poste.
      Tiempos (empieza, paso, viaje…) en pantallas de scroll desde que la sección se queda fija; negativo: aún está entrando. */
+  // El aire del split: dónde cae la simulación (metros desde el centro del aparato) y los datos de su tira (los da herramientas/3d/cerca/niebla-tira.mjs)
+  const AIRE = { region: [-0.95, -0.15, 0.5, 0.7], n: 48, cols: 8, tope: 0.01683, vm: 0.5416, paso: 0.1, boca: [0.62, 0.32], fuerza: 60 };
   const ESCENAS = {
     clima: {
       carpeta: "img/3d/clima-2", base: "s_chasis",
@@ -82,7 +84,7 @@
         h: {
           ref: [1440, 900], S: 575, pista: 4.2, texto: "poste",
           grupo: { z: 0.72, y: 150, de: -0.34, a: 0.02 }, titulo: { sale: [-0.36, -0.16], vuelve: [2.3, 2.56] },
-          base: [16, 30, 1, 0], fin: { x: -17, y: 118, S: 1010 }, crece: [0.55, 2.3, 1.9],
+          base: [16, 30, 1, 0], fin: { x: -17, y: 88, S: 960 }, crece: [0.55, 2.3, 1.9],
           textos: [-0.12, 0.012, 0.12], empieza: 0.55, paso: 0.2, viaje: 0.34,
           capas: {
             s_filtro_i: [-530, -226, 1, 0], s_filtro_d: [-352, -204, 1, 0], s_turbina: [-440, 12, 1, 0], s_carcasa: [-434, 284, 1, 0],
@@ -246,28 +248,12 @@
     },
   };
 
-  // ---------- Aire: un velo muy tenue y sin hebras que sale de la boca y se deshace al caer (sombreador WebGL propio) ----------
-  const crearAire = (lienzo, filas, tipo) => {
+  // ---------- Agua: una columna lisa que se estrecha al caer; brillo en los bordes, vetas que bajan y burbujas del aireador cerca de la boca (sombreador WebGL propio) ----------
+  const crearAgua = (lienzo, filas) => {
     const gl = lienzo && lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return null;
     const VS = "attribute vec2 p;attribute vec2 a;varying vec2 v;uniform vec4 c;void main(){v=a;gl_Position=vec4((p.x*c.z+c.x),(p.y*c.w+c.y),0.,1.);}";
-    const FS_AIRE = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-varying vec2 v;uniform float t,k,f;uniform vec3 col,cerca;
-float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
-float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1.,0.)),q.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),q.x),q.y);}
-void main(){float y=v.y,x=v.x;
-x+=(n(vec2(x*1.7+f*7.,y*1.2-t*.24))-.5)*(.04+.2*y);
-float a1=n(vec2(x*3.4+f*61.,y*1.1-t*.34)),a2=n(vec2(x*7.6+f*17.,y*1.9-t*.5));
-float velo=smoothstep(.12,1.,a1*.68+a2*.32)*.4;
-float cae=smoothstep(0.,.18,y)*pow(1.-y,2.1);
-float lado=smoothstep(0.,.24,v.x)*smoothstep(0.,.24,1.-v.x);
-vec3 c=mix(cerca,col,smoothstep(.2,.95,y))*velo*cae*lado*k;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`; // el alfa acompaña al color: con alfa 0, Safari no pinta nada
-    // Agua: una columna lisa que se estrecha al caer; brillo en los bordes, vetas que bajan y burbujas del aireador cerca de la boca
-    const FS_AGUA = `precision highp float;varying vec2 v;uniform float t,k,f;uniform vec3 col;
+    const FS = `precision highp float;varying vec2 v;uniform float t,k;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1.,0.)),q.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),q.x),q.y);}
 void main(){float y=v.y,x=(v.x-.5)*2.;x+=(n(vec2(y*3.-t*2.4,1.7))-.5)*.10*y;float r=abs(x);
@@ -279,34 +265,36 @@ float esp=n(vec2(x*16.,y*46.-t*15.))*smoothstep(.34,0.,y)*.55;
 float l=borde*.62+brillo*(.55+.6*veta)+veta*.17+esp;
 float a=(.13+l)*d*baja*(1.-smoothstep(.55,1.,y));
 vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}`;
-    const FS = tipo === "agua" ? FS_AGUA : FS_AIRE;
     const sh = (tp, src) => { const s = gl.createShader(tp); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr); gl.enable(gl.BLEND); if (tipo === "agua") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
-    const u = {}; ["c", "t", "k", "f", "col", "cerca"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
-    const NX = 24, NY = 28, CAPAS = tipo === "agua" ? 1 : 5, v = []; let W = 0, H = 0, vacio = true;
+    gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    const u = {}; ["c", "t", "k"].forEach((n) => (u[n] = gl.getUniformLocation(pr, n)));
+    const NX = 24, NY = 28, g = [], v = []; let W = 0, H = 0, vacio = true;
     const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k * k * k);
     const muestra = (R, i) => { const j = clamp(Math.floor(i), 0, R.length - 2), k = i - j, g = (m) => R[clamp(m, 0, R.length - 1)]; return [0, 1].map((e) => cr(g(j - 1)[e], g(j)[e], g(j + 1)[e], g(j + 2)[e], k)); };
-    for (let c = 0; c < CAPAS; c++) {
-      const f = CAPAS > 1 ? c / (CAPAS - 1) - 0.5 : 0, g = [];
-      for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) {
-        const fy = y / NY, col = filas.map((fila) => muestra(fila, (x / NX) * (fila.length - 1))), [px, py] = muestra(col, fy * (filas.length - 1));
-        g.push([px + f * 0.03 * fy, py + f * (0.012 + 0.1 * fy), x / NX, fy]);
-      }
-      for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const i = y * (NX + 1) + x, j = i + NX + 1; for (const m of [i, i + 1, j, i + 1, j + 1, j]) v.push(...g[m]); }
+    for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) {
+      const fy = y / NY, col = filas.map((fila) => muestra(fila, (x / NX) * (fila.length - 1))), [px, py] = muestra(col, fy * (filas.length - 1)); g.push([px, py, x / NX, fy]);
     }
-    const n = v.length / 4 / CAPAS;
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const i = y * (NX + 1) + x, j = i + NX + 1; for (const m of [i, i + 1, j, i + 1, j + 1, j]) v.push(...g[m]); }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     ["p", "a"].forEach((a, i) => { const l = gl.getAttribLocation(pr, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 16, i * 8); });
     return {
       medir(w, h) { W = w; H = h; const d = Math.min(devicePixelRatio || 1, 1.5), a = Math.round(w * d), b = Math.round(h * d); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; gl.viewport(0, 0, a, b); } },
-      pintar(t, k, C, S, color = [[0.72, 0.87, 1], [0.36, 0.62, 1]]) { // color: junto a la lama y al final
+      pintar(t, k, C, S) {
         if (k <= 0) { if (!vacio) { gl.clear(gl.COLOR_BUFFER_BIT); vacio = true; } return; }
-        vacio = false; gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, tipo === "agua" ? k : k * 0.7); gl.uniform3f(u.cerca, ...color[0]); gl.uniform3f(u.col, ...color[1]);
-        for (let c = 0; c < CAPAS; c++) { gl.uniform1f(u.f, c * 0.37 + 0.11); gl.drawArrays(gl.TRIANGLES, c * n, n); }
+        vacio = false; gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(u.c, (C[0] / W) * 2 - 1, 1 - (C[1] / H) * 2, (S / W) * 2, (-S / H) * 2); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.k, k); gl.drawArrays(gl.TRIANGLES, 0, v.length / 4);
       },
+    };
+  };
+  // ---------- Aire: la misma simulación que en la casa (niebla.js), vista desde la cámara del despiece. Se baja al final, cuando ya está todo lo demás ----------
+  const crearAire = (lienzo, carpeta) => {
+    const N = K.crearNiebla && K.crearNiebla(lienzo); if (!N) return null; let A = null, W = 1, H = 1, pide = false; const D = AIRE, [x0, y0, x1, y1] = D.region;
+    const foto = (n) => { const i = new Image(); i.src = `${carpeta}/${n}.webp`; return (i.decode ? i.decode() : new Promise((si, no) => { i.onload = si; i.onerror = no; })).then(() => i); };
+    return {
+      trae(luego) { if (pide) return; pide = true; Promise.all([foto("niebla"), foto("niebla-rumbo")]).then((L) => { A = N.carga(L[0], L[1], D); luego(); }).catch(() => { pide = false; }); },
+      medir(w, h) { W = w; H = h; const d = Math.min(1, 1200 / Math.max(w, h)); N.medir(Math.round(w * d), Math.round(h * d)); },
+      pintar(t, k, C, S) { N.borra(); if (A && k > 0) N.pinta(A, { region: [(C[0] + x0 * S) / W, (C[1] + y0 * S) / H, ((x1 - x0) * S) / W, ((y1 - y0) * S) / H], fase: 0.62 * (t - 0.387 * Math.cos(t * 0.62) - 0.102 * Math.cos(t * 1.37 + 1)), fuerza: D.fuerza, color: [0.72, 0.86, 1], llega: k * 1.3, suelo: 0.17 }); },
     };
   };
 
@@ -364,7 +352,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       const mio = imgs, van = (ns) => Promise.all(ns.map((n) => mio[n]._ok));
       // Las piezas sueltas se enseñan todas a la vez, cuando están todas; si alguna no llega, queda la versión fija
       van(nombres().filter(suelta)).then((ok) => { if (mio !== imgs) return; if (ok.includes(false)) { soltar(); K.medir(); return; } listo = true; sec.classList.add("is-lista"); despertar(); });
-      van(nombres()).then(() => { if (mio === imgs) { sec.classList.add("is-completa"); despertar(); } });
+      van(nombres()).then(() => { if (mio === imgs) { sec.classList.add("is-completa"); despertar(); if (aire && aire.trae) aire.trae(despertar); } });
       K.medir(); K.repartir();
     };
     // Descargas, en la cola común de la web: las piezas sueltas a cinco pantallas; los pasos del montaje, a tres
@@ -484,7 +472,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     const despertar = () => { if (!corre && activa && listo && modo) { corre = true; antes = 0; requestAnimationFrame(paso); } };
 
     fetch(`${base}/capas.json`).then((r) => r.json()).then((d) => {
-      D = d; const fl = E0.final.flujo; if (fl === "corriente") crearCables(); else if (fl) aire = crearAire($(".despiece__aire"), D[fl], fl);
+      D = d; const fl = E0.final.flujo; if (fl === "corriente") crearCables(); else if (fl === "aire") aire = crearAire($(".despiece__aire"), base); else if (fl) aire = crearAgua($(".despiece__aire"), D[fl]);
       preparar();
       new IntersectionObserver(([e]) => { activa = e.isIntersecting; sec.classList.toggle("is-activa", activa); if (activa && modo) { medir(); despertar(); } else q = null; K.repartir(); }, { rootMargin: "10% 0px" }).observe(stage);
       new IntersectionObserver(() => K.repartir(), { rootMargin: "500% 0px" }).observe(sec);

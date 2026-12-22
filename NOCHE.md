@@ -1,7 +1,25 @@
 # NOCHE.md · estado de los encargos
 
-Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md` y `encargo-3.md`. Para retomar: «sigue».
+Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md`, `encargo-3.md` y `encargo-4.md`. Para retomar: «sigue».
 Rama: `noche`, subida a GitHub por orden de Omar el 22 de diciembre de 2026 para probarla en el iPhone. `main` y `version-iphone`, sin tocar.
+
+## Encargo 4: el aire del split
+
+| Punto | Qué se ha hecho |
+|---|---|
+| Aire en la casa | Neblina que nace en toda la ranura, se abre, cae y se deshace. Siempre en movimiento |
+| Frío y calor | Frío: azulado, cae. Calor: cálido, baja hacia el suelo y sube por los lados |
+| El cambio | Se corta el aire que había, la lama gira, cambia la luz y sale el aire nuevo |
+| Cortina | Se mueve con las mismas rachas que el aire, un suspiro después |
+| Climatización | El mismo aire al terminar de montarse. Ya no hay hilos dibujados: el cable reaparece en el margen |
+| Reducir movimiento | Imagen fija con el aire, en la casa y en Climatización |
+
+Capturas de antes y después, y las tres intensidades probadas: `.hallmark/capturas/noche-4/comparar.html`.
+
+- El aire es una simulación de humo en 3D (`herramientas/3d/cerca/niebla.swift`). La de Blender falla en la versión instalada, así que el programa es propio. El salón sí es de Blender.
+- El split de Climatización es un 5 % más pequeño y está algo más arriba en ordenador, para que quepa el aire debajo.
+- Peso: unos 90 KB en Climatización. En la casa, unos 210 KB en ordenador y 290 KB en móvil, que solo se bajan al tocar «Aire».
+- `img/3d/casa-4` ya está publicada: si se vuelve a renderizar, carpeta nueva (`casa-5`).
 
 ## Encargo 3: retoques
 
@@ -20,7 +38,6 @@ Capturas de antes y después: `.hallmark/capturas/noche-3/comparar.html`.
 
 - La única foto que se recorta es la de portada, porque ocupa toda la pantalla. Karim y la máquina se ven enteros en ordenador.
 - Con «reducir movimiento», las tuberías salen quietas un momento y la cortina no se mueve.
-- `img/3d/casa-3` ya está publicada: si se vuelve a renderizar, carpeta nueva (`casa-4`), porque los navegadores la guardan.
 - Página entera en ordenador con pantalla retina: 5,1 MB (antes, 5,5).
 
 ## Encargo 2
@@ -61,6 +78,7 @@ Capturas de antes y después de cada punto, y las de Apple: `.hallmark/capturas/
 
 - `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya casi no se usan: de `sol-2` queda una imagen en la galería «Lo que hacemos».
 - Idea sin hacer: subir «Trabajos realizados» justo detrás de «Así trabajamos». Son fotos reales y dan confianza antes que el 3D.
+- `img/3d/clima-2/montado-h.webp` y `montado-v.webp`: ya no se usan. Las sustituyen `montado-niebla-h.webp` y `montado-niebla-v.webp`.
 
 ## Medidas
 

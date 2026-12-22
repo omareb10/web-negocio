@@ -1,4 +1,5 @@
-# AIRE: el split del despiece en la pared del salón, con el sofá debajo. Frío: tarde de verano. Calor: noche de invierno, con la lámpara encendida.
+# AIRE: el split del despiece en la pared del salón, con el sofá debajo. Frío: tarde de verano, con la lama hacia delante. Calor: noche de invierno, con la lámpara encendida y la lama hacia el suelo.
+# El aire no se renderiza aquí: es la simulación de niebla.swift, vista con estas mismas cámaras.
 #   python aire.py <split.blend> <carpeta> <ancho> <muestras> [toma ...]
 import sys; BLEND = sys.argv.pop(1)
 from comun import *
@@ -68,12 +69,17 @@ def estado(e):
         if o.type == 'MESH' and o is not g: o.visible_camera = {None: True, 'fondo': o not in VIS, 'tela': o in VIS, 'sofa': o in sofa}[capa]
     lama(e.get('lama', 42)); estudio.encender(5 if e.get('on', 1) else 0)
 CH = camara('h', (60, 100, 1560), 3050, 13, 1, 42, 4, (0, 210, 2050)); CV = camara('v', (0, 100, 1530), 1330, 13, 1, 52, 4, (0, 210, 2050))
-FILAS = [[(x, d, h + ALTO) for x in (-380, -190, 0, 190, 380)] for d, h in ((168, 40), (205, 30), (250, 4), (310, -38), (385, -98), (475, -180), (570, -285), (680, -420), (800, -580))]
+LAMAS = [42, 52, 62, 73, 84, 96, 107, 118]  # grados de la lama, del frío al calor
 TOMAS, VX, TELA = {}, {'h': 420, 'v': 1050}, {'h': (0, 0, .1875, 1), 'v': (0, 0, .25, 1)}  # TELA: el trozo de imagen que ocupa la cortina
 for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
-    for n, f in (('frio', 1), ('calor', 0)): TOMAS[f'{n}-{a}'] = (cam, dict(frio=f, vis=VX[a]), asp, None)
+    for n, f in (('frio', 1), ('calor', 0)): TOMAS[f'{n}-{a}'] = (cam, dict(frio=f, vis=VX[a], lama=LAMAS[0 if f else -1]), asp, None)
 for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
     for n, f in (('frio', 1), ('calor', 0)):
         for q in ('fondo', 'tela', 'sofa'): TOMAS[f'{q}-{n}-{a}'] = (cam, dict(frio=f, vis=VX[a], capa=q), asp, TELA[a])
-DATOS = {a: dict(tela=TELA[a], filas=[[punto(cam, p, asp) for p in f] for f in FILAS]) for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5))}
+# la lama girando, con cada luz: solo el trozo de imagen que cambia
+LAMA_R = {a: region(cam, asp, cubo(-425, 425, 0, 260, ALTO - 95, ALTO + 95), (26, 10, 26, 40)) for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5))}
+for a, cam, asp in (('h', CH, 16 / 9), ('v', CV, 4 / 5)):
+    for n, f in (('frio', 1), ('calor', 0)):
+        for k, g_ in enumerate(LAMAS): TOMAS[f'lama-{n}-{a}-{k}'] = (cam, dict(frio=f, vis=VX[a], lama=g_), asp, LAMA_R[a])
+DATOS = {a: dict(tela=TELA[a], lama=LAMA_R[a]) for a in ('h', 'v')}
 if __name__ == '__main__': apuntar(DATOS); tomar(TOMAS, estado)
