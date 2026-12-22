@@ -479,7 +479,7 @@ img.despiece__fija { height: auto; margin-top: var(--space-24); }
 
 .despiece.is-live :is(.despiece__piezas, .despiece__aire, .despiece__lineas, .despiece__textos) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .despiece__piezas img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
-.despiece.is-activa .despiece__piezas img { will-change: transform; }
+.despiece.is-activa :is(.despiece__piezas img, .despiece__texto) { will-change: transform; }
 .despiece__piezas, .despiece__lineas { opacity: 0; transition: opacity 500ms linear; }
 .despiece.is-lista :is(.despiece__piezas, .despiece__lineas) { opacity: 1; }
 .despiece__lineas { overflow: visible; }

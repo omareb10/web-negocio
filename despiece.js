@@ -2,7 +2,7 @@
    Al llegar, el aparato está desmontado, con todas sus piezas flotando a la vez; al bajar, cada una va a su sitio.
    Cada pieza es una imagen suelta (renderizada con luz de verdad y fondo transparente) y aquí solo se mueve:
    · el scroll decide dónde está cada pieza, siempre igual al bajar y al subir; nunca se monta solo;
-   · sin scroll, las piezas que aún no han encajado flotan unos píxeles, como sin peso;
+   · sin scroll, las piezas que aún no han encajado suben, bajan y giran un poco, cada una a su ritmo, y su texto va con ellas;
    · al encajar una pieza se funde con la imagen del montaje (m_1, m_2…), que ya trae sus sombras;
    · los textos son HTML (están en index.html) y las líneas SVG, siguiendo a su pieza;
    · al final el aparato se enciende (ver «final» en cada escena).
@@ -383,9 +383,13 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       const im = imgs[n]; vis(im, o); if (o <= 0.002) return;
       im.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(3)}deg) scale(${(s / im._b).toFixed(5)}) translate(-50%,-50%)`;
     };
-    // Flotar: tres ondas lentas por capa, cada una con su compás (8 a 18 s)
-    const fase = (n) => { let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 997; return (h / 997) * 6.283; };
-    const flota = (n, t) => { const f = fase(n); return [Math.sin(t / 1.75 + f) * 0.6 + Math.sin(t / 2.9 + f * 2.1) * 0.4, Math.sin(t / 1.45 + f * 1.7) * 0.7 + Math.sin(t / 2.3 + f) * 0.3, Math.sin(t / 2.1 + f * 1.3)]; };
+    // Flotar como en gravedad cero: cada capa sube y baja a su compás (de 5,4 a 8,4 s) y gira un poco; las piezas pequeñas, algo más.
+    // La razón áurea reparte compases y arranques: dos piezas vecinas nunca van a la par. Devuelve x, y (de -1 a 1) y grados
+    const ritmo = {};
+    const flota = (n, t) => {
+      const R = ritmo[n] || (ritmo[n] = ((k) => ({ T: 6.2832 / (5.4 + 3 * ((k * 0.618 + 0.2) % 1)), f: 6.2832 * ((k * 0.381 + 0.13) % 1), g: clamp((640 - D.capas[n].w * M.S * (M.capas[n] ? M.capas[n][2] : M.base[2])) / 640) }))(Object.keys(ritmo).length)), a = t * R.T + R.f;
+      return [Math.sin(a / 1.31 + R.f * 1.7) * 0.42, Math.sin(a) * 0.84 + Math.sin(a / 1.73 + R.f * 2.1) * 0.24, Math.sin(a / 1.18 + 1.1 + R.f) * (1 + 1.2 * R.g)];
+    };
 
     // Ordenador: todos los textos a la vez, así que la base no gasta turno. Móvil: de uno en uno, y la base es la primera
     const turno = (i) => (M.texto === "poste" ? Math.max(0, i - pri) : i);
@@ -394,7 +398,8 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       const viajes = PIEZAS.map((_, i) => { const a = M.empieza + turno(i) * M.paso + (M.lee || 0); return [a, a + M.viaje]; }), fin = viajes[NP - 1][1];
       // el conjunto que se va montando: nace donde flota la base y acaba grande y centrado
       const kz = ss(0, 1, Math.pow(clamp((q - M.crece[0]) / (M.crece[1] - M.crece[0])), M.crece[2])), F = M.fin, B = M.base;
-      const libre = 1 - ss(viajes[pri][0], viajes[pri][1], q), fl = flota(E0.base, t), amp = 5 * U * z;
+      const vaiven = (M.texto === "poste" ? 17 : 10) * U * z, calma = (a) => 1 - 0.5 * ss(0.1, Math.max(0.3, a), q); // se va apagando según se acerca el turno de encajar
+      const libre = (1 - ss(viajes[pri][0], viajes[pri][1], q)) * calma(viajes[pri][0]) * 0.8, fl = flota(E0.base, t), fb = flota(E0.base, t - 0.3), amp = vaiven;
       const c0 = D.capas[E0.base], Sc = lerp(S * B[2] * z, F.S * U, kz);
       const C = [cx + lerp(B[0] * z, F.x, kz) * U - (1 - kz) * (c0.x + c0.w / 2) * Sc + fl[0] * amp * libre, cy + lerp(B[1] * z * V, F.y * V, kz) * U + dy - (1 - kz) * (c0.y + c0.h / 2) * Sc + fl[1] * amp * libre];
       const encaja = (n) => { const c = D.capas[n]; return [C[0] + (c.x + c.w / 2) * Sc, C[1] + (c.y + c.h / 2) * Sc]; };
@@ -403,15 +408,15 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       fijar(E0.base, tapado ? 0 : 1);
       const sitio = {}, foco = M.atenua ? ss(M.empieza - 0.06, M.empieza + 0.06, q) : 0;
       PIEZAS.forEach((p, i) => {
-        if (p.base) { const [x, y] = encaja(E0.base); sitio[E0.base] = { x, y, s: Sc, r: 0 }; return; }
+        if (p.base) { const [x, y] = encaja(E0.base); sitio[E0.base] = { x, y, s: Sc, r: 0, fx: fb[0] * amp * libre, fy: fb[1] * amp * libre }; return; }
         const [a, b] = viajes[i], e = suave(clamp((q - a) / (b - a))), w = ss(b, b + 0.035, q), m = 1 - e, m_ = `m_${i + 1 - pri}`;
         const ini = M.empieza + turno(i) * M.paso, mia = foco ? ss(ini - 0.05, ini + 0.07, q) : 1, luz = 1 - foco * (1 - mia) * (1 - M.atenua || 0);
         p.capas.forEach((n) => {
-          const L = M.capas[n], d = encaja(n), f = flota(n, t), am = amp * m * m;
+          const L = M.capas[n], d = encaja(n), f = flota(n, t), h = flota(n, t - 0.3), ca = calma(a) * m * m, am = amp * ca; // h: el texto sigue a su pieza un suspiro después
           const o = [cx + L[0] * U * z, cy + L[1] * U * z * V + dy], pre = [d[0] + p.entra[0] * Sc, d[1] + p.entra[1] * Sc];
           const x = m * m * o[0] + 2 * m * e * pre[0] + e * e * d[0] + f[0] * am, y = m * m * o[1] + 2 * m * e * pre[1] + e * e * d[1] + f[1] * am;
-          const s = lerp(S * L[2] * z * (1 + 0.07 * foco * mia), Sc, e), r = (L[3] + f[2] * 0.45) * m;
-          sitio[n] = { x, y, s, r };
+          const s = lerp(S * L[2] * z * (1 + 0.07 * foco * mia), Sc, e), r = L[3] * m + f[2] * ca;
+          sitio[n] = { x, y, s, r, fx: h[0] * am, fy: h[1] * am };
           poner(n, x, y, s, r, (w >= 1 && imgs[m_]._lista) || tapado ? 0 : luz);
         });
         fijar(m_, i < NP - 1 && tapado ? 0 : w);
@@ -448,10 +453,10 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
         const X = s.x + ax * Math.cos(g) - ay * Math.sin(g), Y = s.y + ax * Math.sin(g) + ay * Math.cos(g);
         let o, x, y, d;
         if (M.texto === "poste") {
-          // ordenador: todos a la vez. El poste sale recto de donde descansa la pieza; al flotar o al viajar, solo se mueve su punta
+          // ordenador: todos a la vez. El texto y su línea flotan con la pieza; al viajar, solo se mueve la punta de la línea
           const ini = M.textos[0] + i * M.textos[1], R = M.capas[E.ancla[0]] || M.base, izq = E.lado === "i";
           o = ss(ini, ini + M.textos[2], q) * (1 - (E.pronto ? ss(lerp(a, b, 0.05), lerp(a, b, 0.4), q) : ss(lerp(a, b, 0.4), lerp(a, b, 0.95), q)));
-          x = W / 2 + (R[0] + E.ancla[1] * M.S * R[2]) * U; const pie = H / 2 + (R[1] + E.ancla[2] * M.S * R[2]) * U, sube = E.alto >= 0;
+          x = W / 2 + (R[0] + E.ancla[1] * M.S * R[2]) * U + s.fx; const pie = H / 2 + (R[1] + E.ancla[2] * M.S * R[2]) * U + s.fy, sube = E.alto >= 0;
           y = pie - E.alto * U - (sube ? Math.max(0, 1 - U) * 22 : li._h - Math.max(0, 1 - U) * 22);
           const punta = sube ? y + 2 : y + li._h - 2, borde = sube ? Math.min(y + li._h, pie - 6) : Math.max(y, pie + 6);
           const pata = lerp(punta, borde, ss(8, 40, Math.hypot(X - x, Y - pie))); // de lejos, la línea sale del borde del texto para no pisarlo
@@ -459,12 +464,12 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
         } else {
           // móvil: de uno en uno, arriba, donde estaba el titular; la línea baja por el margen de su lado y no cruza ninguna pieza
           const ini = M.empieza + i * M.paso, der = E.lado === "d"; o = ss(ini - 0.01, ini + 0.06, q) * (1 - ss(lerp(a, b, 0.5), lerp(a, b, 0.95), q));
-          x = der ? W - lx : lx; y = ly; d = `M${x} ${y + 3}V${Y.toFixed(1)}H${X.toFixed(1)}`; x = der ? x - 12 - li._w : x + 12;
+          x = der ? W - lx : lx; y = ly + s.fy * 0.3; d = `M${x} ${y + 3}V${Y.toFixed(1)}H${X.toFixed(1)}`; x = der ? x - 12 - li._w : x + 12;
         }
         const v = o > 0.002;
         if (li._o !== o) { li._o = o; li.style.opacity = ln.g.style.opacity = o; li.style.visibility = ln.g.style.visibility = v ? "visible" : "hidden"; }
         if (!v) return;
-        li.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        li.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
         ln.l.setAttribute("d", d); ln.c.setAttribute("cx", X.toFixed(1)); ln.c.setAttribute("cy", Y.toFixed(1));
       });
     }
