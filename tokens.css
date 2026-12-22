@@ -302,7 +302,7 @@
     --fs-card-title: 24px; --lh-card-title: 1.16667; --ls-card-title: -0.007em;
     --fs-phrase: 28px; --lh-phrase: 1.14286; --ls-phrase: -0.004em;
     --fs-menu: 24px;
-    --fs-gnav: 14px; --fs-foot: 14px; --fs-note: 14px; --lh-foot: 1.43;   /* nada por debajo de 14 px en el móvil */
+    --fs-gnav: 16px; --fs-foot: 16px; --fs-note: 14px; --lh-foot: 1.43;   /* nada por debajo de 14 px en el móvil */
     --sec-pad: var(--space-96);
     --sec-pad-reduced: var(--space-80);
     --hl-pad-top: var(--space-96);
