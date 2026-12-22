@@ -167,26 +167,24 @@
   </nav>
 
   <main id="main">
-    <!-- PORTADA -->
-    <section class="hero" id="inicio" aria-labelledby="hero-title" data-portada data-agua data-nada="img/3d/casa-1/nada.webp" data-datos="img/3d/casa-1/datos.webp">
+    <!-- PORTADA: foto de Karim. El revelado (solo luz y color) está en herramientas/fotos/portada.mjs -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
       <div class="hero__media">
         <picture>
-          <source media="(max-width: 734px)" srcset="img/3d/casa-1/todas-1280.webp 1280w, img/3d/casa-1/todas-2000.webp 2000w" sizes="190vw" />
-          <img class="hero__img" src="img/3d/casa-1/todas-2000.webp" srcset="img/3d/casa-1/todas-1280.webp 1280w, img/3d/casa-1/todas-2000.webp 2000w, img/3d/casa-1/todas-3200.webp 3200w" sizes="106vw" width="3200" height="1200" alt="Ilustración en 3D: una casa mediterránea de noche con las luces encendidas, placas solares en el tejado, piscina y la unidad exterior del aire acondicionado" fetchpriority="high" decoding="async" />
+          <source media="(max-width: 1068px) and (orientation: portrait)" type="image/avif" srcset="img/portada/karim-escalera-v-800.avif 800w, img/portada/karim-escalera-v-1200.avif 1200w, img/portada/karim-escalera-v-1700.avif 1700w" sizes="100vw" />
+          <source media="(max-width: 1068px) and (orientation: portrait)" type="image/webp" srcset="img/portada/karim-escalera-v-800.webp 800w, img/portada/karim-escalera-v-1200.webp 1200w, img/portada/karim-escalera-v-1700.webp 1700w" sizes="100vw" />
+          <source type="image/avif" srcset="img/portada/karim-escalera-a-1400.avif 1400w, img/portada/karim-escalera-a-2000.avif 2000w, img/portada/karim-escalera-a-3024.avif 3024w" sizes="100vw" />
+          <img class="hero__img" src="img/portada/karim-escalera-a-2000.webp" srcset="img/portada/karim-escalera-a-1400.webp 1400w, img/portada/karim-escalera-a-2000.webp 2000w, img/portada/karim-escalera-a-3024.webp 3024w" sizes="100vw" width="3024" height="2016" alt="Karim, subido a una escalera, conecta la unidad exterior de un aire acondicionado" fetchpriority="high" decoding="async" />
         </picture>
-        <canvas class="hero__luz" aria-hidden="true"></canvas>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__content wrap--hero">
         <h1 class="hero__title" id="hero-title">
           <span class="hero__name" lang="ca" data-text="nombre">Instal·lacions Karim i Omar</span><span class="visually-hidden">. </span>
-          <span class="hero__headline"><span class="hero__frase">Luz, agua y clima.</span> <span class="hero__frase hero__accent">Bien hecho.</span></span>
+          <span class="hero__headline">Bien <span class="hero__accent">hecho.</span></span>
         </h1>
         <p class="hero__fact"><span data-subtitulo>Electricidad, fontanería y climatización</span> en <span data-text="zona">Ulldecona, Alcanar y els Barris</span>.</p>
-        <div class="hero__cta">
-          <a class="btn" href="#contacto">Pedir presupuesto gratis</a>
-          <a class="hero__tel" data-tel href="tel:696192616"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span data-text="telefono">696 19 26 16</span></a>
-        </div>
+        <a class="btn hero__btn" href="#contacto">Pedir presupuesto</a>
       </div>
     </section>
 
@@ -994,7 +992,6 @@
 
   <script src="script.js?v=20261223a" defer></script>
   <script src="despiece.js?v=20261223a" defer></script>
-  <script src="portada.js?v=20261223a" defer></script>
   <script src="textos.js?v=20261223a" defer></script>
   <script src="casa.js?v=20261223a" defer></script>
   <script src="cable.js?v=20261223a" defer></script>
