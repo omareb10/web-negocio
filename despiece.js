@@ -373,6 +373,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       if (!modo || !porBajar.length) return null;
       const lejos = Math.max(0, top - scrollY - H, (scrollY - top - alto) * 2) / H, n = porBajar[0], s = suelta(n);
       if (lejos > (s ? 5 : 3) || (!activa && !s && (!K.cargada() || K.faltaFoto()))) return null;
+      if (lejos > 1 && !K.cargada() && scrollY < 40) return null; // recién abierta y sin bajar todavía: la portada va primero
       return { turno: (s ? 0 : activa ? 1500 : 2000) + Math.min(99, lejos), bajar: () => { porBajar.shift(); const im = imgs[n]; im.fetchPriority = s || activa ? "high" : "low"; im.src = `${base}/${juego}/${n}.webp`; return im._ok; } };
     });
 

@@ -15,7 +15,7 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | 5. Reseñas y sugerencias | Hecho |
 | 6. Cable de luz | Hecho |
 | 7. ¿Qué te pasa? | Hecho |
-| 8. Acabado profesional | En curso |
+| 8. Acabado profesional | Hecho |
 
 ## Decisiones tomadas
 
@@ -50,11 +50,30 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | Antes: página entera | 8,98 MB | 7,23 MB |
 | Antes: al abrir (2,5 s después) | 0,33 MB (1,96 MB) | 0,30 MB (1,76 MB) |
 | Antes: LCP | 704 ms | 680 ms |
+| **Ahora: página entera** | **6,17 MB** | **4,60 MB** |
+| **Ahora: al abrir (2,5 s después)** | **1,21 MB (2,15 MB)** | **0,65 MB (1,09 MB)** |
+| **Ahora: LCP** | **588 ms** | **580 ms** |
 | Cuadro: fotogramas → piezas | 1,6 → 0,42 MB | 1,0 → 0,25 MB |
 | Grifo: fotogramas → piezas | 1,4 → 0,48 MB | 0,9 → 0,28 MB |
 | Placas: fotogramas → piezas | 2,2 → 0,48 MB | 1,3 → 0,27 MB |
 | Split con fotogramas → con piezas | 2,10 → 0,96 MB | 1,07 → 0,45 MB |
 
+La portada se ve antes que antes. La página termina de cargar algo más tarde (1,4 s en móvil; antes, 0,7 s), porque se adelantan dos fotos de la galería. No frena nada de lo que se ve.
+La casa interactiva va a 60 imágenes por segundo en el motor de Safari de este ordenador, y el resto de la página también. **No está probada en un iPhone de verdad.**
+
+## Lo que falta de Omar y Karim
+
+1. Los precios: las preguntas están en `PRECIOS.md`.
+2. Que Karim mire el cuadro eléctrico y los consejos de «¿Qué te pasa?» (están en `textos.js`).
+3. Reseñas reales, con permiso, y el enlace de Google cuando exista.
+4. Probar en un iPhone.
+
+## Propuesta de orden (no está hecha)
+
+Subir «Trabajos realizados» justo detrás de «Así trabajamos»: son fotos reales, y dan confianza antes que el 3D. La calculadora podría ir detrás de la casa.
+
 ## Anotado para Omar
+
+- Hay seis fotos nuevas `img/trabajos/*-n.webp`: son las mismas fotos en un tamaño intermedio para el móvil.
 
 - `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya casi no se usan: de `sol-2` queda una imagen en la galería «Lo que hacemos». No los he borrado.

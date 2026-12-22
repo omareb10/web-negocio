@@ -686,6 +686,11 @@ img.despiece__fija { height: auto; margin-top: var(--space-24); }
   .casa.is-averia .casa__salidas { flex-wrap: wrap; margin-top: var(--space-24); }
   .casa.is-averia .casa__salidas .btn { width: 100%; }
 }
+@media (max-width: 1068px) and (orientation: landscape) {
+  .casa.is-viva.is-averia .casa__marco::before { display: block; }
+  .casa.is-averia .casa__panel:not([hidden]) { left: 6.25%; right: auto; top: var(--lnav-h); bottom: 0; width: 42%; padding: var(--space-16) 0; overflow-y: auto; background: none; }
+}
+@media (max-width: 1068px) and (min-height: 501px) and (orientation: landscape) { .casa.is-averia .casa__panel:not([hidden]) { display: grid; align-content: safe center; } }
 html.casa-abierta .fab.fab { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .casa__panel, .casa__texto.is-nuevo { animation: none; } .casa.is-viva .casa__lienzo { transition: none; } }
 
@@ -729,6 +734,10 @@ html:not(.js) .calc { display: none; }
 .calc__lista dt { color: var(--c-text-2); }
 .calc__lista dd { margin: 0; }
 .calc__lista .link { min-height: 40px; font-size: var(--fs-btn-sm); }
+.why__link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-12); }
+html:not(.js) .why__link { display: none; }
+/* El cable pasa por detrás de las pestañas que se salen por el borde */
+@media (max-width: 734px) { .section .seg__scroll { background: var(--c-black); } .section--alt .seg__scroll { background: var(--c-alt); } }
 .calc :is(button, a, input):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 @media (max-width: 1068px) { .calc__marco { grid-template-columns: minmax(0, 1fr); } .calc__caja { width: 100%; max-width: 692px; } .calc__intro .copy { max-width: 32em; } }
 @media (max-width: 734px) { .calc__marco { gap: var(--space-24); } .calc__opcion { min-height: 62px; font-size: 19px; } .calc__caja { min-height: 580px; } .calc__aviso { font-size: var(--fs-body); } .calc__salidas .btn { width: 100%; } .calc__salidas { justify-content: center; } .calc__lista > div { gap: var(--space-12); } }
@@ -808,10 +817,13 @@ main > .section, .scrub__stage, .scrub__track, .scrub__body, .casa__marco { isol
 .contact .cable :is(.cable__hilo, .cable__luz) { stroke: var(--c-oro-claro); }
 .enchufe { position: relative; display: flex; align-items: center; margin-top: var(--space-28); }
 .enchufe .btn { position: relative; z-index: 1; }
-.enchufe__clavija { width: 44px; height: 26px; margin-left: calc(-1 * var(--space-10)); visibility: hidden; opacity: 0; transform: translateX(26px); transition: transform 350ms var(--ease-out-soft), opacity 200ms linear, visibility 0s linear 350ms; }
+.enchufe__clavija { width: 44px; height: 26px; margin-left: calc(-1 * var(--space-10)); transition: transform 350ms var(--ease-out-soft), opacity 200ms linear, visibility 0s linear 350ms; }
+.js .enchufe:not(.is-encendido) .enchufe__clavija { visibility: hidden; opacity: 0; transform: translateX(26px); }
+html:not(.js) .enchufe__clavija { display: none; }
 .enchufe__patas { fill: none; stroke: var(--c-oro-claro); stroke-width: 3; }
 .enchufe__cuerpo { fill: var(--c-ink); }
 .js .enchufe.is-lista:not(.is-encendido) .btn { background: var(--c-alt); color: var(--c-text); }
+.js .enchufe.is-lista:not(.is-encendido) .btn:is(:hover, :active) { background: var(--c-btn); color: var(--c-on-btn); }
 .enchufe .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-oro) 22%, transparent), 0 10px 44px 6px color-mix(in srgb, var(--c-oro) 60%, transparent); opacity: 0; transition: opacity 600ms linear 250ms; }
 .enchufe.is-encendido .btn::before { opacity: 1; }
 .enchufe .btn { transition: background-color 300ms linear 250ms, color 300ms linear 250ms; }
@@ -1216,7 +1228,8 @@ html:not(.js) .faq__plus { display: none; }
   .lcard__link { padding-top: var(--space-40); }
   .faq__card { padding: 0 var(--space-24); }
   .faq__q button { padding: var(--space-20) 0; }
-  .index__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-inline: var(--space-16); }
+  .index__list { flex-wrap: wrap; justify-content: center; gap: var(--space-24) 0; padding-inline: var(--space-16); overflow: visible; }
+  .index__item { flex: 0 0 32%; }
   .index__item:first-child, .index__item:last-child { margin-inline: 0; }
   .index__link { width: auto; }
   .viewer__fig { padding: var(--space-64) var(--space-16) var(--space-80); }

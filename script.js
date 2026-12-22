@@ -209,7 +209,7 @@
   /* =========================================================
      Medidas de la página (se recalculan al cambiar de tamaño)
      ========================================================= */
-  const M = { umbralNav: 0, finHero: 0, claros: [], apartar: [], vh: innerHeight, lnavH: 52 };
+  const M = { umbralNav: 0, finHero: 0, claros: [], apartar: [], esconder: [], vh: innerHeight, lnavH: 52 };
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const medir = () => {
     M.vh = innerHeight;
@@ -222,6 +222,7 @@
     // para que llamar y WhatsApp estén siempre a mano.
     M.umbralNav = movil.matches ? topH : M.finHero - M.lnavH;
     M.claros = $$(".section--light, .section--index, .foot").map((s) => [docTop(s), docTop(s) + s.offsetHeight]);
+    M.esconder = movil.matches ? $$("[data-fab-hide]").map((el) => [docTop(el), docTop(el) + el.offsetHeight]) : []; // formularios en el móvil: ahí ya están llamar y WhatsApp en la barra
     M.apartar = $$("[data-fab-avoid]").map((el) => [docTop(el), docTop(el) + el.offsetHeight]);
     onScroll();
   };
@@ -239,7 +240,7 @@
     if (!visible && lToggle?.getAttribute("aria-expanded") === "true") setDrop(false);
     const sonda = y + M.lnavH / 2;
     lnav?.classList.toggle("is-light", M.claros.some(([a, b]) => sonda >= a && sonda < b));
-    fab?.classList.toggle("is-shown", y > M.finHero - M.vh * 0.5);
+    fab?.classList.toggle("is-shown", y > M.finHero - M.vh * 0.5 && !M.esconder.some(([a, b]) => a < y + M.vh - 110 && b > y + M.vh - 90));
     const abajo = y + M.vh;
     fab?.classList.toggle("is-raised", M.apartar.some(([a, b]) => a < abajo - 24 && b > abajo - 140));
     if (abajo >= root.scrollHeight - 2) revelarTodo();
