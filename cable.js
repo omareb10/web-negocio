@@ -96,7 +96,7 @@
     });
     cuerpo("#solar", "hilo");
     const casa = $("#casa .casa__marco"); if (casa) { const t = recto(casa, "hilo", 0, Math.round(casa.offsetHeight * 0.3)); t.svg.classList.add("cable--entierra"); }
-    seccion("#reformas", "hilo", true); seccion("#trabajos"); seccion("#porque", "hilo", true); seccion("#nosotros"); seccion("#resenas", "hilo", true); seccion("#calculadora", "hilo", true);
+    seccion("#reformas", "hilo", true); seccion("#trabajos"); seccion("#porque", "hilo", true); seccion("#nosotros"); seccion("#resenas");
 
     /* Final: entra en el botón de contacto y lo enciende */
     const btn = enchufe.querySelector(".btn"), a = s(doc(contacto)); let by = btn.offsetHeight / 2, bx = btn.offsetWidth + 34; // sin getBoundingClientRect: al aparecer, el botón viene desplazado

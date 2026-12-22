@@ -652,52 +652,6 @@ html.casa-abierta .fab.fab { opacity: 0; visibility: hidden; pointer-events: non
 @media (prefers-reduced-motion: reduce) { .casa__panel, .casa__texto.is-nuevo { animation: none; } .casa.is-viva .casa__lienzo { transition: none; } }
 
 /* =========================================================
-   8f. Calculadora de presupuesto orientativo (calculadora.js): una pregunta por pantalla, con respuestas grandes
-   ========================================================= */
-.calc__marco { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-40) var(--space-80); align-items: start; }
-.calc__intro .copy { margin-top: var(--space-16); max-width: 24em; }
-html:not(.js) .calc { display: none; }
-.calc__caja { min-height: 540px; }
-.calc__cab { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
-.calc__atras { min-height: 44px; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
-.calc__paso { font-size: var(--fs-btn-sm); color: var(--c-text-2); font-variant-numeric: tabular-nums; }
-.calc__barra { height: 2px; background: var(--c-hairline-soft); overflow: hidden; }
-.calc__barra span { display: block; height: 100%; background: var(--c-oro); transform-origin: 0 50%; }
-.calc__hoja { padding-top: var(--space-32); animation: calc-entra 350ms var(--ease-out-soft) both; }
-.calc__hoja.is-atras { animation-name: calc-vuelve; }
-@keyframes calc-entra { from { opacity: 0; transform: translateX(24px); } }
-@keyframes calc-vuelve { from { opacity: 0; transform: translateX(-24px); } }
-.calc__pregunta { font-size: var(--fs-phrase); line-height: var(--lh-phrase); letter-spacing: var(--ls-phrase); font-weight: var(--fw-semibold); outline: none; text-wrap: balance; }
-.calc__ayuda { margin-top: var(--space-12); font-size: var(--fs-card-caption); line-height: 1.4; color: var(--c-text-2); }
-.calc__opciones { list-style: none; margin: var(--space-24) 0 0; padding: 0; }
-.calc__opciones li + li { border-top: 1px solid var(--c-hairline-soft); }
-.calc__opcion { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); width: 100%; min-height: 68px; padding: var(--space-12) 0; text-align: left; color: var(--c-text); font-size: 21px; line-height: 1.25; letter-spacing: var(--ls-card-caption); transition: color var(--dur-paddle) linear; }
-.calc__opcion .chev { flex: none; margin-right: var(--space-6); color: var(--c-text-2); transition: transform var(--dur-paddle) linear, color var(--dur-paddle) linear; }
-.calc__opcion:hover, .calc__opcion[aria-pressed="true"] { color: var(--c-oro); }
-.calc__opcion:hover .chev { transform: translateX(4px); color: var(--c-oro); }
-.calc__opcion:active { background: var(--c-track); }
-.calc__otro { margin-top: var(--space-24); }
-.calc__otro label { font-size: var(--fs-body); color: var(--c-text-2); }
-.calc__fila { display: flex; gap: var(--space-12); margin-top: var(--space-8); }
-.calc__campo { flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--space-16); border: 1px solid var(--c-field-line); border-radius: var(--r-field); background: transparent; color: var(--c-text); font: inherit; font-size: 19px; }
-.calc__precio { font-size: var(--fs-chapter); line-height: var(--lh-chapter); letter-spacing: var(--ls-chapter); font-weight: var(--fw-semibold); outline: none; font-variant-numeric: tabular-nums; text-wrap: balance; }
-.calc__aviso { margin-top: var(--space-20); font-size: var(--fs-card-caption); line-height: 1.45; color: var(--c-text); }
-.calc__prueba { margin-bottom: var(--space-24); padding: var(--space-14) var(--space-20); border-radius: var(--r-field); background: var(--c-oro); color: var(--c-on-btn); font-size: var(--fs-body); line-height: 1.4; }
-.calc__salidas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-24); margin-top: var(--space-28); }
-.calc__nuevo { min-height: 44px; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
-.calc__sub { margin-top: var(--space-48); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
-.calc__lista { margin: var(--space-8) 0 0; }
-.calc__lista > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--space-16); align-items: center; min-height: 52px; padding-block: var(--space-6); border-top: 1px solid var(--c-hairline-soft); font-size: var(--fs-body); line-height: 1.3; }
-.calc__lista dt { color: var(--c-text-2); }
-.calc__lista dd { margin: 0; }
-.calc__lista .link { min-height: 40px; font-size: var(--fs-btn-sm); }
-html:not(.js) /* El cable pasa por detrás de las pestañas que se salen por el borde */
-.calc :is(button, a, input):focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
-@media (max-width: 1068px) { .calc__marco { grid-template-columns: minmax(0, 1fr); } .calc__caja { width: 100%; max-width: 692px; } .calc__intro .copy { max-width: 32em; } }
-@media (max-width: 734px) { .calc__marco { gap: var(--space-24); } .calc__opcion { min-height: 62px; font-size: 19px; } .calc__caja { min-height: 580px; } .calc__aviso { font-size: var(--fs-body); } .calc__salidas .btn { width: 100%; } .calc__salidas { justify-content: center; } .calc__lista > div { gap: var(--space-12); } }
-@media (prefers-reduced-motion: reduce) { .calc__hoja { animation: none; } }
-
-/* =========================================================
    8g. Reseñas y sugerencias (opiniones.js). Sin reseñas, cinco estrellas grandes por estrenar
    ========================================================= */
 .opina__marco { max-width: 692px; }
