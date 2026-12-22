@@ -3,3 +3,4 @@ herramientas/3d/preview/
 # Capturas de pantalla de trabajo: pesan mucho y se pueden volver a sacar
 .hallmark/capturas/
 .hallmark/direcciones/capturas/
+__pycache__/

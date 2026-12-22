@@ -87,3 +87,15 @@ El titular de la web ocupa la parte de arriba de cada fotograma (hasta el 38 % d
 1. Crea `escenas/<nombre>.js` a partir de `luz.js` o `agua.js`: importa `estudio.js` y cambia el modelo, las luces y el guion.
 2. Renderiza a `img/3d/<nombre>/1600` y `img/3d/<nombre>/900` con los mismos tamaños.
 3. En `index.html`, copia una sección `<section class="scrub" … data-scrub="img/3d/…">` y cambia `data-scrub`, el `id`, los textos y el póster (el último fotograma). El CSS (`.scrub…`) y el JS (`[data-scrub]`) ya valen para cualquier sección.
+
+## Despieces (`despiece/`)
+
+El split desmontado de Climatización no son fotogramas: son 25 imágenes sueltas (cada pieza y cada paso del montaje), hechas con Blender y
+con la misma cámara, que la web mueve. Pesa 451 KB en el móvil y 955 KB en pantallas de mucha densidad; con fotogramas eran 1,07 y 2,10 MB.
+
+1. `python despiece/modelo.py <texturas> <salida.blend>` modela el split. Antes, `node despiece/texturas.mjs <texturas>`.
+2. `python despiece/render.py <blend> <carpeta> 1900 128` saca las capas con fondo transparente (unos 4 minutos en un M5).
+3. `node despiece/empaquetar.mjs <carpeta> <salida> <px/m> …` las recorta y las pasa a WebP con sus posiciones (`capas.json`).
+
+El Python necesita el paquete `bpy` 5.2 (Blender como módulo). Van en `img/3d/clima-2/g` y `/m`; si se cambian, a una carpeta con otro
+nombre, porque `img/3d` se guarda un año en el navegador.
