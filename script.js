@@ -135,7 +135,7 @@
     const ancha = (t.ancho || 0) > (t.alto || 0);
     const m = `${t.archivo}-m.webp`; const g = `${t.archivo}-g.webp`;
     return `<li class="tile work${ancha ? " tile--wide" : ""}" data-cat="${esc(t.categoria)}"><figure>`
-      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, ${ancha ? 696 : 372}px" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /><span class="work__plus" aria-hidden="true"><svg class="work__icon"><use href="#i-plus" /></svg></span></a>`
+      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, ${ancha ? 696 : 372}px" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /></a>`
       + `<figcaption class="tile__cap">${conClave(t.pie, t.clave)}</figcaption></figure></li>`;
   };
   const quitarSeccion = (id) => {
@@ -146,14 +146,6 @@
     if (!S.trabajos.length) quitarSeccion("trabajos");
     else {
       fill("trabajos", S.trabajos.map(tileTrabajo).join(""));
-      const usadas = new Set(S.trabajos.map((t) => t.categoria));
-      const cats = (S.categoriasTrabajos || []).filter((c) => usadas.has(c.id));
-      const filtros = $('[data-list="filtros"]');
-      if (cats.length < 2) $('[data-seg="trabajos"]')?.remove(); // con una sola categoría, el filtro sobra
-      else if (filtros) {
-        filtros.innerHTML = '<span class="seg__glider" aria-hidden="true"><span class="seg__l"></span><span class="seg__m"></span><span class="seg__r"></span></span>'
-          + [{ id: "todos", nombre: "Todos" }, ...cats].map((c, i) => `<button class="seg__tab" type="button" data-filtro="${esc(c.id)}" aria-pressed="${i === 0}">${esc(c.nombre)}</button>`).join("");
-      }
     }
   }
   if (Array.isArray(S.faq)) {
@@ -744,74 +736,12 @@
   });
 
   /* =========================================================
-     Pestañas segmentadas: el fondo de la activa se desliza a la nueva (0,3 s)
-     ========================================================= */
-  const segmentos = [];
-  const segmentar = (seg, alElegir) => {
-    const tabs = $$(".seg__tab", seg);
-    if (!tabs.length) return;
-    const esTab = tabs[0].getAttribute("role") === "tab";
-    const marca = esTab ? "aria-selected" : "aria-pressed";
-    const glider = $(".seg__glider", seg); const caja = $(".seg__scroll", seg);
-    const activa = () => tabs.find((t) => t.getAttribute(marca) === "true") || tabs[0];
-    const pintar = (tab, animar) => {
-      if (!glider || !tab.offsetWidth) return;
-      glider.classList.toggle("is-instant", !animar);
-      seg.style.setProperty("--gx", tab.offsetLeft);
-      seg.style.setProperty("--gw", tab.offsetWidth);
-      if (!animar) { void glider.offsetWidth; glider.classList.remove("is-instant"); }
-      seg.classList.add("is-ready");
-    };
-    const elegir = (tab, animar = true, foco = false) => {
-      tabs.forEach((t) => {
-        const on = t === tab; t.setAttribute(marca, String(on));
-        if (esTab) t.tabIndex = on ? 0 : -1;
-      });
-      pintar(tab, animar && !reduce.matches);
-      if (foco) tab.focus();
-      if (caja && caja.scrollWidth > caja.clientWidth + 1) {
-        caja.scrollTo({ left: tab.offsetLeft - (caja.clientWidth - tab.offsetWidth) / 2, behavior: animar && !reduce.matches ? "smooth" : "auto" });
-      }
-      alElegir(tab, animar);
-    };
-    tabs.forEach((t) => t.addEventListener("click", () => { if (t.getAttribute(marca) !== "true") elegir(t); }));
-    if (esTab) seg.addEventListener("keydown", (e) => {
-      const i = tabs.indexOf(document.activeElement); if (i < 0) return;
-      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (j == null) return;
-      e.preventDefault(); elegir(tabs[(j + tabs.length) % tabs.length], true, true);
-    });
-    elegir(activa(), false);
-    segmentos.push(() => pintar(activa(), false));
-  };
-
-  // Por qué con nosotros: cada pestaña enseña su bloque, con fundido de 250 ms
-  const segPorque = $('[data-seg="porque"]');
-  if (segPorque) {
-    const paneles = $$(".why__panel");
-    segmentar(segPorque, (tab) => {
-      const id = tab.getAttribute("aria-controls");
-      paneles.forEach((p) => p.classList.toggle("is-active", p.id === id));
-    });
-  }
-
-  /* =========================================================
-     Trabajos realizados: filtro por tipo y visor a pantalla completa
+     Trabajos realizados: visor a pantalla completa
      (la foto crece desde su tarjeta con View Transitions; si no, fundido y escala 0,96 a 1)
      ========================================================= */
   const obras = $("[data-works]");
   if (obras) {
     const track = $(".tiles__track", obras);
-    const segObras = $('[data-seg="trabajos"]');
-    if (segObras) segmentar(segObras, (tab, animar) => {
-      const f = tab.dataset.filtro;
-      $$(".work", track).forEach((li) => { li.hidden = !(f === "todos" || li.dataset.cat === f); });
-      if (!animar) return;
-      track.scrollTo({ left: 0, behavior: "auto" });
-      track.classList.remove("is-fresh"); void track.offsetWidth; track.classList.add("is-fresh");
-      obras.estado?.();
-    });
-
     const visor = document.createElement("dialog");
     visor.className = "viewer";
     visor.setAttribute("aria-label", "Foto ampliada");
@@ -923,9 +853,6 @@
     b.addEventListener("click", () => poner(!it.classList.contains("is-open")));
   });
 
-  // Orden de entrada de los iconos del índice
-  $$(".index__item").forEach((el, i) => el.style.setProperty("--i", i));
-
   /* =========================================================
      Panel del formulario (el aviso legal y la privacidad son páginas: /aviso-legal y /privacidad)
      ========================================================= */
@@ -991,9 +918,6 @@
   if ("ResizeObserver" in window) new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(medir); }).observe(document.body);
   addEventListener("load", medir);
   document.fonts?.ready.then(medir);
-  const repintar = () => segmentos.forEach((f) => f());
-  addEventListener("resize", repintar);
-  document.fonts?.ready.then(repintar);
 
   window.KARIM = { $, $$, esc, S, reduce, movil, clamp, nuevaEscena, despertar, medir, cola, repartir, faltaFoto, cargada: () => cargada };
   window.KARIM_OK = true;

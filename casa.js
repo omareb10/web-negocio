@@ -61,7 +61,7 @@
   function montaPanel(k, cuerpo) {
     const t = X[k]; texto = el("p", { class: "casa__texto", "aria-live": "polite" });
     panel.replaceChildren(el("h3", { class: "casa__titulo", tabindex: "-1" }, t.titulo), texto, el("div", { class: "casa__mandos" }, ...cuerpo), el("div", { class: "casa__salidas" },
-      el("a", { class: "btn btn--wa", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t.whatsapp)}`, target: "_blank", rel: "noopener" }, X.quiero), boton(X.volver, () => cerrar(), "casa__volver link")));
+      el("a", { class: "btn", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t.whatsapp)}`, target: "_blank", rel: "noopener" }, X.quiero), boton(X.volver, () => cerrar(), "casa__volver link")));
   }
 
   function limpia() { // todo encendido y en su sitio
@@ -136,7 +136,7 @@
     ahorro: { vista: "placas", haz() { casa.hora = 13; casa.energia(13); } },
   };
   const conTelefonos = (t) => { const p = el("p", { class: "averia__peligro" }); t.split("112").forEach((x, i, l) => p.append(x, ...(i < l.length - 1 ? [el("a", { href: "tel:112" }, "112")] : []))); return p; };
-  const pideAyuda = (a) => el("a", { class: "btn btn--wa", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(a.whatsapp)}`, target: "_blank", rel: "noopener" }, Y.ayuda);
+  const pideAyuda = (a) => el("a", { class: "btn", href: `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(a.whatsapp)}`, target: "_blank", rel: "noopener" }, Y.ayuda);
   const consejos = (a) => [a.peligro === "" ? null : conTelefonos(a.peligro || Y.electrico), el("dl", { class: "averia__datos" }, ...["suele", "mientras", "no"].map((k) => el("div", {}, el("dt", {}, Y[k]), el("dd", {}, a[k]))))].filter(Boolean);
   const llama = () => el("a", { class: "link casa__volver", href: `tel:${String(S.telefono).replace(/\D/g, "")}` }, Y.llamar);
   function averia(k) {

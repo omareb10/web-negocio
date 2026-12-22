@@ -85,6 +85,10 @@
   --c-scrim-strong: rgba(0, 0, 0, 0.8);
   --c-scrim: rgba(0, 0, 0, 0.72);
   --c-scrim-soft: rgba(0, 0, 0, 0.45);
+  /* La foto de la portada se apaga en el negro: tumbada, de pie y en el móvil tumbado */
+  --c-velo-portada: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 16%, rgba(0, 0, 0, 0.62) 32%, rgba(0, 0, 0, 0.18) 50%, transparent 62%), linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 11%), linear-gradient(to right, #000, rgba(0, 0, 0, 0.2) 3%, transparent 7%, transparent 86%, rgba(0, 0, 0, 0.4) 96%, #000);
+  --c-velo-portada-pie: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.86) 10%, rgba(0, 0, 0, 0.3) 24%, transparent 36%), linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 12%);
+  --c-velo-portada-tumbado: linear-gradient(to right, #000, rgba(0, 0, 0, 0.5) 16%, transparent 40%), linear-gradient(to top, #000, transparent 30%);
   --c-shadow-rest: rgba(0, 0, 0, 0.08);
   --c-shadow-hover: rgba(0, 0, 0, 0.16);
   --c-foot-text: rgba(0, 0, 0, 0.56);
@@ -92,6 +96,7 @@
   --c-foot-line: rgba(0, 0, 0, 0.16);
   --c-field-line: #86868b;
   --c-error: #e30000;
+  --c-error-oscuro: #ff6961;  /* el mismo aviso, sobre fondo oscuro */
   --c-ok: #1a7f37;
   --c-focus: #2997ff;
   --c-focus-light: #0066cc;
@@ -99,21 +104,21 @@
   /* ---------- Letra ---------- */
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
 
-  --fs-hero-eyebrow: 28px;  --lh-hero-eyebrow: 1.14286; --ls-hero-eyebrow: 0.007em;
-  --fs-hero: 80px;          --lh-hero: 1.05;            --ls-hero: -0.015em;
-  --fs-xxl: 96px;           --lh-xxl: 1.04167;          --ls-xxl: -0.015em;
-  --fs-xxl-eyebrow: 21px;   --lh-xxl-eyebrow: 1;        --ls-xxl-eyebrow: 0.011em;
-  --fs-xxl-copy: 21px;      --lh-xxl-copy: 1.381;       --ls-xxl-copy: 0.011em;
-  --fs-chapter: 64px;       --lh-chapter: 1.0625;       --ls-chapter: -0.009em;
-  --fs-section: 48px;       --lh-section: 1.08349;      --ls-section: -0.003em;
+  --fs-hero-eyebrow: 28px;  --lh-hero-eyebrow: 1.14286; --ls-hero-eyebrow: -0.004em;
+  --fs-hero: 80px;          --lh-hero: 1.05;            --ls-hero: -0.0285em;
+  --fs-xxl: 96px;           --lh-xxl: 1.04167;          --ls-xxl: -0.0285em;
+  --fs-xxl-eyebrow: 21px;   --lh-xxl-eyebrow: 1;        --ls-xxl-eyebrow: -0.006em;
+  --fs-xxl-copy: 21px;      --lh-xxl-copy: 1.381;       --ls-xxl-copy: -0.006em;
+  --fs-chapter: 64px;       --lh-chapter: 1.0625;       --ls-chapter: -0.02em;
+  --fs-section: 48px;       --lh-section: 1.08349;      --ls-section: -0.0135em;
   --fs-section-link: 17px;  --lh-section-link: 1.235;   --ls-section-link: -0.022em;
   --fs-body: 17px;          --lh-body: 1.47059;         --ls-body: -0.022em;
   --fs-caption: 17px;       --lh-caption: 1.235;        --ls-caption: -0.022em;
-  --fs-card-caption: 21px;  --lh-card-caption: 1.19048; --ls-card-caption: 0.011em;
-  --fs-scrub: 80px;         --lh-scrub: 1.05;           --ls-scrub: -0.015em;
+  --fs-card-caption: 21px;  --lh-card-caption: 1.19048; --ls-card-caption: -0.006em;
+  --fs-scrub: 80px;         --lh-scrub: 1.05;           --ls-scrub: -0.0285em;
   --fs-step: 64px;
-  --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: 0.007em;
-  --fs-phrase: 40px;        --lh-phrase: 1.1;           --ls-phrase: 0;
+  --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: -0.004em;
+  --fs-phrase: 40px;        --lh-phrase: 1.1;           --ls-phrase: -0.0085em;
   --fs-tab: 17px;           --lh-tab: 22px;             --ls-tab: -0.022em;
   --fs-btn-sm: 14px;        --lh-btn-sm: 18px;
   --fs-btn: 17px;
@@ -242,15 +247,15 @@
 /* Tableta: 735 a 1068 */
 @media (max-width: 1068px) {
   :root {
-    --fs-hero: 64px; --lh-hero: 1.0625; --ls-hero: -0.009em;
-    --fs-hero-eyebrow: 24px; --lh-hero-eyebrow: 1.16667; --ls-hero-eyebrow: 0.009em;
-    --fs-xxl: 64px; --lh-xxl: 1.0625; --ls-xxl: -0.009em;
-    --fs-xxl-eyebrow: 19px; --lh-xxl-eyebrow: 1.05263; --ls-xxl-eyebrow: 0.012em;
-    --fs-xxl-copy: 19px; --lh-xxl-copy: 1.4211; --ls-xxl-copy: 0.012em;
-    --fs-chapter: 48px; --lh-chapter: 1.08349; --ls-chapter: -0.003em;
-    --fs-scrub: 64px; --lh-scrub: 1.0625; --ls-scrub: -0.009em;
+    --fs-hero: 64px; --lh-hero: 1.0625; --ls-hero: -0.02em;
+    --fs-hero-eyebrow: 24px; --lh-hero-eyebrow: 1.16667; --ls-hero-eyebrow: -0.007em;
+    --fs-xxl: 64px; --lh-xxl: 1.0625; --ls-xxl: -0.02em;
+    --fs-xxl-eyebrow: 19px; --lh-xxl-eyebrow: 1.05263; --ls-xxl-eyebrow: 0em;
+    --fs-xxl-copy: 19px; --lh-xxl-copy: 1.4211; --ls-xxl-copy: 0em;
+    --fs-chapter: 48px; --lh-chapter: 1.08349; --ls-chapter: -0.0135em;
+    --fs-scrub: 64px; --lh-scrub: 1.0625; --ls-scrub: -0.02em;
     --fs-step: 48px;
-    --fs-section: 40px; --lh-section: 1.1; --ls-section: 0;
+    --fs-section: 40px; --lh-section: 1.1; --ls-section: -0.0085em;
     --sec-pad: var(--space-120);
     --sec-pad-reduced: var(--space-96);
     --hl-pad-top: var(--space-120);
@@ -273,20 +278,21 @@
   :root {
     --gnav-h: 48px;
     --ribbon-h: 72px;
-    --fs-hero: 40px; --lh-hero: 1.1; --ls-hero: 0;
-    --fs-hero-eyebrow: 21px; --lh-hero-eyebrow: 1.19048; --ls-hero-eyebrow: 0.011em;
-    --fs-xxl: 40px; --lh-xxl: 1.1; --ls-xxl: 0;
+    --fs-hero: 40px; --lh-hero: 1.1; --ls-hero: -0.0085em;
+    --fs-hero-eyebrow: 21px; --lh-hero-eyebrow: 1.19048; --ls-hero-eyebrow: -0.006em;
+    --fs-xxl: 40px; --lh-xxl: 1.1; --ls-xxl: -0.0085em;
     --fs-xxl-eyebrow: 17px; --lh-xxl-eyebrow: 1.05882; --ls-xxl-eyebrow: -0.022em;
-    --fs-xxl-copy: 17px; --lh-xxl-copy: 1.47059; --ls-xxl-copy: -0.022em;
-    --fs-chapter: 40px; --lh-chapter: 1.1; --ls-chapter: 0;
-    --fs-section: 32px; --lh-section: 1.125; --ls-section: 0.004em;
-    --fs-section-link: 14px;
-    --fs-scrub: 40px; --lh-scrub: 1.1; --ls-scrub: 0;
+    --fs-xxl-copy: 19px; --lh-xxl-copy: 1.4211; --ls-xxl-copy: 0em;
+    --fs-chapter: 40px; --lh-chapter: 1.1; --ls-chapter: -0.0085em;
+    --fs-section: 32px; --lh-section: 1.125; --ls-section: -0.004em;
+    --fs-section-link: 17px;
+    --fs-scrub: 40px; --lh-scrub: 1.1; --ls-scrub: -0.0085em;
     --fs-step: 40px;
-    --fs-card-caption: 17px; --lh-card-caption: 1.23536; --ls-card-caption: -0.022em;
-    --fs-card-title: 24px; --lh-card-title: 1.16667; --ls-card-title: 0.009em;
-    --fs-phrase: 28px; --lh-phrase: 1.14286; --ls-phrase: 0.007em;
+    --fs-card-caption: 19px; --lh-card-caption: 1.2632; --ls-card-caption: 0em;
+    --fs-card-title: 24px; --lh-card-title: 1.16667; --ls-card-title: -0.007em;
+    --fs-phrase: 28px; --lh-phrase: 1.14286; --ls-phrase: -0.004em;
     --fs-menu: 24px;
+    --fs-gnav: 14px; --fs-foot: 14px; --fs-note: 14px; --lh-foot: 1.43;   /* nada por debajo de 14 px en el móvil */
     --sec-pad: var(--space-96);
     --sec-pad-reduced: var(--space-80);
     --hl-pad-top: var(--space-96);
