@@ -10,10 +10,10 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | 0. Split desmontado | Hecho: guardado en `clima-despiece` y montado en `noche` |
 | 1. Portada nueva | Hecho: A (casa que se enciende) puesta; B (interruptor) en `portada-b.html` |
 | 2. Cuadro, grifo y placas desmontados | Hecho |
-| 3. Casa 3D interactiva | En curso |
-| 4. Calculadora | Pendiente |
-| 5. Reseñas y sugerencias | Pendiente |
-| 6. Cable de luz | Pendiente |
+| 3. Casa 3D interactiva | Hecho |
+| 4. Calculadora | Hecho |
+| 5. Reseñas y sugerencias | Hecho |
+| 6. Cable de luz | En curso |
 | 7. ¿Qué te pasa? | Pendiente |
 | 8. Acabado profesional | Pendiente |
 
@@ -33,6 +33,11 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 - Placas: las protecciones se montan antes que la batería, y el inversor al final, porque va encima de ella.
 - Fontanería: antes había un calentador; ahora, el grifo. El titular «Agua caliente, cuando la necesitas» se queda.
 
+- Casa interactiva: es la misma casa de la portada. La luz de cada lámpara está calculada en Blender y el navegador la mezcla; el sol y las sombras son en directo. Va detrás de Energía solar, sin mover nada. Pesa 0,85 MB en ordenador y 0,72 MB en móvil (librería incluida) y solo se descarga al acercarse.
+- La batería y el consumo de la casa son un ejemplo de un día de sol, y lo pone. No hay ni un kilovatio inventado.
+- Calculadora: **la web publicada no enseña precios mientras haya alguno en PENDIENTE**; manda las respuestas por WhatsApp. En este ordenador sí salen, con el aviso.
+- Reseñas: se publican desde `resenas.js`, y solo si pone `permiso: true`. El enlace de Google está preparado y vacío.
+
 ## Medidas (primera visita, 4G simulado de 9 Mb/s)
 
 | | Ordenador | Móvil |
@@ -47,4 +52,4 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 
 ## Anotado para Omar
 
-- `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya no se usan. No los he borrado.
+- `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya casi no se usan: de `sol-2` queda una imagen en la galería «Lo que hacemos». No los he borrado.

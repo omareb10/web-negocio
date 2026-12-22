@@ -1,12 +1,13 @@
 # La casa de la portada y de la casa interactiva. Medidas en metros: x a la derecha, y hacia el fondo, z hacia arriba.
 #   python modelo.py <salida.blend>
-import sys, math, random
+import sys, math, random, os
 import bpy, bmesh
 from mathutils import Vector, Matrix
 from math import sin, cos, pi, radians
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 R = random.Random(7)
+WEB = bool(os.environ.get('WEB'))  # versión ligera para la casa interactiva: menos caras, hojas en tarjetas y las piezas de extras_web.py
 COLS = {}
 
 
@@ -87,6 +88,7 @@ def malla(n, v, f, m, c, suave=False):
 
 
 def caja(n, x0, x1, y0, y1, z0, z1, m, c, r=0, seg=3):
+    if WEB: seg = 2 if r >= .04 else 1; r = r if r >= .008 else 0
     b = bmesh.new(); bmesh.ops.create_cube(b, size=1)
     for v in b.verts: v.co = Vector(((x0 + x1) / 2 + v.co.x * (x1 - x0), (y0 + y1) / 2 + v.co.y * (y1 - y0), (z0 + z1) / 2 + v.co.z * (z1 - z0)))
     if r: bmesh.ops.bevel(b, geom=b.edges[:], offset=r, segments=seg, profile=.5, affect='EDGES')
@@ -117,6 +119,7 @@ def muro(n, eje, a0, a1, b0, b1, z0, z1, huecos, m, c):
 
 
 def tubo(n, pts, r, m, c, seg=12, r1=None):
+    if WEB: seg = min(seg, 5 if r < .012 else 8 if r < .05 else 20)
     pts = [Vector(p) for p in pts]; V, F = [], []; k = len(pts); u = None
     for i, p in enumerate(pts):
         t = (pts[min(i + 1, k - 1)] - pts[max(i - 1, 0)]).normalized()
@@ -133,6 +136,7 @@ def cil(n, x, y, z0, z1, r, m, c, seg=40, r1=None): return tubo(n, [(x, y, z0), 
 
 
 def disco(n, centro, eje, r0, r1, g, m, c, seg=64):
+    if WEB: seg = 28
     e = Vector(eje).normalized(); a = Vector(centro); u = e.orthogonal().normalized(); w = e.cross(u); V, F = [], []
     for j in range(seg):
         d = u * cos(2 * pi * j / seg) + w * sin(2 * pi * j / seg); V += [a + d * r0, a + d * r1, a + d * r0 + e * g, a + d * r1 + e * g]
@@ -214,13 +218,14 @@ def tej(x, s, h=0, lado=1):  # s: metros por el faldón desde el alero; h: altur
     y = EY0 + s * cos(PEND) - h * sin(PEND); z = EZ0 + s * sin(PEND) + h * cos(PEND); return (x, y if lado > 0 else 2 * CY - y, z)
 TX0, TX1 = AX0 - .45, AX1 + .45
 for l in (1, -1):
-    q = [tej(TX0, 0, -.10, l), tej(TX1, 0, -.10, l), tej(TX1, LARGO, -.10, l), tej(TX0, LARGO, -.10, l), tej(TX0, 0, 0, l), tej(TX1, 0, 0, l), tej(TX1, LARGO, 0, l), tej(TX0, LARGO, 0, l)]
+    so = .62 if WEB and l < 0 else 0  # en la interactiva, el alero de atrás no asoma por el costado
+    q = [tej(TX0, so, -.10, l), tej(TX1, so, -.10, l), tej(TX1, LARGO, -.10, l), tej(TX0, LARGO, -.10, l), tej(TX0, so, 0, l), tej(TX1, so, 0, l), tej(TX1, LARGO, 0, l), tej(TX0, LARGO, 0, l)]
     malla('faldon', q, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [3, 0, 4, 7]], cal, 'tejado')
     paso, fila = .215, .37; nf = int(LARGO / fila) + 1; nc = int((TX1 - TX0) / paso)
-    V, F, mi = [], [], []; NS = 8
+    V, F, mi = [], [], []; NS = 5 if WEB else 8
     for i in range(nc):
         cx = TX0 + paso * (i + .5)
-        for j in range(nf):
+        for j in range(2 if so else 0, nf):
             s0 = j * fila - .03; s1 = min(LARGO + .02, s0 + fila + .06); dx = R.uniform(-.004, .004); tono = R.choice((0, 0, 1, 1, 2)); k = len(V)
             for s, r_, h in ((s0, .098, .030), (s1, .080, .006)):
                 for a in range(NS + 1):
@@ -228,7 +233,9 @@ for l in (1, -1):
                 for a in range(NS + 1):
                     t = pi * a / NS; V.append(tej(cx + dx + cos(t) * (r_ - .013), s, h + sin(t) * (r_ - .013) * .78, l))
             n = NS + 1
-            for a in range(NS): F.append([k + a, k + a + 1, k + 2 * n + a + 1, k + 2 * n + a]); F.append([k + a, k + n + a, k + n + a + 1, k + a + 1]); mi += [tono, tono]
+            for a in range(NS):
+                F.append([k + a, k + a + 1, k + 2 * n + a + 1, k + 2 * n + a]); mi.append(tono)
+                if not WEB: F.append([k + a, k + n + a, k + n + a + 1, k + a + 1]); mi.append(tono)
     o = malla('tejas', V, F, teja_m[0], 'tejado', True); [o.data.materials.append(m) for m in teja_m[1:]]; o.data.polygons.foreach_set('material_index', mi)
     b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free()
 for i in range(int((TX1 - TX0) / .36)):
@@ -262,7 +269,7 @@ PY = -1.9
 for x in (.95, 6.55): caja('pilar', x - .09, x + .09, PY, PY + .18, .06, 2.62, madera, 'porche', .008)
 caja('viga_p', .7, 6.85, PY - .02, PY + .20, 2.62, 2.86, madera, 'porche', .008); caja('viga_m', .7, 6.85, BY0 - .14, BY0, 2.62, 2.86, madera, 'porche', .008)
 for i in range(10): x = .82 + i * .655; caja('viga', x - .045, x + .045, PY - .30, BY0, 2.86, 3.02, madera, 'porche', .006)
-for i in range(52): y = PY - .22 + i * .067; tubo('cana', [(.62, y, 3.035 + R.uniform(-.004, .004)), (6.92, y, 3.035 + R.uniform(-.004, .004))], .016 + R.uniform(-.004, .003), R.choice((roble, madera)), 'porche', 6)
+for i in range(52): y = PY - .22 + i * .067; tubo('cana', [(.62, y, 3.035 + R.uniform(-.004, .004)), (6.92, y, 3.035 + R.uniform(-.004, .004))], (.021 if WEB else .016) + R.uniform(-.004, .003), R.choice((roble, madera)), 'porche', 6)
 caja('porche_suelo', .6, 7.0, PY - .35, BY0, -.1, .06, losa, 'exterior')
 
 # ===== Piscina, caminos y jardín =====
@@ -270,12 +277,32 @@ QX0, QX1, QY0, QY1 = 1.4, 8.2, -6.6, -3.9
 for n, q in dict(a=(QX0 - .4, QX1 + .4, QY0 - .4, QY0), b=(QX0 - .4, QX1 + .4, QY1, QY1 + .4), c=(QX0 - .4, QX0, QY0, QY1), d=(QX1, QX1 + .4, QY0, QY1)).items(): caja('borde_' + n, *q, -.10, .045, losa, 'exterior', .012)
 for n, q in dict(f=(QX0, QX1, QY0, QY1, -1.45, -1.40), a=(QX0 - .05, QX0, QY0, QY1, -1.45, 0), b=(QX1, QX1 + .05, QY0, QY1, -1.45, 0), c=(QX0, QX1, QY0 - .05, QY0, -1.45, 0), d=(QX0, QX1, QY1, QY1 + .05, -1.45, 0)).items(): caja('vaso_' + n, *q, vaso, 'exterior')
 malla('agua', [(QX0, QY0, -.06), (QX1, QY0, -.06), (QX1, QY1, -.06), (QX0, QY1, -.06)], [[0, 1, 2, 3]], agua, 'exterior')
-G = 60; muro_suelo = [(-G, QX0, -G, G), (QX1, G, -G, G), (QX0, QX1, -G, QY0), (QX0, QX1, QY1, G)]
+G = 16 if WEB else 60; muro_suelo = [(-G, QX0, -G, G), (QX1, G, -G, G), (QX0, QX1, -G, QY0), (QX0, QX1, QY1, G)]
 for q in muro_suelo: caja('grava', *q, -.5, 0, grava, 'suelo_ext')
 for i in range(7): y = -1.05 - i * .95; dx = R.uniform(-.06, .06); caja('losa_camino', -2.05 + dx, -.55 + dx, y - .74, y, -.03, .035, losa, 'exterior', .012)
 caja('losa_puerta', -2.3, -.1, -.95, .0, -.03, .06, losa, 'exterior', .012)
 
+TARJ = dict(olivo_h=(16, .25, 0), cipres=(9, .34, 1), lav_t=(20, .30, 2))  # cada cuántas hojas va una tarjeta, su medio lado y su dibujo
+
+
+def tarjetas(n, puntos, m, c):
+    cada, l, dib = TARJ[n]; V, F, uv = [], [], []
+    for i, (p, d) in enumerate(puntos[::cada]):
+        k = len(V); p = Vector(p); g = R.uniform(.8, 1.2) * l
+        if dib == 2:
+            a = R.uniform(0, pi); u = Vector((cos(a), sin(a), 0)) * g; w = Vector((R.gauss(0, .10), R.gauss(0, .10), 1)) * g; p = p + w * .92
+        else:
+            u = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, .7))).normalized(); w = u.cross(Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1)))).normalized() * g; u = u * g
+            if dib == 1: w = (Vector((R.gauss(0, .16), R.gauss(0, .16), 1))).normalized() * g * 1.3; u = w.cross(Vector((cos(i * 2.4), sin(i * 2.4), 0))).normalized() * g * .8
+        V += [p - u - w, p + u - w, p + u + w, p - u + w]; F.append([k, k + 1, k + 2, k + 3]); uv += [(0, 0), (1, 0), (1, 1), (0, 1)]
+    o = malla(n, V, F, m, c); la = o.data.uv_layers.new(name='hoja')
+    for i, t in enumerate(uv): la.data[i].uv = ((t[0] + dib) / 3, t[1])
+    return o
+
+
 def hojas(n, puntos, l, a, m, c):
+    if WEB and n == 'lav_f': return
+    if WEB and n in TARJ: return tarjetas(n, puntos, m, c)
     V, F = [], []
     for p, d in puntos:
         d = Vector(d).normalized(); s = d.cross(Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1)))).normalized(); p = Vector(p); k = len(V); L = l * R.uniform(.7, 1.25)
@@ -323,7 +350,7 @@ def maceta(x, y, r, h):
     for i in range(46):
         t = i * 2.4; el = .25 + 1.15 * (i / 46); p.append(((x, y, h - .02), (cos(t) * cos(el), sin(t) * cos(el), sin(el))))
     hojas('agave', p, .62, .035, hoja2, 'vegetacion')
-maceta(-2.35, -.55, .24, .52); maceta(7.0, -2.1, .28, .60); maceta(.25, -.6, .22, .45)
+maceta(-2.35, -.55, .24, .52); maceta(7.0, -2.1, .28, .60); None if WEB else maceta(.25, -.6, .22, .45)
 # mesa y sillas del porche
 caja('mesa', 2.2, 4.3, -.95, .0, .74, .785, roble, 'porche', .006)
 for x in (2.35, 4.1):
@@ -337,13 +364,13 @@ for x, y, s in ((2.7, -1.35, 1), (3.7, -1.35, 1), (2.7, .35, -1), (3.7, .35, -1)
 c = 'cocina'
 for i in range(5): caja('mod', -5.65 + i * .64, -5.65 + i * .64 + .63, 3.80, 4.38, .18, .98, mueble, c, .004)
 caja('enc', -5.68, -2.45, 3.76, 4.40, .98, 1.02, encimera, c, .004); caja('panel', -5.68, -2.45, 4.375, 4.395, 1.02, 1.62, azulejo, c)
-for i in range(5): caja('alto', -5.65 + i * .64, -5.65 + i * .64 + .63, 4.02, 4.38, 1.62, 2.40, roble, c, .004)
+for i in range(4 if WEB else 5): caja('alto', -5.65 + i * .64, -5.65 + i * .64 + .63, 4.02, 4.38, 1.62, 2.40, roble, c, .004)
 caja('isla', -5.0, -3.0, 1.75, 2.55, .12, .98, mueble, c, .005); caja('isla_e', -5.1, -2.9, 1.65, 2.65, .98, 1.02, encimera, c, .004)
 tubo('grifo_c', [(-4.4, 4.2, 1.02), (-4.4, 4.2, 1.32), (-4.4, 4.13, 1.38), (-4.4, 4.02, 1.36), (-4.4, 3.98, 1.28)], .014, acero, c)
 for x in (-4.6, -4.0, -3.4): cil('colg_c', x, 2.15, 1.85, 2.02, .11, oro, c, 32, .05); tubo('colg_h', [(x, 2.15, 2.02), (x, 2.15, 2.77)], .004, alu, c, 6); cil('luz_cocina', x, 2.15, 1.845, 1.855, .09, bombilla, c, 24)
 for x in (-4.6, -3.4): cil('taburete', x, 1.35, .70, .74, .17, roble, c, 28); tubo('tab_p', [(x, 1.35, .11), (x, 1.35, .7)], .018, alu, c)
 c = 'recibidor'
-caja('cuadro_caja', -2.29, -2.24, 1.55, 2.05, 1.45, 2.05, blanco, 'electrico', .006); caja('cuadro_puerta', -2.245, -2.225, 1.57, 2.03, 1.47, 2.03, blanco, 'electrico', .004)
+if not WEB: caja('cuadro_caja', -2.29, -2.24, 1.55, 2.05, 1.45, 2.05, blanco, 'electrico', .006); caja('cuadro_puerta', -2.245, -2.225, 1.57, 2.03, 1.47, 2.03, blanco, 'electrico', .004)
 caja('consola', -2.28, -1.98, 2.35, 3.4, .75, .80, roble, c, .004); caja('banco', .05, .30, 1.2, 2.0, .1, .5, roble, c, .01); caja('alfombra_r', -1.9, -.5, .9, 2.9, .115, .125, tela2, c)
 cil('luz_recibidor', -1.0, 2.2, 2.60, 2.61, .17, bombilla, c, 40); cil('plafon', -1.0, 2.2, 2.61, 2.77, .19, oro, c, 40)
 c = 'salon'
@@ -358,7 +385,7 @@ tubo('pie_l', [(1.75, 4.6, .12), (1.75, 4.6, 1.55)], .012, alu, c); cil('pie_b',
 for i in range(3): cil('colg_s', 3.1 + i * .8, 2.7, 2.18, 2.20, .13, bombilla, c, 32); cil('colg_s2', 3.1 + i * .8, 2.7, 2.20, 2.34, .14, oro, c, 32, .04); tubo('colg_s3', [(3.1 + i * .8, 2.7, 2.34), (3.1 + i * .8, 2.7, 2.95)], .004, alu, c, 6)
 caja('split', 5.0 - 3.85, 5.0 - 2.95, 5.38, 5.595, 2.38, 2.67, blanco, 'clima', .04, 5); caja('split_b', 1.2, 2.0, 5.375, 5.40, 2.395, 2.42, rejilla, 'clima')
 def visillo(n, x0, x1, y, z0, z1, c):
-    k = int((x1 - x0) / .018); V = [(x0 + i * .018, y + .045 * sin(i * .62) + .012 * sin(i * 1.7), z) for z in (z0, z1) for i in range(k + 1)]; malla(n, V, [[i, i + 1, k + 2 + i, k + 1 + i] for i in range(k)], cortina, c, True)
+    e = 2.5 if WEB else 1; k = int((x1 - x0) / .018 / e); V = [(x0 + i * .018 * e, y + .045 * sin(i * e * .62) + .012 * sin(i * e * 1.7), z) for z in (z0, z1) for i in range(k + 1)]; malla(n, V, [[i, i + 1, k + 2 + i, k + 1 + i] for i in range(k)], cortina, c, True)
 visillo('visillo', 1.05, 1.75, 1.75, .13, 2.80, c); visillo('visillo', 5.85, 6.55, 1.75, .13, 2.80, c)
 c = 'dormitorio'
 caja('cama', -4.9, -3.1, 2.2, 4.2, Z1 + .15, Z1 + .42, roble, c, .02); caja('colchon', -4.85, -3.15, 2.18, 4.15, Z1 + .38, Z1 + .62, lino, c, .07); caja('colcha', -4.90, -3.10, 2.14, 3.4, Z1 + .36, Z1 + .66, tela, c, .06)
@@ -389,7 +416,7 @@ for z in (1.927, 2.171): caja('luz_porche', BX1 + .01, BX1 + .075, 2.315, 2.385,
 # ===== Clima: unidad exterior en la fachada lateral =====
 ux, uy, uz = BX1 + .06, 3.0, 1.15; c = 'clima'
 caja('ud', ux, ux + .34, uy, uy + .86, uz, uz + .64, blanco, c, .025); disco('ud_aro', (ux + .335, uy + .34, uz + .32), (1, 0, 0), .245, .275, .02, blanco, c); disco('ud_f', (ux + .325, uy + .34, uz + .32), (1, 0, 0), 0, .25, .012, rejilla, c)
-for i in range(9): disco('ud_r', (ux + .348, uy + .34, uz + .32), (1, 0, 0), .03 + i * .027, .034 + i * .027, .005, blanco, c, 56)
+for i in range(5 if WEB else 9): disco('ud_r', (ux + .348, uy + .34, uz + .32), (1, 0, 0), .03 + i * (.05 if WEB else .027), .034 + i * (.05 if WEB else .027), .005, blanco, c, 56)
 for a in range(4):
     d = (cos(a * pi / 4) * .24, sin(a * pi / 4) * .24); tubo('ud_x', [(ux + .352, uy + .34 - d[0], uz + .32 - d[1]), (ux + .352, uy + .34 + d[0], uz + .32 + d[1])], .003, blanco, c, 6)
 for a in range(5):
@@ -401,6 +428,8 @@ caja('canaleta', BX1, BX1 + .06, uy + .90, uy + .97, uz + .1, ZB - .1, blanco, c
 c = 'apliques'
 for n, x, y, z in (('puerta', -2.02, -.07, 1.95), ('porche', .98, BY0 - .07, 2.05), ('porche', 6.52, BY0 - .07, 2.05)): caja('aplique', x - .05, x + .05, y - .02, y + .07, z - .12, z + .12, alu, c, .004); caja('luz_' + n, x - .035, x + .035, y - .012, y + .05, z - .124, z - .121, bombilla, c); caja('luz_' + n, x - .035, x + .035, y - .012, y + .05, z + .121, z + .124, bombilla, c)
 for x, y in ((-2.5, -2.4), (-2.5, -4.6), (-.15, -3.4), (-.15, -5.6)): cil('baliza', x, y, 0, .42, .035, alu, c, 20); cil('luz_jardin', x, y, .37, .405, .0355, bombilla, c, 20)
+
+if WEB: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extras_web.py')).read())
 
 # cada bombilla, su material: así se enciende cada habitación por separado
 for o in bpy.data.objects:
