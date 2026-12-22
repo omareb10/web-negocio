@@ -748,6 +748,47 @@ html:not(.js) .opina { display: none; }
 @media (prefers-reduced-motion: reduce) { .js .opina__campos:not([hidden]) { animation: none; } }
 
 /* =========================================================
+   8h. El cable (cable.js): siempre por detrás de textos y fotos
+   ========================================================= */
+main > .section, .scrub__stage, .scrub__track, .scrub__body, .casa__marco { isolation: isolate; }
+.scrub__body { position: relative; }
+.tile figure { background: var(--tiles-bg); }
+.cable { position: absolute; z-index: -1; max-width: none; pointer-events: none; overflow: visible; visibility: hidden; transition: opacity 500ms linear; }
+.cable path { fill: none; stroke-linecap: butt; }
+.cable__hilo { stroke: var(--c-oro); stroke-width: 1.5; }
+.cable__luz { stroke: var(--c-oro); stroke-width: 7; opacity: 0.13; }
+.cable__tubo { stroke: var(--c-oro); stroke-width: 9; }
+.cable__hueco { stroke: var(--c-black); stroke-width: 6.5; }
+.cable__agua { stroke: var(--c-cable-agua); stroke-width: 2; }
+.cable__aire { stroke: var(--trazo); stroke-width: 1.25; opacity: 0.75; }
+.cable__a { stop-color: var(--c-oro); }
+.cable__b { stop-color: var(--c-cable-aire); }
+.cable__racor { fill: var(--c-oro); }
+.cable__punta { visibility: hidden; fill: var(--c-oro-brillo); }
+.cable__punta circle:first-child { fill: var(--c-oro); opacity: 0.28; }
+.cable--tubo .cable__punta { fill: var(--c-cable-agua); }
+.cable--tubo .cable__punta circle:first-child { fill: var(--c-cable-agua); }
+.cable.is-leve { opacity: 0.35; }
+.cable--nace { -webkit-mask-image: linear-gradient(transparent, var(--c-black) 180px); mask-image: linear-gradient(transparent, var(--c-black) 180px); }
+.cable--entierra { z-index: 1; -webkit-mask-image: linear-gradient(var(--c-black) 20%, transparent); mask-image: linear-gradient(var(--c-black) 20%, transparent); }
+.cable--entierra .cable__punta { display: none; }
+.casa-abierta .cable--entierra { opacity: 0; }
+.contact .cable :is(.cable__hilo, .cable__luz) { stroke: var(--c-oro-claro); }
+.enchufe { position: relative; display: flex; align-items: center; margin-top: var(--space-28); }
+.enchufe .btn { position: relative; z-index: 1; }
+.enchufe__clavija { width: 44px; height: 26px; margin-left: calc(-1 * var(--space-10)); visibility: hidden; opacity: 0; transform: translateX(26px); transition: transform 350ms var(--ease-out-soft), opacity 200ms linear, visibility 0s linear 350ms; }
+.enchufe__patas { fill: none; stroke: var(--c-oro-claro); stroke-width: 3; }
+.enchufe__cuerpo { fill: var(--c-ink); }
+.js .enchufe.is-lista:not(.is-encendido) .btn { background: var(--c-alt); color: var(--c-text); }
+.enchufe .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-oro) 22%, transparent), 0 10px 44px 6px color-mix(in srgb, var(--c-oro) 60%, transparent); opacity: 0; transition: opacity 600ms linear 250ms; }
+.enchufe.is-encendido .btn::before { opacity: 1; }
+.enchufe .btn { transition: background-color 300ms linear 250ms, color 300ms linear 250ms; }
+.enchufe.is-encendido .enchufe__clavija { visibility: visible; opacity: 1; transform: none; transition: transform 350ms var(--ease-out-soft), opacity 120ms linear, visibility 0s; }
+@media (max-width: 734px) { .cable__tubo { stroke-width: 7; } .cable__hueco { stroke-width: 5; } .cable__agua { stroke-width: 1.75; } }
+@media (prefers-reduced-motion: reduce) { .cable, .enchufe__clavija, .enchufe .btn, .enchufe .btn::before { transition: none; } .cable__punta { display: none; } }
+@media print { .cable { display: none; } }
+
+/* =========================================================
    8d. Foto que se asienta: la de nuestras placas en Sol y el bloque XXL de reformas
    ========================================================= */
 .zoom {

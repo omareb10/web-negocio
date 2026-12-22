@@ -48,12 +48,18 @@
     return 0;
   };
   // Final del grifo: la maneta sube (tres ángulos renderizados) y cae el agua
-  const finGrifo = ({ q, fin, fijar, ult }) => {
-    const g = 3 * ss(fin + 0.08, fin + 0.3, q); [1, 2, 3].forEach((i) => fijar(`a_${i}`, g >= i - 0.5 && (i === 3 || g < i + 0.5) ? 1 : 0)); if (g >= 0.5) fijar(ult, 0);
+  const abre = (q, fin) => 3 * ss(fin + 0.08, fin + 0.3, q);
+  const finGrifo = ({ q, fin, imgs, fijar, ult }) => {
+    const g = conLaManeta({ q, fin, imgs }) ? abre(q, fin) : 0; [1, 2, 3].forEach((i) => fijar(`a_${i}`, g >= i - 0.5 && (i === 3 || g < i + 0.5) ? 1 : 0)); if (g >= 0.5) fijar(ult, 0);
     return ss(fin + 0.16, fin + 0.42, q);
   };
   // Final de las placas: sale el sol y la corriente recorre los cables
   const finPlacas = ({ q, fin, fijar }) => { fijar("encendido", ss(fin + 0.06, fin + 0.4, q)); return ss(fin + 0.3, fin + 0.5, q); };
+  // ¿Cuándo hay ya una sola imagen que lo cubre todo? En el split y el cuadro, con la última pieza (la carcasa, la tapa);
+  // en el grifo y las placas la última pieza es pequeña: hay que esperar a la maneta abierta y al sol
+  const conLaUltima = ({ q, fin, imgs, ult }) => q > fin + 0.035 && imgs[ult]._lista;
+  const conLaManeta = ({ q, fin, imgs }) => abre(q, fin) >= 0.5 && [1, 2, 3].every((i) => imgs[`a_${i}`]._lista);
+  const conElSol = ({ q, fin, imgs }) => q >= fin + 0.4 && imgs.encendido._lista;
 
   /* ESCENAS. piezas: en el orden en que se montan, de dentro hacia fuera; cada una con sus capas y desde dónde entra (metros).
      modo h (ordenador, sobre 1440 × 900) y v (móvil, sobre 390 × 664), en píxeles desde el centro:
@@ -106,7 +112,7 @@
         },
       },
       // 22° en la pantalla, la lama se abre y sale aire
-      final: { capas: (D) => ["encendido", ...D.angulos.map(dos)], pintar: finSplit, flujo: "aire" },
+      final: { capas: (D) => ["encendido", ...D.angulos.map(dos)], pintar: finSplit, tapa: conLaUltima, flujo: "aire" },
     },
     cuadro: {
       carpeta: "img/3d/cuadro-1", base: "s_caja", corte: 1250,
@@ -151,7 +157,7 @@
         },
       },
       // suben las palancas y se enciende la luz
-      final: { capas: () => ["p_1", "p_2", "p_3", "encendido"], pintar: finCuadro },
+      final: { capas: () => ["p_1", "p_2", "p_3", "encendido"], pintar: finCuadro, tapa: conLaUltima },
     },
     grifo: {
       carpeta: "img/3d/grifo-1", base: "s_cuerpo", corte: 1000,
@@ -193,7 +199,7 @@
         },
       },
       // la maneta sube y sale agua
-      final: { capas: () => ["a_1", "a_2", "a_3"], pintar: finGrifo, flujo: "agua" },
+      final: { capas: () => ["a_1", "a_2", "a_3"], pintar: finGrifo, tapa: conLaManeta, flujo: "agua" },
     },
     placas: {
       carpeta: "img/3d/placas-1", base: "s_estructura",
@@ -236,7 +242,7 @@
         },
       },
       // sale el sol y la corriente recorre los cables
-      final: { capas: () => ["encendido"], pintar: finPlacas, flujo: "corriente" },
+      final: { capas: () => ["encendido"], pintar: finPlacas, tapa: conElSol, flujo: "corriente" },
     },
   };
 
@@ -392,7 +398,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       const C = [cx + lerp(B[0] * z, F.x, kz) * U - (1 - kz) * (c0.x + c0.w / 2) * Sc + fl[0] * amp * libre, cy + lerp(B[1] * z * V, F.y * V, kz) * U + dy - (1 - kz) * (c0.y + c0.h / 2) * Sc + fl[1] * amp * libre];
       const encaja = (n) => { const c = D.capas[n]; return [C[0] + (c.x + c.w / 2) * Sc, C[1] + (c.y + c.h / 2) * Sc]; };
       const fijar = (n, o) => poner(n, ...encaja(n), Sc, 0, imgs[n]._lista ? o : 0);
-      const tapado = q > fin + 0.035 && imgs[ULT]._lista; // con la última pieza puesta, lo de dentro ya no se dibuja
+      const tapado = E0.final.tapa({ q, fin, imgs, ult: ULT }); // en cuanto una sola imagen lo cubre todo, lo de dentro ya no se dibuja
       fijar(E0.base, tapado ? 0 : 1);
       const sitio = {}, foco = M.atenua ? ss(M.empieza - 0.06, M.empieza + 0.06, q) : 0;
       PIEZAS.forEach((p, i) => {
@@ -484,6 +490,11 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       if (window.ResizeObserver) new ResizeObserver(() => { if (modo) { medir(); despertar(); } }).observe(document.body);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (modo) { medir(); despertar(); } });
     }).catch(() => {});
+    // Para el cable (cable.js): dónde queda el aparato montado, en píxeles de la escena, y en qué punto del recorrido encaja la última pieza
+    sec._caja = () => {
+      if (!D || !modo) return null; const F = M.fin, Sc = F.S * U, c = D.capas[ULT], a = M.empieza + turno(NP - 1) * M.paso + (M.lee || 0);
+      return { cx: W / 2 + F.x * U, cy: H / 2 + F.y * V * U, Sc, x: W / 2 + F.x * U + c.x * Sc, y: H / 2 + F.y * V * U + c.y * Sc, w: c.w * Sc, h: c.h * Sc, W, H, top, fin: a + M.viaje, ultimo: M.pista - 1, modo };
+    };
     // Para las capturas: fija el punto del recorrido y el instante del flotar
     sec._ver = (a, t = 3) => { activa = false; medir(); q = a; pintar(t); };
   };

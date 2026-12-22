@@ -13,8 +13,8 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 | 3. Casa 3D interactiva | Hecho |
 | 4. Calculadora | Hecho |
 | 5. Reseñas y sugerencias | Hecho |
-| 6. Cable de luz | En curso |
-| 7. ¿Qué te pasa? | Pendiente |
+| 6. Cable de luz | Hecho |
+| 7. ¿Qué te pasa? | En curso |
 | 8. Acabado profesional | Pendiente |
 
 ## Decisiones tomadas
@@ -37,6 +37,9 @@ Rama: `noche` (sale de `clima-despiece`). Solo commits locales. Nada de push ni 
 - La batería y el consumo de la casa son un ejemplo de un día de sol, y lo pone. No hay ni un kilovatio inventado.
 - Calculadora: **la web publicada no enseña precios mientras haya alguno en PENDIENTE**; manda las respuestas por WhatsApp. En este ordenador sí salen, con el aviso.
 - Reseñas: se publican desde `resenas.js`, y solo si pone `permiso: true`. El enlace de Google está preparado y vacío.
+
+- Cable: sigue el orden que ya tiene la página (split, cuadro, grifo, placas), no el del encargo (cuadro, tubería, split, placas), para no mover secciones. En Contacto hay un botón nuevo, «Pedir presupuesto»: ahí se enchufa.
+- Arreglado un fallo del bloque 2: en el grifo y las placas, al encajar la última pieza, el resto desaparecía un momento.
 
 ## Medidas (primera visita, 4G simulado de 9 Mb/s)
 
