@@ -1,5 +1,5 @@
 /* Hallmark · shape: product page, structure and motion modelled on a phone maker's product page, no brand of theirs · genre: modern-minimal · theme: by request, every token pinned by the owner's brief · redesign: full · job: hire
- * hero: full-bleed photograph of the owner at work, text bottom-left, one blue button · nav: thin global bar, ribbon, local bar that slides in after the hero, the K&O mark with its gold ampersand, the subtitle beside it and the name on desktop · footer: index of the five services as line icons, the name and the subtitle, link columns, copyright · surface: absolute · posture: restrained · imagery: the owners' own photographs, Karim's and Omar's, and four rendered units with no brand: a split, an electrical panel, a water heater and a solar array · motion: by request, scroll-linked, a first-visit intro in which the mark flies to the bar, static under reduced motion */
+ * hero: a rendered Mediterranean house at night whose lights come on room by room, centred text over the black sky, one gold button · nav: thin global bar, local bar that slides in after the hero, the K&O mark with its gold ampersand, the subtitle beside it and the name on desktop · footer: index of the five services as line icons, the name and the subtitle, link columns, copyright · surface: absolute · posture: restrained · imagery: the owners' own photographs, Karim's and Omar's, and four rendered units with no brand: a split, an electrical panel, a water heater and a solar array · motion: by request, scroll-linked, a first-visit intro in which the mark flies to the bar, static under reduced motion */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R3 V4 · weakest: R, the brief asks for fourteen sections; each photograph shows once per section and every figure is a fact from config.js or a phrase */
 /* Hallmark · waive 7b · stamp declares surface: absolute, the light text passes 40 and 41 on it · the owner's brief pins the black stage of a phone product page under every photograph */
 /* Hallmark · waive 3 · four contact cards in one swipe row, each a line icon over its title · the brief pins the contact cards: call, WhatsApp, the workshop and the form, each with its own link */
@@ -90,7 +90,7 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
 .btn:active { background: var(--c-btn-active); }
 .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .btn--sm { padding: var(--space-8) var(--space-15); font-size: var(--fs-btn-sm); line-height: var(--lh-btn-sm); }
-.btn--wa { background: var(--c-wa); }
+.btn--wa { background: var(--c-wa); color: var(--c-on-wa); }
 .btn--wa:hover { background: var(--c-wa-hover); }
 .btn--wa:active { background: var(--c-wa-hover); }
 
@@ -134,24 +134,6 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
 }
 .gnav__icon:hover { color: var(--c-text); }
 .gnav__burger { display: none; }
-
-/* =========================================================
-   3. Franja de aviso
-   ========================================================= */
-.ribbon { position: relative; overflow: hidden; background: var(--c-ribbon); }
-.ribbon__drop {
-  position: relative; z-index: 1; display: grid; place-items: center; min-height: var(--ribbon-h);
-  padding: var(--space-16) var(--space-24); text-align: center;
-  font-size: var(--fs-ribbon); line-height: var(--lh-ribbon); letter-spacing: -0.016em;
-}
-.ribbon__text { max-width: 640px; }
-.js .ribbon::before {
-  content: ""; position: absolute; inset: 0; z-index: 0; background: var(--c-black); opacity: 0;
-  animation: veil-out var(--dur-ribbon) var(--ease-ribbon) 0.3s backwards;
-}
-.js .ribbon__drop { animation: drop-in var(--dur-ribbon) var(--ease-ribbon) 0.3s backwards; }
-@keyframes drop-in { from { transform: translateY(-100%); } }
-@keyframes veil-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* =========================================================
    4. Barra local (aparece al dejar atrás la portada)
@@ -216,39 +198,67 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
 /* =========================================================
    6. Portada
    ========================================================= */
+/* Todo el fondo es negro y la imagen también acaba en negro por los cuatro lados: la portada sigue del negro de la entrada
+   y la casa cabe en cualquier pantalla sin recortarla. --hero-texto reserva el sitio del texto para que nunca pise el tejado. */
 .hero {
-  position: relative; display: flex; align-items: flex-end; overflow: hidden;
-  height: calc(100svh - var(--top-h)); min-height: 480px; background: var(--c-black); color: var(--c-text);
+  position: relative; overflow: hidden; --hero-texto: 20.5rem;
+  height: calc(100svh - var(--top-h)); min-height: 560px; background: var(--c-black); color: var(--c-text);
 }
-.hero__media { position: absolute; inset: 0; }
+.hero__media { position: absolute; inset: 0; overflow: hidden; }
 .hero__img {
-  width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%;
-  animation: hero-on var(--dur-hero-in) ease-out backwards, hero-pull var(--dur-hero-zoom) var(--ease-out-soft) backwards;
+  position: absolute; bottom: max(0px, (100cqh - var(--hero-texto) - var(--hero-img-h)) * 0.45); left: 50%; width: auto; max-width: none; aspect-ratio: 8 / 3; margin-left: calc(-1 * var(--hero-img-h) * 8 / 3 * 0.534);
+  --hero-img-h: min(66cqh, 71cqw, calc(100cqh - var(--hero-texto))); height: var(--hero-img-h);
+  animation: hero-on var(--dur-hero-in) ease-out backwards;
 }
+.hero { container-type: size; }
+.hero__luz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.hero--viva .hero__luz { opacity: 1; }
+.hero--viva .hero__img { opacity: 0; animation: none; }
 @keyframes hero-on { from { opacity: 0; } }
-@keyframes hero-pull { from { transform: scale(1.06); } }
-.hero::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to top, var(--c-black) 0%, transparent 50%);
-}
 .hero__shade { position: absolute; inset: 0; z-index: 1; background: var(--c-black); color: var(--c-text); opacity: 0; pointer-events: none; }
 .hero__content {
-  position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: var(--space-24) var(--space-40); padding-bottom: var(--hero-pad);
+  position: relative; z-index: 2; display: grid; justify-items: center; text-align: center;
+  padding-top: clamp(var(--space-24), 8cqh, var(--space-80));
 }
 .hero__title { color: var(--c-text); font-weight: var(--fw-semibold); }
-.hero__eyebrow {
-  display: block; font-size: var(--fs-hero-eyebrow); line-height: var(--lh-hero-eyebrow); letter-spacing: var(--ls-hero-eyebrow);
-}
-.hero__headline {
-  display: block; padding-top: var(--space-8);
-  font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: var(--ls-hero);
-}
+.hero__name { display: block; font-size: var(--fs-hero-eyebrow); line-height: var(--lh-hero-eyebrow); letter-spacing: var(--ls-hero-eyebrow); }
+.hero__headline { display: block; padding-top: var(--space-8); font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: var(--ls-hero); }
+.hero__frase { display: inline-block; }
 .hero__accent { color: var(--c-accent); }
-.hero__cta { display: flex; align-items: center; gap: var(--space-24); }
-.hero__fact {
-  max-width: 360px; font-size: var(--fs-btn-sm); line-height: 1.28577; letter-spacing: -0.016em;
-  font-weight: var(--fw-semibold); color: var(--c-text);
+.hero__fact { padding-top: var(--space-16); font-size: var(--fs-lead, 21px); line-height: 1.381; letter-spacing: 0.011em; color: var(--c-text); text-wrap: balance; }
+.hero__cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-12) var(--space-24); padding-top: var(--space-24); }
+.hero__tel { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; font-size: var(--fs-btn); letter-spacing: -0.022em; color: var(--c-text); }
+.hero__tel:hover { color: var(--c-accent); }
+@media (min-width: 735px) and (max-width: 1068px) and (orientation: portrait) { .hero { --hero-texto: 25rem; } }
+@media (max-width: 734px) { .hero__headline { font-size: min(var(--fs-hero), 10.2vw); } }
+/* Móvil tumbado: texto a la izquierda y casa a la derecha */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { --hero-texto: 0rem; min-height: 280px; }
+  .hero__content { height: 100%; width: 46%; margin-inline: 4% auto; align-content: center; padding-top: 0; }
+  .hero__name { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .hero__headline { font-size: 36px; }
+  .hero__frase { display: block; }
+  .hero__fact { font-size: var(--fs-btn-sm); padding-top: var(--space-8); }
+  .hero__cta { padding-top: var(--space-12); gap: var(--space-4) var(--space-20); }
+  .hero__img { left: 73%; --hero-img-h: min(80cqh, 40cqw); bottom: calc((100cqh - var(--hero-img-h)) / 2); }
+  .hero:not(.hero--b) .hero__media::after { content: ""; position: absolute; inset: 0 48% 0 0; background: linear-gradient(to left, transparent, var(--c-black) 14%); }
+}
+/* La otra portada (portada-b.html): el interruptor. La pared llena la pantalla y el texto va en la parte oscura */
+.hero--b .hero__img { --hero-img-h: max(100cqh, 60cqw); aspect-ratio: 5 / 3; bottom: auto; top: calc((100cqh - var(--hero-img-h)) / 2); left: auto; right: calc((100cqw - var(--hero-img-h) * 5 / 3) * 0.5); margin-left: 0; }
+.hero--b .hero__content { height: 100%; align-content: center; justify-items: start; text-align: left; padding-top: 0; }
+.hero--b .hero__frase { display: block; }
+.hero--b .hero__fact { max-width: 27rem; }
+.hero--b .hero__cta { justify-content: flex-start; }
+.hero__palanca { position: absolute; top: 34%; left: 57%; width: 28%; height: 44%; border-radius: var(--r-card); cursor: pointer; }
+.hero--b .hero__content { pointer-events: none; }
+.hero--b .hero__content a { pointer-events: auto; }
+.hero--b .hero__shade { pointer-events: none; }
+@media (max-width: 1068px) and (orientation: portrait), (max-width: 734px) {
+  .hero--b .hero__img { --hero-img-h: max(80cqh, 108cqw); top: auto; bottom: -13cqh; right: calc(50cqw - var(--hero-img-h) * 5 / 3 * 0.285); }
+  .hero--b .hero__content { align-content: start; justify-items: center; text-align: center; padding-top: clamp(var(--space-24), 6cqh, var(--space-64)); }
+  .hero--b .hero__cta { justify-content: center; }
+  .hero--b .hero__media::after { content: ""; position: absolute; inset: 0 0 38% 0; background: linear-gradient(var(--c-black) 56%, transparent); pointer-events: none; }
+  .hero__palanca { top: 60%; left: 20%; width: 60%; height: 38%; }
 }
 /* Sin JS la barra local no es fija: también se descuenta de la altura de la portada */
 html:not(.js) .hero { height: calc(100svh - var(--top-h) - var(--lnav-h)); }
@@ -877,10 +887,9 @@ html:not(.js) .faq__plus { display: none; }
   .lnav .btn--sm { padding: var(--space-6) var(--space-12); font-size: var(--fs-note); line-height: 16px; }
   .lnav__icon { width: 28px; }
 
-  .hero__content { flex-direction: column; align-items: stretch; gap: var(--space-20); }
-  .hero__cta { flex-direction: column; align-items: stretch; gap: var(--space-16); }
-  .hero__fact { max-width: none; }
-  .hero__cta .btn { width: 100%; }
+  .hero { --hero-texto: 21.5rem; }
+  .hero__fact { padding-top: var(--space-12); font-size: var(--fs-body); letter-spacing: var(--ls-body); }
+  .hero__cta { padding-top: var(--space-20); }
 
   .sec-head { margin-bottom: var(--space-32); }
   .hl__item { flex-basis: calc(100% - var(--peek)); }

@@ -304,7 +304,7 @@
   }
 
   /* =========================================================
-     Portada: foto de config.js y, si el navegador no tiene
+     Fotos de config.js y, si el navegador no tiene
      animaciones ligadas al scroll, el paralaje en JS
      ========================================================= */
   const foto = (img, src, alt) => {
@@ -312,7 +312,6 @@
     if (src && img.getAttribute("src") !== src) { img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src; }
     if (alt) img.alt = alt;
   };
-  foto($("[data-hero-img]"), S.imagenHero, S.imagenHeroAlt);
   // Nosotros: la foto y el nombre de cada uno
   (S.equipo || []).forEach((p, i) => {
     const img = $(`[data-equipo="${i}"]`);

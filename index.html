@@ -63,11 +63,11 @@
   <link rel="manifest" href="site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="tokens.css?v=20261222a" />
-  <link rel="stylesheet" href="base.css?v=20261222a" />
-  <link rel="stylesheet" href="styles.css?v=20261222a" />
+  <link rel="stylesheet" href="tokens.css?v=20261222b" />
+  <link rel="stylesheet" href="base.css?v=20261222b" />
+  <link rel="stylesheet" href="styles.css?v=20261222b" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
-  <script src="config.js?v=20261222a"></script>
+  <script src="config.js?v=20261222b"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -139,13 +139,6 @@
     </nav>
   </header>
 
-  <!-- FRANJA DE AVISO -->
-  <div class="ribbon" id="ribbon">
-    <div class="ribbon__drop">
-      <p class="ribbon__text">Presupuesto gratis y sin compromiso. <a class="link" data-whatsapp href="https://wa.me/34696192616" target="_blank" rel="noopener">Pídelo por WhatsApp<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a></p>
-    </div>
-  </div>
-
   <!-- BARRA LOCAL -->
   <nav class="lnav" id="lnav" aria-label="Secciones">
     <div class="lnav__inner wrap">
@@ -174,21 +167,24 @@
 
   <main id="main">
     <!-- PORTADA -->
-    <section class="hero" id="inicio" aria-labelledby="hero-title">
+    <section class="hero" id="inicio" aria-labelledby="hero-title" data-portada data-agua data-nada="img/3d/casa-1/nada.webp" data-datos="img/3d/casa-1/datos.webp">
       <div class="hero__media">
-        <img class="hero__img" data-hero-img src="img/trabajos/portada-cableado-cuadro-electrico-hero.webp"
-          srcset="img/trabajos/portada-cableado-cuadro-electrico-hero-800.webp 800w, img/trabajos/portada-cableado-cuadro-electrico-hero.webp 1400w, img/trabajos/portada-cableado-cuadro-electrico-hero-2000.webp 2000w"
-          sizes="100vw" width="1400" height="1867" alt="Karim subido a una escalera cableando un cuadro eléctrico" fetchpriority="high" decoding="async" />
+        <picture>
+          <source media="(max-width: 734px)" srcset="img/3d/casa-1/todas-1280.webp 1280w, img/3d/casa-1/todas-2000.webp 2000w" sizes="190vw" />
+          <img class="hero__img" src="img/3d/casa-1/todas-2000.webp" srcset="img/3d/casa-1/todas-1280.webp 1280w, img/3d/casa-1/todas-2000.webp 2000w, img/3d/casa-1/todas-3200.webp 3200w" sizes="106vw" width="3200" height="1200" alt="Ilustración en 3D: una casa mediterránea de noche con las luces encendidas, placas solares en el tejado, piscina y la unidad exterior del aire acondicionado" fetchpriority="high" decoding="async" />
+        </picture>
+        <canvas class="hero__luz" aria-hidden="true"></canvas>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__content wrap--hero">
         <h1 class="hero__title" id="hero-title">
-          <span class="hero__eyebrow"><span data-subtitulo>Electricidad, fontanería y climatización</span><span class="visually-hidden">.</span></span>
-          <span class="hero__headline">Bien <span class="hero__accent">hecho.</span></span>
+          <span class="hero__name" lang="ca" data-text="nombre">Instal·lacions Karim i Omar</span><span class="visually-hidden">. </span>
+          <span class="hero__headline"><span class="hero__frase">Luz, agua y clima.</span> <span class="hero__frase hero__accent">Bien hecho.</span></span>
         </h1>
+        <p class="hero__fact"><span data-subtitulo>Electricidad, fontanería y climatización</span> en <span data-text="zona">Ulldecona, Alcanar y els Barris</span>.</p>
         <div class="hero__cta">
-          <p class="hero__fact">En <span data-text="zona">Ulldecona, Alcanar y els Barris</span></p>
-          <a class="btn" href="#contacto">Pedir presupuesto</a>
+          <a class="btn" href="#contacto">Pedir presupuesto gratis</a>
+          <a class="hero__tel" data-tel href="tel:696192616"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span data-text="telefono">696 19 26 16</span></a>
         </div>
       </div>
     </section>
@@ -902,7 +898,8 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=20261222a" defer></script>
-  <script src="despiece.js?v=20261222a" defer></script>
+  <script src="script.js?v=20261222b" defer></script>
+  <script src="despiece.js?v=20261222b" defer></script>
+  <script src="portada.js?v=20261222b" defer></script>
 </body>
 </html>

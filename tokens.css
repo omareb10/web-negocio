@@ -42,10 +42,11 @@
   /* ---------- Enlaces y botón ---------- */
   --c-link: #2997ff;          /* enlace sobre oscuro */
   --c-link-light: #0066cc;    /* enlace sobre claro */
-  --c-btn: #0071e3;
-  --c-btn-hover: #0077ed;
-  --c-btn-active: #006edb;
-  --c-on-btn: #fff;
+  --c-btn: #d4a24c;          /* botón principal: el dorado de la marca con texto casi negro (8:1) */
+  --c-btn-hover: #e0b364;
+  --c-btn-active: #c49443;
+  --c-on-btn: #1a1204;
+  --c-on-wa: #fff;
 
   /* ---------- Marca K&O (solo como acento) ---------- */
   --c-brand: #0b5cad;
@@ -162,7 +163,7 @@
   --gnav-h: 44px;
   --ribbon-h: 72px;
   --lnav-h: 52px;
-  --top-h: calc(var(--gnav-h) + var(--ribbon-h));
+  --top-h: var(--gnav-h);
   --w-frac: 87.5%;
   --w-text: 980px;
   --w-wide: 1260px;

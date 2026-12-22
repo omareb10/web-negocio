@@ -29,7 +29,7 @@ window.SITE = {
   logoTexto: "K&O",
   logoImagen: "img/icono-512.png", // logo cuadrado para Google (datos estructurados)
   imagenCompartir: "img/og.jpg",   // vista previa al compartir, 1200×630: la hace herramientas/compartir/og.mjs
-  imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // foto de la portada (también es la imagen del negocio para Google)
+  imagenHero: "img/trabajos/portada-cableado-cuadro-electrico-hero.webp", // la imagen del negocio para Google (en la portada ya no sale: ahí va la casa en 3D)
   imagenHeroAlt: "Karim subido a una escalera cableando un cuadro eléctrico",
   // "Nosotros": una foto de cada uno, con su nombre debajo (archivo sin "-m.webp")
   equipo: [
