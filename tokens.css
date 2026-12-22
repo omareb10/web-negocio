@@ -54,6 +54,7 @@
   --c-oro: #d4a24c;           /* el dorado del & del logo, sobre fondo oscuro (9:1 sobre negro) */
   --c-oro-claro: #b5832e;     /* el mismo dorado, más oscuro, para el logo sobre fondo claro */
   --c-oro-brillo: #fff1cf;    /* el brillo que recorre el & en la entrada */
+  --c-hilo-luz: #ffdf9e;      /* el hilo encendido que rodea Contacto */
   --c-cable-agua: #6cb4ee;   /* el agua dentro de la tubería del cable */
   --c-cable-aire: #bcd7ee;   /* el cable convertido en aire, al salir del split */
   --c-accent: var(--c-oro);   /* una sola palabra de la portada, en el dorado del logo */
@@ -80,8 +81,8 @@
   --c-paddle-light-hover: rgba(223, 223, 227, 0.6976);
   --c-paddle-light-active: rgba(193, 193, 198, 0.6544);
   --c-paddle-light-icon: rgba(0, 0, 0, 0.56);
-  --c-track: rgba(255, 255, 255, 0.08);
   --c-boton-casa: #2c2c2e;    /* los cuatro botones de la casa, al pasar por encima */
+  --c-track: rgba(255, 255, 255, 0.08);
   --c-track-hover: rgba(255, 255, 255, 0.14);
   --c-viewer-bg: rgba(0, 0, 0, 0.9);
   --c-scrim-strong: rgba(0, 0, 0, 0.8);
@@ -119,10 +120,10 @@
   --fs-card-caption: 21px;  --lh-card-caption: 1.19048; --ls-card-caption: -0.006em;
   --fs-scrub: 80px;         --lh-scrub: 1.05;           --ls-scrub: -0.0285em;
   --fs-step: 64px;
-  --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: -0.004em;
   --fs-frase: 32px;         /* la frase de cada parte de la casa */
   --fs-pasa: 32px;          /* los problemas de «¿Qué te pasa?» */
   --fs-pasa-texto: 19px;
+  --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: -0.004em;
   --fs-phrase: 40px;        --lh-phrase: 1.1;           --ls-phrase: -0.0085em;
   --fs-tab: 17px;           --lh-tab: 22px;             --ls-tab: -0.022em;
   --fs-btn-sm: 14px;        --lh-btn-sm: 18px;
@@ -260,9 +261,9 @@
     --fs-chapter: 48px; --lh-chapter: 1.08349; --ls-chapter: -0.0135em;
     --fs-scrub: 64px; --lh-scrub: 1.0625; --ls-scrub: -0.02em;
     --fs-step: 48px;
-    --fs-section: 40px; --lh-section: 1.1; --ls-section: -0.0085em;
     --fs-frase: 28px;
     --fs-pasa: 28px;
+    --fs-section: 40px; --lh-section: 1.1; --ls-section: -0.0085em;
     --sec-pad: var(--space-120);
     --sec-pad-reduced: var(--space-96);
     --hl-pad-top: var(--space-120);
@@ -295,9 +296,9 @@
     --fs-section-link: 17px;
     --fs-scrub: 40px; --lh-scrub: 1.1; --ls-scrub: -0.0085em;
     --fs-step: 40px;
-    --fs-card-caption: 19px; --lh-card-caption: 1.2632; --ls-card-caption: 0em;
     --fs-frase: 25px;
     --fs-pasa: 24px;
+    --fs-card-caption: 19px; --lh-card-caption: 1.2632; --ls-card-caption: 0em;
     --fs-card-title: 24px; --lh-card-title: 1.16667; --ls-card-title: -0.007em;
     --fs-phrase: 28px; --lh-phrase: 1.14286; --ls-phrase: -0.004em;
     --fs-menu: 24px;

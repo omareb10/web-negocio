@@ -667,25 +667,23 @@ main > .section, .scrub__stage, .scrub__track, .scrub__body, .casa__marco { isol
 .cable--tubo .cable__punta circle:first-child { fill: var(--c-cable-agua); }
 .cable.is-leve { opacity: 0.35; }
 .cable--nace { -webkit-mask-image: linear-gradient(transparent, var(--c-black) 180px); mask-image: linear-gradient(transparent, var(--c-black) 180px); }
-.cable--entierra { z-index: 1; -webkit-mask-image: linear-gradient(var(--c-black) 20%, transparent); mask-image: linear-gradient(var(--c-black) 20%, transparent); }
-.cable--entierra .cable__punta { display: none; }
-.casa-abierta .cable--entierra { opacity: 0; }
-.contact .cable :is(.cable__hilo, .cable__luz) { stroke: var(--c-oro-claro); }
-.enchufe { position: relative; display: flex; align-items: center; margin-top: var(--space-28); }
-.enchufe .btn { position: relative; z-index: 1; }
-.enchufe__clavija { width: 44px; height: 26px; margin-left: calc(-1 * var(--space-10)); transition: transform 350ms var(--ease-out-soft), opacity 200ms linear, visibility 0s linear 350ms; }
-.js .enchufe:not(.is-encendido) .enchufe__clavija { visibility: hidden; opacity: 0; transform: translateX(26px); }
-html:not(.js) .enchufe__clavija { display: none; }
-.enchufe__patas { fill: none; stroke: var(--c-oro-claro); stroke-width: 3; }
-.enchufe__cuerpo { fill: var(--c-ink); }
-.js .enchufe.is-lista:not(.is-encendido) .btn { background: var(--c-alt); color: var(--c-text); }
-.js .enchufe.is-lista:not(.is-encendido) .btn:is(:hover, :active) { background: var(--c-btn); color: var(--c-on-btn); }
-.enchufe .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-oro) 22%, transparent), 0 10px 44px 6px color-mix(in srgb, var(--c-oro) 60%, transparent); opacity: 0; transition: opacity 600ms linear 250ms; }
-.enchufe.is-encendido .btn::before { opacity: 1; }
-.enchufe .btn { transition: background-color 300ms linear 250ms, color 300ms linear 250ms; }
-.enchufe.is-encendido .enchufe__clavija { visibility: visible; opacity: 1; transform: none; transition: transform 350ms var(--ease-out-soft), opacity 120ms linear, visibility 0s; }
+/* El final: el hilo se abre en dos y rodea el bloque de contacto. Al cerrarse, una luz lo recorre una vez y lo deja encendido */
+.cable--marco { overflow: visible; }
+.marco__hilo { stroke: var(--c-oro); stroke-width: 1.5; }
+.marco__luz { opacity: 0; transition: opacity 500ms linear; }
+.marco__luz path { stroke: var(--c-hilo-luz); stroke-linecap: round; }
+.marco__luz path:nth-child(1) { stroke: var(--c-oro); stroke-width: 11; opacity: 0.09; }
+.marco__luz path:nth-child(2) { stroke: var(--c-oro); stroke-width: 5; opacity: 0.26; }
+.marco__luz path:nth-child(3) { stroke-width: 1.75; }
+.marco__chispa { opacity: 0; }
+.marco__chispa path { stroke: var(--c-oro-brillo); stroke-linecap: round; }
+.marco__chispa path:nth-child(1) { stroke: var(--c-hilo-luz); stroke-width: 7; opacity: 0.28; }
+.marco__chispa path:nth-child(2) { stroke-width: 2.75; }
+.cable--marco.is-encendido .marco__luz { opacity: 1; transition-duration: 0ms; }
+.marco__punta { fill: var(--c-oro-brillo); }
+.marco__punta circle:first-child { fill: var(--c-oro); opacity: 0.28; }
 @media (max-width: 734px) { .cable__tubo { stroke-width: 7; } .cable__hueco { stroke-width: 5; } .cable__agua { stroke-width: 1.75; } }
-@media (prefers-reduced-motion: reduce) { .cable, .enchufe__clavija, .enchufe .btn, .enchufe .btn::before { transition: none; } .cable__punta { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cable, .marco__luz { transition: none; } .cable__punta, .marco__punta, .marco__chispa { display: none; } }
 @media print { .cable { display: none; } }
 
 /* =========================================================
@@ -782,36 +780,25 @@ html:not(.js) .enchufe__clavija { display: none; }
 }
 .section--light .sec-head__title { color: var(--c-ink); }
 .contact { padding-bottom: var(--sec-pad-reduced); }
-.tiles--cards { margin-top: 0; }
-.tiles--cards .tiles__track { padding-top: var(--space-8); padding-bottom: var(--space-40); }
-.lcard {
-  position: relative; display: flex; flex-direction: column; flex: 0 0 var(--light-card-w); min-height: var(--light-card-h);
-  padding: var(--space-40) var(--space-32) var(--space-32); border-radius: var(--r-card);
-  background: var(--c-white); color: var(--c-ink); scroll-snap-align: start;
-  box-shadow: 2px 4px 12px var(--c-shadow-rest);
-  transition: transform var(--dur-hover) var(--ease-out-soft), box-shadow var(--dur-hover) var(--ease-out-soft);
-}
-@media (hover: hover) {
-  .lcard:hover { transform: scale(1.01); box-shadow: 2px 4px 16px var(--c-shadow-hover); }
-  .lcard:hover .lcard__link { text-decoration: underline; text-underline-offset: 0.12em; }
-}
-.lcard__icon { width: var(--icon-index); height: var(--icon-index); color: var(--c-ink); }
-.lcard__title {
-  margin-top: var(--space-24);
-  font-size: var(--fs-card-title); line-height: var(--lh-card-title); letter-spacing: var(--ls-card-title); font-weight: var(--fw-semibold);
-}
-.lcard__text { margin-top: var(--space-12); color: var(--c-text-3); }
-.lcard__link { margin-top: auto; padding-top: var(--space-24); color: var(--c-link-light); }
+/* Las cuatro formas de contacto, siempre a la vista. --aire es el margen igual por los cuatro lados entre las tarjetas y el hilo */
+.contacto__bloque { --aire: 24px; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-20); margin: calc(var(--space-64) + var(--aire)) 0 var(--aire); padding: 0; }
+.lcard { position: relative; display: flex; flex-direction: column; min-height: 320px; padding: var(--space-32) var(--space-28) var(--space-28); border-radius: var(--r-card); background: var(--c-alt); color: var(--c-text); transition: background-color var(--dur-paddle) linear; }
+@media (hover: hover) { .lcard:hover { background: var(--c-boton-casa); } .lcard:hover .lcard__link { text-decoration: underline; text-underline-offset: 0.12em; } }
+.lcard__icon { width: var(--icon-index); height: var(--icon-index); color: var(--c-text); }
+.lcard__title { margin-top: var(--space-24); font-size: var(--fs-card-title); line-height: var(--lh-card-title); letter-spacing: var(--ls-card-title); font-weight: var(--fw-semibold); }
+.lcard__text { margin-top: var(--space-12); font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); color: var(--c-text-claro); }
+.lcard__link { margin-top: auto; padding-top: var(--space-24); font-size: var(--fs-card-caption); line-height: 1.25; letter-spacing: var(--ls-card-caption); color: var(--c-link); }
 .lcard__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-card); }
 .lcard__link:focus-visible { outline: none; }
-.lcard__link:focus-visible::after { outline: 2px solid var(--c-focus-light); outline-offset: 3px; }
-
-.faq { padding-top: 0; }
-.faq__card { margin-top: var(--space-40); padding: var(--space-8) var(--space-40); border-radius: var(--r-card); background: var(--c-white); }
-.faq__item + .faq__item { border-top: 1px solid var(--c-hairline-light); }
-.faq__q button {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); width: 100%; padding: var(--space-24) 0;
-  text-align: left; font-size: var(--fs-body); line-height: var(--lh-caption); letter-spacing: var(--ls-body); font-weight: var(--fw-semibold); color: var(--c-ink);
+.lcard__link:focus-visible::after { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+@media (max-width: 1068px) { .contacto__bloque { --aire: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .lcard { min-height: 260px; } }
+@media (max-width: 734px) {
+  .contacto__bloque { --aire: 12px; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin-top: calc(var(--space-64) + var(--aire)); }
+  .lcard { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-16); min-height: 0; padding: var(--space-22) var(--space-20); }
+  .lcard__icon { width: 32px; height: 32px; grid-row: 1 / 4; }
+  .lcard__title { margin-top: 0; }
+  .lcard__text { margin-top: var(--space-6); }
+  .lcard__link { margin-top: 0; padding-top: var(--space-12); }
 }
 
 /* =========================================================

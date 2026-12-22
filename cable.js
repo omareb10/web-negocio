@@ -1,7 +1,7 @@
 /* =========================================================
    El cable: un hilo dorado que baja por el margen de la página y une las secciones.
    Alimenta el split y sale como aire; enciende el cuadro; se convierte en tubería, da agua al grifo y la recoge;
-   sube a las placas y acaba enchufado en el botón de contacto.
+   sube a las placas y, en Contacto, se abre en dos, rodea el bloque y se queda encendido.
 
    Va en SVG, por detrás de los textos y de las fotos (z-index -1 dentro de cada sección), y en trozos pequeños:
    así, al bajar, el navegador solo repinta el trozo que se está dibujando.
@@ -9,8 +9,8 @@
    ========================================================= */
 (() => {
   "use strict";
-  const NS = "http://www.w3.org/2000/svg", $ = (q) => document.querySelector(q), main = $("#main"), contacto = $("#contacto"), enchufe = $(".enchufe");
-  if (!main || !contacto || !enchufe) return;
+  const NS = "http://www.w3.org/2000/svg", $ = (q) => document.querySelector(q), main = $("#main"), contacto = $("#contacto"), bloque = $(".contacto__bloque");
+  if (!main || !contacto || !bloque) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v) => Math.min(1, Math.max(0, v)), OJO = 0.62; // altura de la pantalla a la que va la punta del cable
   let tramos = [], y = null, corre = false, antes = 0, clave = "", punta = null;
 
@@ -37,6 +37,7 @@
     const t = { svg, L, largo: L.map((p) => p.getTotalLength()), g, s0, s1: Math.max(s1, s0 + 1), p: -1, ...op }; L.forEach((p, i) => { p.style.strokeDasharray = `${t.largo[i]} ${t.largo[i] + 20}`; }); tramos.push(t); return t;
   };
   const pinta = (t, p) => {
+    if (t.propio) return t.propio(p);
     if (Math.abs(p - t.p) < 0.0002 && (p > 0) === (t.p > 0) && (p < 1) === (t.p < 1)) return; t.p = p; t.svg.style.visibility = p > 0 ? "visible" : "hidden";
     t.L.forEach((l, i) => { l.style.strokeDashoffset = t.largo[i] * (1 - p); }); if (t.alMover) t.alMover(p);
   };
@@ -46,8 +47,8 @@
     tramos.forEach((t) => t.svg.remove()); tramos = []; punta = null;
     const G = Math.max(W * 0.0625, (W - 1260) / 2), izq = Math.round(G - Math.min(G / 2, 48)), der = W - izq, r = W < 735 ? 14 : 26, doc = (e) => e.getBoundingClientRect().top + scrollY, s = (yy) => yy - OJO * vh;
     let x = izq;
-    /* Tramo recto por el margen */
-    const recto = (host, tipo, a, b, op) => { const t = doc(host); return trozo(host, tipo, [`M${x} ${a}V${b}`], [x, a, x, b], op && op.desde != null ? op.desde : s(t + a), s(t + b), op); };
+    /* Tramo recto por el margen, con 1 px de más: las secciones miden fracciones de píxel y se veía la junta */
+    const recto = (host, tipo, a, b, op) => { const t = doc(host); return trozo(host, tipo, [`M${x} ${a}V${b + 1}`], [x, a, x, b], op && op.desde != null ? op.desde : s(t + a), s(t + b), op); };
     /* Cruza de un margen al otro por el hueco de arriba (o de abajo) de la sección, donde no hay texto, y sigue recto */
     const cruza = (host, tipo, a, hasta, medio, op) => {
       const t = doc(host), otro = x === izq ? der : izq, fin = medio + r + 6; trozo(host, tipo, [camino([[x, a], [x, medio], [otro, medio], [otro, fin]], r)], [Math.min(x, otro), a, Math.max(x, otro), fin], s(t + a), s(t + fin) + vh * 0.14, op);
@@ -95,23 +96,49 @@
       sale: { lado: "der", puntos: (P, c, g, H) => { const [ax, ay] = P([0.474, 0.2015]); return ax > g - r ? [[g, ay], [g, ay + 40]] : [[ax, ay], [g, ay], [g, ay + r + 4]]; } },
     });
     cuerpo("#solar", "hilo");
-    const casa = $("#casa .casa__marco"); if (casa) { const t = recto(casa, "hilo", 0, Math.round(casa.offsetHeight * 0.3)); t.svg.classList.add("cable--entierra"); }
+    seccion("#casa"); seccion("#que-te-pasa");
     seccion("#reformas", "hilo", true); seccion("#trabajos"); seccion("#porque", "hilo", true); seccion("#nosotros"); seccion("#resenas");
 
-    /* Final: entra en el botón de contacto y lo enciende */
-    const btn = enchufe.querySelector(".btn"), a = s(doc(contacto)); let by = btn.offsetHeight / 2, bx = btn.offsetWidth + 34; // sin getBoundingClientRect: al aparecer, el botón viene desplazado
-    for (let e = btn; e && e !== contacto; e = e.offsetParent) { by += e.offsetTop; bx += e.offsetLeft; } by = Math.round(by); bx = Math.round(bx);
-    x = der; trozo(contacto, "hilo", [`M${x} 0V${by - r}`], [x, 0, x, by - r], a, a + by - r);
-    trozo(contacto, "hilo", [camino([[x, by - r], [x, by], [bx, by]], r)], [bx, by - r, x, by + 4], a + by - r, a + by - r + vh * (W < 735 ? 0.12 : 0.24), { alMover: (p) => enchufe.classList.toggle("is-encendido", p > 0.985) });
-    enchufe.classList.add("is-lista");
+    /* Final: cruza por el hueco que hay sobre las tarjetas, baja al centro y ahí se abre en dos */
+    let bx = 0, by = 0; for (let e = bloque; e && e !== contacto; e = e.offsetParent) { bx += e.offsetLeft; by += e.offsetTop; } // sin getBoundingClientRect: al aparecer, la sección viene desplazada
+    const m = parseFloat(getComputedStyle(bloque).getPropertyValue("--aire")), X0 = bx - m, Y0 = by - m, X1 = bx + bloque.offsetWidth + m, Y1 = by + bloque.offsetHeight + m, cx = Math.round((X0 + X1) / 2), R = parseFloat(getComputedStyle(bloque.firstElementChild).borderTopLeftRadius) + m;
+    // Se cierra con el bloque a la vista: en el ordenador, justo al llegar a Contacto desde el menú; en el móvil, cuando asoma la última tarjeta
+    const alto = Math.round(Y0 - (W < 735 ? 26 : 30)), T = doc(contacto), a = s(T), s1 = Math.max(T - 60, T + Y1 - vh * 0.86), c = Math.min(a + alto - r + vh * 0.1, s1 - vh * 0.34), b = Math.min(a + alto - r, a + (c - a) * 0.7); x = der;
+    trozo(contacto, "hilo", [`M${x} 0V${alto - r}`], [x, 0, x, alto - r], a, b); trozo(contacto, "hilo", [camino([[x, alto - r], [x, alto], [cx, alto], [cx, Y0]], Math.min(r, (Y0 - alto) * 0.9))], [cx, alto - r, x, Y0], b, c);
+    marco({ X0, Y0, X1, Y1, cx, R, s0: c, s1 });
+  };
+
+  /* El marco de luz: dos mitades que salen del centro de arriba y se juntan en el centro de abajo */
+  const marco = ({ X0, Y0, X1, Y1, cx, R, s0, s1 }) => {
+    const mitad = (k) => { const X = k < 0 ? X0 : X1, g = k < 0 ? 0 : 1; return `M${cx} ${Y0}H${X - k * R}A${R} ${R} 0 0 ${g} ${X} ${Y0 + R}V${Y1 - R}A${R} ${R} 0 0 ${g} ${X - k * R} ${Y1}H${cx}`; };
+    const vuelta = `M${cx} ${Y0}H${X1 - R}A${R} ${R} 0 0 1 ${X1} ${Y0 + R}V${Y1 - R}A${R} ${R} 0 0 1 ${X1 - R} ${Y1}H${X0 + R}A${R} ${R} 0 0 1 ${X0} ${Y1 - R}V${Y0 + R}A${R} ${R} 0 0 1 ${X0 + R} ${Y0}H${cx}`, h = `d="${vuelta}"`;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "cable cable--marco"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false"); svg.setAttribute("viewBox", `${X0} ${Y0} ${X1 - X0} ${Y1 - Y0}`); svg.style.cssText = `left:${X0}px;top:${Y0}px;width:${X1 - X0}px;height:${Y1 - Y0}px`;
+    svg.innerHTML = `<path class="marco__hilo" d="${mitad(-1)}"/><path class="marco__hilo" d="${mitad(1)}"/><g class="marco__luz"><path ${h}/><path ${h}/><path ${h}/></g><g class="marco__chispa"><path ${h}/><path ${h}/></g>${'<g class="marco__punta"><circle r="9"/><circle r="2.5"/></g>'.repeat(2)}`;
+    contacto.insertBefore(svg, contacto.firstElementChild); const [A, B] = svg.querySelectorAll(".marco__hilo"), puntas = svg.querySelectorAll(".marco__punta"), luz = [...svg.querySelectorAll(".marco__luz path")], chispa = svg.querySelector(".marco__chispa"), rayos = [...chispa.children], L = A.getTotalLength(), V = luz[0].getTotalLength(); let anda = 0;
+    [A, B].forEach((p) => (p.style.strokeDasharray = `${L} ${L + 20}`)); luz.forEach((p) => (p.style.strokeDasharray = `${V} ${V + 20}`));
+    // La luz recorre el contorno una sola vez y deja encendido lo que va pisando
+    const enciende = () => {
+      cancelAnimationFrame(anda); svg.classList.add("is-encendido"); if (reduce.matches) { luz.forEach((p) => (p.style.strokeDashoffset = 0)); return; }
+      const t0 = performance.now(), T = 2600, cola = [90, 34], f = (t) => {
+        const p = clamp((t - t0) / T), q = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2, d = q * V; luz.forEach((l) => (l.style.strokeDashoffset = V - d));
+        rayos.forEach((l, i) => { const k = Math.min(cola[i], d + 0.01); l.style.strokeDasharray = `${k} ${V + 200}`; l.style.strokeDashoffset = k - d; }); chispa.style.opacity = Math.min(1, p * 12, (1 - p) * 9); if (p < 1) anda = requestAnimationFrame(f);
+      }; f(t0);
+    };
+    const apaga = () => { cancelAnimationFrame(anda); svg.classList.remove("is-encendido"); chispa.style.opacity = 0; };
+    let cerrado = false, visto = -1;
+    const propio = (p) => {
+      if (p === visto) return; visto = p; svg.style.visibility = p > 0 ? "visible" : "hidden"; [A, B].forEach((l, i) => { l.style.strokeDashoffset = L * (1 - p); const q = l.getPointAtLength(L * p); puntas[i].setAttribute("transform", `translate(${q.x} ${q.y})`); puntas[i].style.visibility = p > 0 && p < 1 ? "visible" : "hidden"; });
+      if (p >= 1 !== cerrado) { cerrado = p >= 1; cerrado ? enciende() : apaga(); }
+    };
+    tramos.push({ svg, s0, s1, propio, sinPunta: true, tapa: true });
   };
 
   const medir = () => { const k = `${main.clientWidth}|${main.offsetHeight}|${reduce.matches}|${[...document.querySelectorAll("[data-despiece]")].map((d) => (d._caja && d._caja() ? 1 : 0)).join("")}`; if (k === clave) return; clave = k; montar(); y = null; despierta(); };
   const paso = (ahora) => {
     const o = reduce.matches ? 1e7 : scrollY, dt = antes ? Math.min(64, ahora - antes) : 16.7; antes = ahora; if (y == null || Math.abs(o - y) > 4000) y = o; y += (o - y) * (1 - Math.exp(-dt / 70)); if (Math.abs(o - y) < 0.3) y = o;
-    let ult = null; for (const t of tramos) { const p = clamp((y - t.s0) / (t.s1 - t.s0)); pinta(t, p); if (t.leve) { const l = y > t.leve[0] && y < t.leve[1]; if (l !== t._l) { t._l = l; t.svg.classList.toggle("is-leve", l); } } if (p > 0 && !t.sinPunta) ult = t; }
+    let ult = null; for (const t of tramos) { const p = clamp((y - t.s0) / (t.s1 - t.s0)); pinta(t, p); if (t.leve) { const l = y > t.leve[0] && y < t.leve[1]; if (l !== t._l) { t._l = l; t.svg.classList.toggle("is-leve", l); } } if (p > 0 && !t.sinPunta) ult = t; if (p > 0 && t.tapa) ult = null; }
     if (ult !== punta) { if (punta) punta.g.style.visibility = "hidden"; punta = ult; if (punta) punta.g.style.visibility = "visible"; }
-    if (punta && !reduce.matches) { const q = punta.L[0].getPointAtLength(punta.largo[0] * punta.p); punta.g.setAttribute("transform", `translate(${q.x} ${q.y})`); if (enchufe.classList.contains("is-encendido")) punta.g.style.visibility = "hidden"; else punta.g.style.visibility = "visible"; }
+    if (punta && !reduce.matches) { const q = punta.L[0].getPointAtLength(punta.largo[0] * punta.p); punta.g.setAttribute("transform", `translate(${q.x} ${q.y})`); punta.g.style.visibility = "visible"; }
     if (y !== o) requestAnimationFrame(paso); else { corre = false; antes = 0; }
   };
   const despierta = () => { if (!corre && tramos.length) { corre = true; requestAnimationFrame(paso); } };
