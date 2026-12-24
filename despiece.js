@@ -4,7 +4,7 @@
    · el scroll decide dónde está cada pieza, siempre igual al bajar y al subir; nunca se monta solo;
    · sin scroll, las piezas que aún no han encajado suben, bajan y giran un poco, cada una a su ritmo, y su texto va con ellas;
    · al encajar una pieza se funde con la imagen del montaje (m_1, m_2…), que ya trae sus sombras;
-   · los textos son HTML (están en index.html) y las líneas SVG, siguiendo a su pieza;
+   · los textos son HTML (vienen escritos en la página) y las líneas SVG, siguiendo a su pieza;
    · al final el aparato se enciende (ver «final» en cada escena).
    En vertical (móvil) los textos salen de uno en uno, siempre en el mismo sitio, encima de las piezas.
    Las imágenes y sus posiciones (capas.json) las hace herramientas/3d/despiece. Se descargan con la cola de script.js:
@@ -69,7 +69,7 @@
   const AIRE = { region: [-0.95, -0.15, 0.5, 0.7], n: 48, cols: 8, tope: 0.01683, vm: 0.5416, paso: 0.1, boca: [0.62, 0.32], fuerza: 60 };
   const ESCENAS = {
     clima: {
-      carpeta: "img/3d/clima-2", base: "s_chasis",
+      carpeta: "/img/3d/clima-2", base: "s_chasis",
     piezas: [
         { id: "turbina", capas: ["s_turbina"], entra: [-0.10, 0.05] },
         { id: "motor", capas: ["s_motor"], entra: [0.12, 0.016] },
@@ -117,7 +117,7 @@
       final: { capas: (D) => ["encendido", ...D.angulos.map(dos)], pintar: finSplit, tapa: conLaUltima, flujo: "aire" },
     },
     cuadro: {
-      carpeta: "img/3d/cuadro-1", base: "s_caja", corte: 1250,
+      carpeta: "/img/3d/cuadro-1", base: "s_caja", corte: 1250,
       piezas: [
         { id: "caja", base: true, capas: [] },
         { id: "carril", capas: ["s_carril"], entra: [-0.10, 0.04] },
@@ -139,7 +139,7 @@
             s_carril: [-466, -66, 1, 0], s_cableado: [-470, 214, 0.86, 0], s_tapa: [452, 142, 1, 0],
           },
           etiquetas: {
-            general: { ancla: ["s_general", -0.052, -0.085], alto: 62 }, sobre: { ancla: ["s_sobre", -0.05, -0.085], alto: 62 }, diferencial: { ancla: ["s_diferencial", -0.05, -0.085], alto: 62 }, magnetos: { ancla: ["s_magnetos", -0.10, -0.092], alto: 62 },
+            general: { ancla: ["s_general", -0.052, -0.085], alto: 62 }, sobre: { ancla: ["s_sobre", -0.05, -0.085], alto: 62 }, diferencial: { ancla: ["s_diferencial", -0.05, -0.085], alto: 62 }, magnetos: { ancla: ["s_magnetos", -0.10, -0.092], alto: 62, tras: "diferencial" },
             carril: { ancla: ["s_carril", -0.215, -0.045], alto: 62 }, cableado: { ancla: ["s_cableado", -0.17, -0.33], alto: 60 }, caja: { ancla: ["s_caja", -0.29, -0.275], alto: 66 }, tapa: { ancla: ["s_tapa", -0.27, -0.285], alto: 66, pronto: 1 },
           },
         },
@@ -162,7 +162,7 @@
       final: { capas: () => ["p_1", "p_2", "p_3", "encendido"], pintar: finCuadro, tapa: conLaUltima },
     },
     grifo: {
-      carpeta: "img/3d/grifo-1", base: "s_cuerpo", corte: 1000,
+      carpeta: "/img/3d/grifo-1", base: "s_cuerpo", corte: 1000,
       piezas: [
         { id: "cuerpo", base: true, capas: [] },
         { id: "juntas", capas: ["s_juntas"], entra: [0, 0.10] },
@@ -204,7 +204,7 @@
       final: { capas: () => ["a_1", "a_2", "a_3"], pintar: finGrifo, tapa: conLaManeta, flujo: "agua" },
     },
     placas: {
-      carpeta: "img/3d/placas-1", base: "s_estructura",
+      carpeta: "/img/3d/placas-1", base: "s_estructura",
       piezas: [
         { id: "estructura", base: true, capas: [] },
         { id: "modulos", capas: ["s_modulo_1", "s_modulo_2", "s_modulo_3"], entra: [-0.02, -0.13] },
@@ -225,7 +225,7 @@
           },
           etiquetas: {
             modulos: { ancla: ["s_modulo_1", -0.052, -0.10], alto: 66 }, estructura: { ancla: ["s_estructura", -0.272, -0.10], alto: 96 }, inversor: { ancla: ["s_inversor", -0.066, -0.05], alto: 66 }, bateria: { ancla: ["s_bateria", -0.068, -0.10], alto: 66 },
-            protecciones: { ancla: ["s_protecciones", -0.026, -0.09], alto: 66 }, cableado: { ancla: ["s_cableado", 0.225, -0.115], alto: 60, lado: "i" },
+            protecciones: { ancla: ["s_protecciones", -0.026, -0.09], alto: 66, tras: "inversor" }, cableado: { ancla: ["s_cableado", 0.225, -0.115], alto: 60, lado: "i" },
           },
         },
         v: {
@@ -305,7 +305,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     // Una pieza con «base: true» es la que recibe a las demás: lleva su texto, pero no viaja
     const PIEZAS = E0.piezas, NP = PIEZAS.length, pri = PIEZAS[0].base ? 1 : 0, ULT = `m_${NP - pri}`, base = E0.carpeta, $ = (s) => sec.querySelector(s);
     const track = $(".scrub__track"), stage = $(".scrub__stage"), caja = $(".despiece__piezas"), svg = $(".despiece__lineas"), titulo = $(".scrub__copy");
-    let D = null, M = null, modo = null, juego = "", imgs = {}, listo = false, U = 1, V = 1, W = 0, H = 0, top = 0, alto = 1, aire = null;
+    let D = null, M = null, modo = null, juego = "", imgs = {}, listo = false, U = 1, V = 1, W = 0, H = 0, baja = 0, top = 0, alto = 1, aire = null;
     let q = null, activa = false, corre = false, antes = 0, porBajar = [];
     const lineas = {}, textos = {};
     sec.querySelectorAll(".despiece__texto").forEach((li) => {
@@ -335,10 +335,12 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     const medir = () => {
       W = stage.clientWidth; H = stage.offsetHeight; U = Math.min(W / M.ref[0], H / M.ref[1]); V = M.alto ? clamp(H / U / M.ref[1], 1, M.alto) : 1;
       const r = track.getBoundingClientRect(); top = r.top + scrollY; alto = r.height; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      baja = M.texto === "poste" ? 18 * clamp((765 - H) / 100) : 0; // en pantallas bajas, las piezas sueltas y sus textos bajan un poco: los de arriba quedaban debajo de la barra
+      sec.classList.toggle("is-justa", M.texto === "poste" && W / M.ref[0] < 0.8 && W / M.ref[0] < H / M.ref[1]); // tableta tumbada: la escena encoge y la letra no, así que las frases que chocarían con la de al lado van en dos líneas (styles.css)
       Object.values(textos).forEach((l) => { l._w = l.offsetWidth; l._h = l.offsetHeight; });
       if (aire) aire.medir(W, H);
     };
-    const soltar = () => { modo = ""; porBajar = []; sec.classList.remove("is-live"); [titulo, ...Object.values(textos)].forEach((e) => { e.style.cssText = ""; e._o = null; }); };
+    const soltar = () => { modo = ""; porBajar = []; sec.classList.remove("is-live", "is-justa"); [titulo, ...Object.values(textos)].forEach((e) => { e.style.cssText = ""; e._o = null; }); };
     const preparar = () => {
       const nuevo = elegir(); if (nuevo === modo && (!nuevo || juego === cual(nuevo))) return;
       modo = nuevo; listo = false; imgs = {}; caja.textContent = ""; sec.classList.remove("is-lista", "is-completa");
@@ -381,14 +383,14 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     // Ordenador: todos los textos a la vez, así que la base no gasta turno. Móvil: de uno en uno, y la base es la primera
     const turno = (i) => (M.texto === "poste" ? Math.max(0, i - pri) : i);
     function pintar(t) {
-      const G = M.grupo, cx = W / 2, cy = H / 2, ab = ss(G.de, G.a, q), z = lerp(G.z, 1, ab), dy = lerp(G.y, 0, ab) * U, S = M.S * U;
+      const G = M.grupo, cx = W / 2, cy = H / 2, ab = ss(G.de, G.a, q), z = lerp(G.z, 1, ab), dy = lerp(G.y * U, baja, ab), S = M.S * U;
       const viajes = PIEZAS.map((_, i) => { const a = M.empieza + turno(i) * M.paso + (M.lee || 0); return [a, a + M.viaje]; }), fin = viajes[NP - 1][1];
       // el conjunto que se va montando: nace donde flota la base y acaba grande y centrado
       const kz = ss(0, 1, Math.pow(clamp((q - M.crece[0]) / (M.crece[1] - M.crece[0])), M.crece[2])), F = M.fin, B = M.base;
       const vaiven = (M.texto === "poste" ? 17 : 10) * U * z, calma = (a) => 1 - 0.5 * ss(0.1, Math.max(0.3, a), q); // se va apagando según se acerca el turno de encajar
       const libre = (1 - ss(viajes[pri][0], viajes[pri][1], q)) * calma(viajes[pri][0]) * 0.8, fl = flota(E0.base, t), fb = flota(E0.base, t - 0.3), amp = vaiven;
       const c0 = D.capas[E0.base], Sc = lerp(S * B[2] * z, F.S * U, kz);
-      const C = [cx + lerp(B[0] * z, F.x, kz) * U - (1 - kz) * (c0.x + c0.w / 2) * Sc + fl[0] * amp * libre, cy + lerp(B[1] * z * V, F.y * V, kz) * U + dy - (1 - kz) * (c0.y + c0.h / 2) * Sc + fl[1] * amp * libre];
+      const C = [cx + lerp(B[0] * z, F.x, kz) * U - (1 - kz) * (c0.x + c0.w / 2) * Sc + fl[0] * amp * libre, cy + lerp(B[1] * z * V, F.y * V, kz) * U + dy - baja * ab * kz - (1 - kz) * (c0.y + c0.h / 2) * Sc + fl[1] * amp * libre];
       const encaja = (n) => { const c = D.capas[n]; return [C[0] + (c.x + c.w / 2) * Sc, C[1] + (c.y + c.h / 2) * Sc]; };
       const fijar = (n, o) => poner(n, ...encaja(n), Sc, 0, imgs[n]._lista ? o : 0);
       const tapado = E0.final.tapa({ q, fin, imgs, ult: ULT }); // en cuanto una sola imagen lo cubre todo, lo de dentro ya no se dibuja
@@ -443,8 +445,13 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
           // ordenador: todos a la vez. El texto y su línea flotan con la pieza; al viajar, solo se mueve la punta de la línea
           const ini = M.textos[0] + i * M.textos[1], R = M.capas[E.ancla[0]] || M.base, izq = E.lado === "i";
           o = ss(ini, ini + M.textos[2], q) * (1 - (E.pronto ? ss(lerp(a, b, 0.05), lerp(a, b, 0.4), q) : ss(lerp(a, b, 0.4), lerp(a, b, 0.95), q)));
-          x = W / 2 + (R[0] + E.ancla[1] * M.S * R[2]) * U + s.fx; const pie = H / 2 + (R[1] + E.ancla[2] * M.S * R[2]) * U + s.fy, sube = E.alto >= 0;
-          y = pie - E.alto * U - (sube ? Math.max(0, 1 - U) * 22 : li._h - Math.max(0, 1 - U) * 22);
+          x = W / 2 + (R[0] + E.ancla[1] * M.S * R[2]) * U + s.fx;
+          // en pantallas pequeñas la letra no encoge con la escena: el texto se aparta del que tiene delante y del borde, para no pisarlo ni cortarse
+          if (E.tras) x = Math.max(x, (textos[E.tras]._d || 0) + 10);
+          x = izq ? Math.max(x, 27 + li._w) : Math.min(x, W - 27 - li._w); li._d = x + 11 + li._w;
+          const pie = H / 2 + baja + (R[1] + E.ancla[2] * M.S * R[2]) * U + s.fy, sube = E.alto >= 0;
+          y = pie - E.alto * U - (sube ? Math.max(0, 1 - U) * 22 + Math.max(0, li._h - 43) : li._h - Math.max(0, 1 - U) * 22);
+          y = Math.max(y, 54); // ni debajo de la barra de arriba, que mide 52
           const punta = sube ? y + 2 : y + li._h - 2, borde = sube ? Math.min(y + li._h, pie - 6) : Math.max(y, pie + 6);
           const pata = lerp(punta, borde, ss(8, 40, Math.hypot(X - x, Y - pie))); // de lejos, la línea sale del borde del texto para no pisarlo
           d = `M${x.toFixed(1)} ${punta.toFixed(1)}V${pata.toFixed(1)}L${X.toFixed(1)} ${Y.toFixed(1)}`; x += izq ? -11 - li._w : 11;

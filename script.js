@@ -1,7 +1,6 @@
-/* Instal·lacions Karim i Omar · rellena la web con los datos de config.js y mueve las animaciones. No hace falta tocar este archivo. */
+/* Instal·lacions Karim i Omar · menús, animaciones, visor de fotos, formulario y cambio de idioma. No hace falta tocar este archivo. */
 (function () {
   "use strict";
-  const S = window.SITE || {};
   // Si el contenedor no existe (las páginas legales no tienen franja, barra local ni secciones), no hay nada que buscar
   const $ = (s, el = document) => (el ? el.querySelector(s) : null);
   const $$ = (s, el = document) => (el ? [...el.querySelectorAll(s)] : []);
@@ -80,90 +79,17 @@
   })();
 
   /* =========================================================
-     Datos de config.js
+     Los avisos que salen al usar la web, en el idioma de la página. Aquí no hay ningún texto:
+     vienen dentro de la página (los escribe herramientas/generar.mjs a partir de la carpeta «textos»).
      ========================================================= */
-  // El título, la vista previa al compartir y los datos para Google no se tocan aquí: están escritos
-  // en el <head> de index.html (herramientas/compartir/generar.mjs), porque quien los lee no ejecuta JavaScript.
-  const formato = { direccion: (v) => v.replace(/\s*·\s*/g, ", ") };
-  $$("[data-text]").forEach((el) => {
-    const k = el.dataset.text; const v = S[k] == null ? "" : String(S[k]);
-    if (v) el.textContent = formato[k] ? formato[k](v) : v;
-  });
-  ["email", "direccion"].forEach((k) => {
-    if (!S[k]) $$(`[data-text="${k}"]`).forEach((el) => (el.closest("li") || el).remove());
-  });
-
-  // Subtítulo junto al logo y al nombre (si se deja vacío en config.js, se esconde)
-  $$("[data-subtitulo]").forEach((el) => { if (S.subtitulo) el.textContent = S.subtitulo; else el.hidden = true; });
-
-  // Nombre en la barra local, junto al logo (en pantallas pequeñas solo se ve el logo; el nombre lo sigue leyendo el lector de pantalla)
-  const largo = $("[data-nombre-corto] .lnav__long");
-  if (largo && S.nombre) largo.textContent = S.nombre;
-
-  const tel = (S.telefono || "").replace(/[^\d+]/g, "");
-  const waMsg = encodeURIComponent(`Hola ${S.nombre || ""}, me gustaría pedir información.`);
-  $$("[data-tel]").forEach((a) => {
-    if (!tel) return;
-    a.href = `tel:${tel}`;
-    if (a.hasAttribute("aria-label")) a.setAttribute("aria-label", `Llamar al ${S.telefono}`);
-  });
-  $$("[data-mail]").forEach((a) => { if (S.email) a.href = `mailto:${S.email}`; else (a.closest("li") || a).remove(); });
-  $$("[data-whatsapp]").forEach((a) => {
-    // data-wa-msg: mensaje ya escrito para ese botón (p. ej. «Hola, quería pedir presupuesto de fontanería.»)
-    if (S.whatsapp) a.href = `https://wa.me/${S.whatsapp}?text=${a.dataset.waMsg ? encodeURIComponent(a.dataset.waMsg) : waMsg}`;
-    else (a.closest("li") || a).remove();
-  });
-
-  const fill = (name, html) => { const el = $(`[data-list="${name}"]`); if (el) el.innerHTML = html; };
-  fill("servicios-select", ['<option value="">Selecciona una opción</option>']
-    .concat((S.servicios || []).map((s) => `<option>${esc(s.titulo)}</option>`), "<option>Otro</option>").join(""));
-
-  $$("[data-maps]").forEach((a) => {
-    const q = S.googleMapsQuery || S.direccion;
-    if (q) a.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-  });
-  $$("[data-open-form]").forEach((a) => { a.href = S.email ? `mailto:${S.email}` : "#contacto"; });
-
-  // Galería de trabajos y preguntas: salen de config.js. El HTML trae la misma versión para que se vea sin JS.
-  const conClave = (pie = "", clave = "") => {
-    if (!clave) return esc(pie);
-    const i = pie.toLowerCase().indexOf(clave.toLowerCase());
-    if (i < 0) return `<strong>${esc(clave)}.</strong> ${esc(pie)}`;
-    return `${esc(pie.slice(0, i))}<strong>${esc(pie.slice(i, i + clave.length))}</strong>${esc(pie.slice(i + clave.length))}`;
-  };
-  const tileTrabajo = (t) => {
-    const ancha = (t.ancho || 0) > (t.alto || 0);
-    const m = `${t.archivo}-m.webp`; const g = `${t.archivo}-g.webp`;
-    return `<li class="tile work${ancha ? " tile--wide" : ""}" data-cat="${esc(t.categoria)}"><figure>`
-      + `<a class="tile__media work__open" href="${esc(g)}"><span class="visually-hidden">Ampliar foto. </span><img src="${esc(m)}" srcset="${esc(m)} 760w, ${esc(g)} ${ancha ? 1800 : 1350}w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) ${ancha ? "78vw, 723px" : "44vw, 380px"}" width="${t.ancho || 760}" height="${t.alto || 1013}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /></a>`
-      + `<figcaption class="tile__cap">${conClave(t.pie, t.clave)}</figcaption></figure></li>`;
-  };
-  const quitarSeccion = (id) => {
-    $(`#${id}`)?.remove();
-    $$(`a[href="#${id}"]`).forEach((a) => (a.closest("li") || a).remove());
-  };
-  if (Array.isArray(S.trabajos)) {
-    if (!S.trabajos.length) quitarSeccion("trabajos");
-    else {
-      fill("trabajos", S.trabajos.map(tileTrabajo).join(""));
-    }
-  }
-  if (Array.isArray(S.faq)) {
-    if (!S.faq.length) quitarSeccion("preguntas");
-    else fill("faq", S.faq.map((f, i) => `<div class="faq__item"><h3 class="faq__q"><button type="button" id="faq-q${i + 1}" aria-controls="faq-a${i + 1}" aria-expanded="true"><span>${esc(f.p)}</span><svg class="faq__plus" aria-hidden="true"><use href="#i-plus" /></svg></button></h3><div class="faq__a" id="faq-a${i + 1}"><div class="faq__inner"><p>${esc(f.r)}</p></div></div></div>`).join(""));
-  }
-
+  const T = JSON.parse($("#textos").textContent);
   const yearEl = $("#year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // Los años de experiencia salen de la cifra de config.js ("+26 años de experiencia")
-  const anos = (S.cifras || []).map((c) => /años/i.test(c.texto || "") && String(c.valor).match(/\d+/)).find(Boolean);
-  if (anos) $$("[data-anos]").forEach((el) => (el.textContent = anos[0]));
 
   /* =========================================================
      Cabecera: medidas, menú del móvil y barra local
      ========================================================= */
   const gnav = $("#gnav"); const ribbon = $("#ribbon"); const lnav = $("#lnav"); const fab = $("#fab");
-  const hero = $("#inicio");
+  const hero = $('[data-sec="inicio"]');
 
   // Menú del móvil
   const burger = $("#burger");
@@ -172,7 +98,7 @@
   const setMenu = (open) => {
     gnav.classList.toggle("is-open", open);
     burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    burger.setAttribute("aria-label", open ? T.menu.cerrar : T.menu.abrir);
     root.style.overflow = open ? "hidden" : "";
   };
   burger?.addEventListener("click", () => setMenu(!gnav.classList.contains("is-open")));
@@ -297,23 +223,8 @@
   }
 
   /* =========================================================
-     Fotos de config.js y, si el navegador no tiene
-     animaciones ligadas al scroll, el paralaje en JS
+     Portada: si el navegador no tiene animaciones ligadas al scroll, el paralaje va en JS
      ========================================================= */
-  const foto = (img, src, alt) => {
-    if (!img) return;
-    if (src && img.getAttribute("src") !== src) { img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src; }
-    if (alt) img.alt = alt;
-  };
-  // Nosotros: la foto y el nombre de cada uno
-  (S.equipo || []).forEach((p, i) => {
-    const img = $(`[data-equipo="${i}"]`);
-    if (!img) return;
-    foto(img, p.foto ? `${p.foto}-m.webp` : "", p.alt);
-    const nombre = img.closest("figure")?.querySelector("figcaption");
-    if (nombre && p.nombre) nombre.textContent = p.nombre;
-  });
-
   const conTimeline = window.CSS && CSS.supports("animation-timeline: scroll()");
   if (hero && !conTimeline && !reduce.matches) {
     const media = $(".hero__media", hero); const sombra = $(".hero__shade", hero);
@@ -382,7 +293,7 @@
     };
     const boton = () => {
       playBtn.classList.toggle("is-paused", pausaUsuario);
-      playBtn.setAttribute("aria-label", pausaUsuario ? "Reproducir" : "Pausar");
+      playBtn.setAttribute("aria-label", pausaUsuario ? T.galeria.reproducir : T.galeria.pausar);
     };
 
     gos.forEach((g, i) => g.addEventListener("click", () => ir(i)));
@@ -752,11 +663,11 @@
     const track = $(".tiles__track", obras);
     const visor = document.createElement("dialog");
     visor.className = "viewer";
-    visor.setAttribute("aria-label", "Foto ampliada");
+    visor.setAttribute("aria-label", T.foto.grande);
     visor.innerHTML = '<figure class="viewer__fig"><div class="viewer__stage"><img class="viewer__img" alt="" /></div><figcaption class="viewer__cap" aria-live="polite"></figcaption></figure>'
-      + '<button class="viewer__btn viewer__close" type="button" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-close" /></svg></button>'
-      + '<button class="viewer__btn viewer__prev" type="button" aria-label="Foto anterior"><svg aria-hidden="true"><use href="#i-prev" /></svg></button>'
-      + '<button class="viewer__btn viewer__next" type="button" aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#i-next" /></svg></button>';
+      + `<button class="viewer__btn viewer__close" type="button" aria-label="${esc(T.foto.cerrar)}"><svg aria-hidden="true"><use href="#i-close" /></svg></button>`
+      + `<button class="viewer__btn viewer__prev" type="button" aria-label="${esc(T.foto.anterior)}"><svg aria-hidden="true"><use href="#i-prev" /></svg></button>`
+      + `<button class="viewer__btn viewer__next" type="button" aria-label="${esc(T.foto.siguiente)}"><svg aria-hidden="true"><use href="#i-next" /></svg></button>`;
     document.body.append(visor);
     const vImg = $(".viewer__img", visor); const vCap = $(".viewer__cap", visor); const vStage = $(".viewer__stage", visor);
     // La caja de la foto mide justo lo que la foto (sin bandas), para que crezca limpia desde su tarjeta
@@ -862,7 +773,7 @@
   });
 
   /* =========================================================
-     Panel del formulario (el aviso legal y la privacidad son páginas: /aviso-legal y /privacidad)
+     Panel del formulario (el aviso legal y la privacidad son páginas aparte)
      ========================================================= */
   const panelForm = $("#form-panel");
   $$("[data-open-form]").forEach((a) => a.addEventListener("click", (e) => {
@@ -884,28 +795,28 @@
       const bad = f.type === "checkbox" ? !f.checked : !f.value.trim();
       f.classList.toggle("is-invalid", bad); f.setAttribute("aria-invalid", String(bad)); if (bad) ok = false;
     });
-    if (!ok) { status.textContent = "Revisa los campos obligatorios."; status.classList.add("err"); return; }
+    if (!ok) { status.textContent = T.formulario.falta; status.classList.add("err"); return; }
 
     const data = Object.fromEntries(new FormData(form));
-    if (S.formspreeId) {
-      const btn = $("button[type=submit]", form); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Enviando…";
+    if (T.formspree) {
+      const btn = $("button[type=submit]", form), enviar = btn.textContent; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = T.formulario.enviando;
       try {
-        const r = await fetch(`https://formspree.io/f/${S.formspreeId}`, {
+        const r = await fetch(`https://formspree.io/f/${T.formspree}`, {
           method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(data),
         });
         if (!r.ok) throw new Error();
-        form.reset(); status.textContent = "¡Gracias! Te responderemos muy pronto."; status.classList.add("ok");
+        form.reset(); status.textContent = T.formulario.gracias; status.classList.add("ok");
       } catch {
-        status.textContent = "No se pudo enviar. Llámanos o escríbenos por WhatsApp."; status.classList.add("err");
-      } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Enviar solicitud"; }
+        status.textContent = T.formulario.error; status.classList.add("err");
+      } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = enviar; }
     } else {
-      const body = `Nombre: ${data.nombre}\nTeléfono: ${data.telefono}\nEmail: ${data.email || "-"}\nServicio: ${data.servicio || "-"}\n\n${data.mensaje || ""}`;
-      if (S.email) {
-        location.href = `mailto:${S.email}?subject=${encodeURIComponent("Solicitud de presupuesto")}&body=${encodeURIComponent(body)}`;
-        status.textContent = "Abriendo tu aplicación de correo…";
+      const F = T.formulario, body = `${F.nombre}: ${data.nombre}\n${F.telefono}: ${data.telefono}\n${F.correo}: ${data.email || "-"}\n${F.servicio}: ${data.servicio || "-"}\n\n${data.mensaje || ""}`;
+      if (T.correo) {
+        location.href = `mailto:${T.correo}?subject=${encodeURIComponent(F.asunto)}&body=${encodeURIComponent(body)}`;
+        status.textContent = F.abriendoCorreo;
       } else {
-        window.open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent("Hola, quiero pedir presupuesto.\n\n" + body)}`, "_blank", "noopener");
-        status.textContent = "Abriendo WhatsApp con tu mensaje…";
+        window.open(`https://wa.me/${T.whatsapp}?text=${encodeURIComponent(`${F.saludo}\n\n${body}`)}`, "_blank", "noopener");
+        status.textContent = F.abriendoWhatsapp;
       }
       status.classList.add("ok");
     }
@@ -927,6 +838,35 @@
   addEventListener("load", medir);
   document.fonts?.ready.then(medir);
 
-  window.KARIM = { $, $$, esc, S, reduce, movil, clamp, nuevaEscena, despertar, medir, cola, repartir, faltaFoto, cargada: () => cargada };
+  /* =========================================================
+     Cambio de idioma: en la misma página y en el mismo punto. El enlace lleva a la sección con su nombre en el otro
+     idioma (…/ca#serveis) y a qué altura de ella se estaba, en milésimas (?a=…). Al llegar se coloca y esa cifra se quita.
+     No se guarda nada; sin JavaScript, el enlace lleva a la misma página en el otro idioma.
+     ========================================================= */
+  const partes = $$("[data-sec]");
+  const tramo = (el) => { const i = partes.indexOf(el), a = docTop(el); return [a, Math.max(1, (partes[i + 1] ? docTop(partes[i + 1]) : root.scrollHeight) - a)]; };
+  $$("[data-idioma]").forEach((a) => {
+    const pagina = a.getAttribute("href");
+    const pone = () => {
+      const y = scrollY + M.lnavH, sec = a.closest("[data-sec]") || partes.filter((s) => docTop(s) <= y + 1).pop();
+      if (scrollY < 4 || !sec) { a.href = pagina; return; }
+      const [ini, alto] = tramo(sec); a.href = `${pagina}?a=${Math.round(((y - ini) / alto) * 1000)}#${T.secciones[sec.dataset.sec]}`;
+    };
+    ["pointerdown", "click"].forEach((e) => a.addEventListener(e, pone));
+  });
+  const altura = new URLSearchParams(location.search).get("a"), llegada = altura !== null && partes.find((s) => s.id && `#${s.id}` === location.hash);
+  if (altura !== null) history.replaceState(history.state, "", location.pathname + location.hash);
+  if (llegada) {
+    // La página sigue creciendo un momento después de cargar (la letra, las fotos y, sobre todo, los despieces): se vuelve a colocar
+    // cada vez que cambia de alto, salvo que la persona ya haya tocado algo
+    const EVENTOS = ["wheel", "touchstart", "pointerdown", "keydown"]; let sola = true;
+    const crece = "ResizeObserver" in window ? new ResizeObserver(() => coloca()) : null;
+    const coloca = () => { if (!sola) return; const [ini, alto] = tramo(llegada); scrollTo({ top: ini + (alto * (parseFloat(altura) || 0)) / 1000 - M.lnavH, behavior: "instant" }); };
+    const suelta = () => { sola = false; crece?.disconnect(); EVENTOS.forEach((e) => removeEventListener(e, suelta, true)); };
+    EVENTOS.forEach((e) => addEventListener(e, suelta, { capture: true, passive: true }));
+    coloca(); crece?.observe(document.body); addEventListener("load", () => { coloca(); setTimeout(suelta, 4000); });
+  }
+
+  window.KARIM = { $, $$, reduce, movil, clamp, nuevaEscena, despertar, medir, cola, repartir, faltaFoto, cargada: () => cargada };
   window.KARIM_OK = true;
 })();

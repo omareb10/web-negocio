@@ -9,7 +9,7 @@
    ========================================================= */
 (() => {
   "use strict";
-  const NS = "http://www.w3.org/2000/svg", $ = (q) => document.querySelector(q), main = $("#main"), contacto = $("#contacto"), bloque = $(".contacto__bloque");
+  const NS = "http://www.w3.org/2000/svg", $ = (q) => document.querySelector(q), parte = (n) => $(`[data-sec="${n}"]`), main = $("#main"), contacto = parte("contacto"), bloque = $(".contacto__bloque");
   if (!main || !contacto || !bloque) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v) => Math.min(1, Math.max(0, v)), OJO = 0.62; // altura de la pantalla a la que va la punta del cable
   let tramos = [], y = null, corre = false, antes = 0, clave = "", punta = null;
@@ -53,12 +53,12 @@
       const t = doc(host), otro = x === izq ? der : izq, fin = medio + r + 6; trozo(host, tipo, [camino([[x, a], [x, medio], [otro, medio], [otro, fin]], r)], [Math.min(x, otro), a, Math.max(x, otro), fin], s(t + a), s(t + fin) + vh * 0.14, op);
       x = otro; if (hasta > fin) recto(host, tipo, fin, hasta, { desde: s(t + fin) + vh * 0.14 });
     };
-    const seccion = (id, tipo = "hilo", cruce) => { const e = $(id); if (!e) return; const h = e.offsetHeight, hueco = parseFloat(getComputedStyle(e).paddingTop); cruce ? cruza(e, tipo, 0, h, Math.round(hueco / 2)) : recto(e, tipo, 0, h); };
+    const seccion = (id, tipo = "hilo", cruce) => { const e = parte(id); if (!e) return; const h = e.offsetHeight, hueco = parseFloat(getComputedStyle(e).paddingTop); cruce ? cruza(e, tipo, 0, h, Math.round(hueco / 2)) : recto(e, tipo, 0, h); };
 
     /* Escena de piezas: el cable espera en el margen mientras flotan, se conecta cuando encaja la última y sale cuando funciona.
        entra y sale: puntos en metros del modelo, los mismos con que se renderizó (Sc = píxeles por metro) */
     const escena = (id, tipo, { lado, entra, sale, tarda, tras, tipoSale = tipo }) => {
-      const sec = $(id), stage = sec.querySelector(".scrub__stage"), c = sec._caja && sec._caja(); x = lado === "der" ? der : izq;
+      const sec = parte(id), stage = sec.querySelector(".scrub__stage"), c = sec._caja && sec._caja(); x = lado === "der" ? der : izq;
       if (!c || estatico) { const st = sec.querySelector(".scrub__track"), h = st.offsetHeight; recto(st, tipo, 0, h); x = sale.lado === "der" ? der : izq; return; }
       const H = c.H, Q = (q) => c.top + q * H, P = ([mx, my]) => [Math.round(c.cx + mx * c.Sc), Math.round(c.cy + my * c.Sc)];
       const e = entra.puntos(P, c, x), yA = e[1][1] - r, leve = [Q(-0.25), Q(c.fin - 0.35)];
@@ -70,33 +70,33 @@
       else { const f = sale.puntos(P, c, x, H), u = f[f.length - 1]; trozo(stage, tipoSale, [camino(f, r)], cj(f), b0, b1); if (u[1] < H - 1) trozo(stage, tipoSale, [`M${x} ${u[1]}V${H}`], [x, u[1], x, H], b1, Math.max(b1 + 60, fin)); }
       return tras;
     };
-    const cuerpo = (id, tipo, luego) => { const b = $(id).querySelector(".scrub__body"), h = b.offsetHeight; if (!luego) return recto(b, tipo, 0, h); const k = h - parseFloat(getComputedStyle(b).paddingBottom) / 2; recto(b, tipo, 0, k); recto(b, luego, k, h, { racor: [[x, k]] }); };
+    const cuerpo = (id, tipo, luego) => { const b = parte(id).querySelector(".scrub__body"), h = b.offsetHeight; if (!luego) return recto(b, tipo, 0, h); const k = h - parseFloat(getComputedStyle(b).paddingBottom) / 2; recto(b, tipo, 0, k); recto(b, luego, k, h, { racor: [[x, k]] }); };
     const giro = (px, py) => (P, c, g) => { const [ax, ay] = P([px, py]); return [[g, 0], [g, ay], [ax, ay]]; };
 
-    seccion("#servicios"); tramos[0].svg.classList.add("cable--nace"); seccion("#como-trabajamos");
-    escena("#climatizacion", "hilo", {
+    seccion("servicios"); tramos[0].svg.classList.add("cable--nace"); seccion("pasos");
+    escena("climatizacion", "hilo", {
       lado: "izq", tarda: 0.24, entra: { puntos: (P, c, g) => { const yy = Math.round(c.y + c.h * 0.4); return [[g, 0], [g, yy], [Math.round(c.x + c.w * 0.06), yy]]; } },
       // Del split sale aire (niebla.js), no cable: el hilo vuelve a aparecer poco a poco en el margen, más abajo
       sale: { lado: "izq", brota: 0.72 },
     });
-    cuerpo("#climatizacion", "hilo");
-    escena("#electricidad", "hilo", {
+    cuerpo("climatizacion", "hilo");
+    escena("electricidad", "hilo", {
       lado: "izq", tarda: 0.5, entra: { puntos: (P, c, g) => { const [ax, ay] = P([-0.146, -0.335]), alto = ay - (W < 735 ? 30 : 34); return [[g, 0], [g, alto], [ax, alto], [ax, ay]]; } },
       sale: { lado: "der", puntos: (P, c, g, H) => { const [ax, ay] = P([0.178, 0.29]), bajo = Math.min(H - 30, P([0, 0.385])[1]); return [[ax, ay], [ax, bajo], [g, bajo], [g, Math.min(H, bajo + r + 4)]]; } },
     });
-    cuerpo("#electricidad", "hilo", "tubo");
-    escena("#fontaneria", "tubo", {
+    cuerpo("electricidad", "hilo", "tubo");
+    escena("fontaneria", "tubo", {
       lado: "der", tarda: 0.34, entra: { puntos: giro(0.2, 0.349) },
       sale: { lado: "izq", puntos: (P, c, g, H) => { const [ax] = P([-0.213, 0]), a = P([0, 0.33])[1], bajo = Math.min(H - 24, P([0, 0.405])[1]); return [[ax, a], [ax, bajo], [g, bajo], [g, Math.min(H, bajo + r + 4)]]; } },
     });
-    cuerpo("#fontaneria", "tubo", "hilo");
-    escena("#solar", "hilo", {
+    cuerpo("fontaneria", "tubo", "hilo");
+    escena("solar", "hilo", {
       lado: "izq", tarda: 0.36, entra: { puntos: (P, c, g) => { const [ax, ay] = P([-0.36, 0.03]), bajo = P([0, 0.215])[1]; return [[g, 0], [g, bajo], [ax, bajo], [ax, ay]]; } },
       sale: { lado: "der", puntos: (P, c, g, H) => { const [ax, ay] = P([0.474, 0.2015]); return ax > g - r ? [[g, ay], [g, ay + 40]] : [[ax, ay], [g, ay], [g, ay + r + 4]]; } },
     });
-    cuerpo("#solar", "hilo");
-    seccion("#casa"); seccion("#que-te-pasa");
-    seccion("#reformas", "hilo", true); seccion("#trabajos"); seccion("#porque", "hilo", true); seccion("#nosotros"); seccion("#resenas");
+    cuerpo("solar", "hilo");
+    seccion("casa"); seccion("pasa");
+    seccion("reformas", "hilo", true); seccion("trabajos"); seccion("porque", "hilo", true); seccion("nosotros"); seccion("resenas");
 
     /* Final: cruza por el hueco que hay sobre las tarjetas, baja al centro y ahí se abre en dos */
     let bx = 0, by = 0; for (let e = bloque; e && e !== contacto; e = e.offsetParent) { bx += e.offsetLeft; by += e.offsetTop; } // sin getBoundingClientRect: al aparecer, la sección viene desplazada

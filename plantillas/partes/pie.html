@@ -1,0 +1,50 @@
+  <!-- PIE -->
+  <footer class="foot" id="{{ancla.pie}}" data-sec="pie">
+    <div class="foot__inner wrap">
+      <div class="foot__brand">
+        <svg class="marca foot__marca" viewBox="0 0 245.74 104.68" width="51.6" height="22" aria-hidden="true" focusable="false"><use href="#ko"/></svg>
+        <p class="foot__name" lang="ca">{{{p.nombre}}}</p>
+        <p class="foot__sub">{{comun.oficios}}</p>
+      </div>
+      <nav class="foot__cols" aria-label="{{pie.pie}}">
+        <details class="foot__col" open>
+          <summary><h2 class="foot__head">{{pie.servicios}}</h2><svg class="foot__plus" aria-hidden="true"><use href="#i-plus" /></svg></summary>
+          <ul>
+            <li><a href="{{ir.climatizacion}}">{{areas.climatizacion}}</a></li>
+            <li><a href="{{ir.electricidad}}">{{areas.electricidad}}</a></li>
+            <li><a href="{{ir.fontaneria}}">{{areas.fontaneria}}</a></li>
+            <li><a href="{{ir.solar}}">{{areas.solar}}</a></li>
+            <li><a href="{{ir.reformas}}">{{areas.reformas}}</a></li>
+          </ul>
+        </details>
+        <details class="foot__col" open>
+          <summary><h2 class="foot__head">{{pie.empresa}}</h2><svg class="foot__plus" aria-hidden="true"><use href="#i-plus" /></svg></summary>
+          <ul>
+            <li><a href="{{ir.trabajos}}">{{pie.trabajos}}</a></li>
+            <li><a href="{{ir.porque}}">{{pie.porque}}</a></li>
+            <li><a href="{{ir.nosotros}}">{{pie.nosotros}}</a></li>
+            <li><a href="{{ir.resenas}}">{{pie.resenas}}</a></li>
+            <li><a href="{{ir.pasa}}">{{pie.pasa}}</a></li>
+            <li><a href="{{ir.preguntas}}">{{pie.preguntas}}</a></li>
+          </ul>
+        </details>
+        <details class="foot__col" open>
+          <summary><h2 class="foot__head">{{pie.contacto}}</h2><svg class="foot__plus" aria-hidden="true"><use href="#i-plus" /></svg></summary>
+          <ul>
+            <li><a href="{{c.tel}}">{{comun.llamarAl}}</a></li>
+            <li><a href="{{wa comun.mensaje}}" target="_blank" rel="noopener">{{pie.whatsapp}}</a></li>
+            <li><a href="{{c.mailto}}">{{c.email}}</a></li>
+            <li>{{c.direccion}}</li>
+          </ul>
+        </details>
+      </nav>
+      <div class="foot__bottom" data-fab-avoid>
+        <p>© <span id="year">{{c.ano}}</span> <span lang="ca">{{{p.nombre}}}</span>.</p>
+        {{> idiomas}}
+        <ul class="foot__legal" role="list">
+          <li><a href="{{pagina.aviso}}"{{#p.aviso}} aria-current="page"{{/p.aviso}}>{{pie.aviso}}</a></li>
+          <li><a href="{{pagina.privacidad}}"{{#p.privacidad}} aria-current="page"{{/p.privacidad}}>{{pie.privacidad}}</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>

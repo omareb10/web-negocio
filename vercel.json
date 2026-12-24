@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/((?!img/3d/).*)\\.(css|js|png|jpg|jpeg|webp|svg)",

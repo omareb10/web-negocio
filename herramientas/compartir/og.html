@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Imagen al compartir, 1200×630</title>
-<!-- Plantilla de img/og.jpg: og.mjs la abre en Chrome y le hace una foto.
-     Fondo negro, el logo K&O tal cual (img/logo-ko.svg), y el nombre y el subtítulo de config.js.
+<!-- Plantilla de la imagen que sale al compartir la web, una por idioma: og.mjs la abre en Chrome y le hace una foto.
+     Fondo negro, el logo K&O tal cual (img/logo-ko.svg), el nombre de config.js y la frase de la carpeta «textos».
      Los colores y la letra son los de la web (tokens.css). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../tokens.css">
 <style>
   html, body { margin: 0; }
@@ -38,16 +35,8 @@
 </head>
 <body>
   <img class="logo" src="../../img/logo-ko.svg" alt="">
-  <!-- El nombre y la frase van en catalán: lang="ca" para que la «l·l» se trate como tal -->
-  <h1 class="nombre" lang="ca" data-campo="nombre">Instal·lacions Karim i Omar</h1>
-  <p class="sub" lang="ca" data-campo="subtituloCompartir subtitulo">Electricitat, fontaneria i climatització</p>
-  <script src="../../config.js"></script>
-  <script>
-    // data-campo: el primer campo de config.js que tenga valor
-    document.querySelectorAll("[data-campo]").forEach((el) => {
-      const v = el.dataset.campo.split(" ").map((k) => window.SITE && window.SITE[k]).find(Boolean);
-      if (v) el.textContent = v;
-    });
-  </script>
+  <!-- El nombre va siempre en catalán: lang="ca" para que la «l·l» se trate como tal. Los textos los pone og.mjs -->
+  <h1 class="nombre" lang="ca"></h1>
+  <p class="sub"></p>
 </body>
 </html>

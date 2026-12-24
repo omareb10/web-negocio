@@ -7,6 +7,7 @@ import http.server, os
 class Web(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         ruta = self.path.split("?")[0].split("#")[0]
+        if ruta == "/ca": ruta = self.path = "/ca/index.html"  # la portada en catalán
         if not os.path.exists("." + ruta) and os.path.exists("." + ruta + ".html"):  # /privacidad -> privacidad.html, como en Vercel
             self.path = ruta + ".html"
         super().do_GET()

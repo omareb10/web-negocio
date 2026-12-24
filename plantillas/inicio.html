@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="{{p.idioma}}">
+<head>
+{{> cabeza}}
+  <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
+</head>
+<body>
+  <a class="skip" href="#main">{{comun.saltar}}</a>
+
+{{> dibujos}}
+
+  <!-- ENTRADA: pantalla negra, el logo K&O entra letra a letra (el & con un brillo) y vuela a su sitio en el menú
+       mientras aparece la portada. Solo la primera vez por sesión; sin JavaScript o con «reducir movimiento» no existe. -->
+  <div class="intro intro__fondo" id="intro-fondo" aria-hidden="true"></div>
+  <div class="intro intro__centro" id="intro" aria-hidden="true">
+    <svg class="intro__marca" id="intro-marca" aria-hidden="true" viewBox="0 0 245.74 104.68" focusable="false">
+      <defs>
+        <clipPath id="intro-y"><use href="#ko-y"/></clipPath>
+        <linearGradient id="intro-luz" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="intro__luz intro__luz--0"/><stop offset="0.5" class="intro__luz"/><stop offset="1" class="intro__luz intro__luz--0"/></linearGradient>
+      </defs>
+      <use class="intro__l intro__l--k" href="#ko-k"/>
+      <use class="intro__l intro__l--y" href="#ko-y" style="fill: var(--c-oro)"/>
+      <use class="intro__l intro__l--o" href="#ko-o"/>
+      <g clip-path="url(#intro-y)"><rect class="intro__brillo" x="0" y="0" width="44" height="104.68" fill="url(#intro-luz)"/></g>
+    </svg>
+  </div>
+
+{{> barra}}
+
+  <!-- BARRA LOCAL -->
+  <nav class="lnav" id="lnav" aria-label="{{menu.secciones}}">
+    <div class="lnav__inner wrap">
+      <div class="lnav__brand">
+        <a class="lnav__title" href="#{{ancla.inicio}}"><svg class="marca lnav__marca" viewBox="0 0 245.74 104.68" width="39.9" height="17" aria-hidden="true" focusable="false"><use href="#ko"/></svg><span class="lnav__long" lang="ca">{{{p.nombre}}}</span></a>
+      </div>
+      <div class="lnav__menu">
+        {{> idiomas}}
+        <a class="lnav__link lnav__link--desk" href="#{{ancla.servicios}}">{{menu.servicios}}</a>
+        <button class="lnav__toggle" id="lnav-toggle" type="button" aria-expanded="false" aria-controls="lnav-drop">{{menu.servicios}}<svg class="lnav__caret" aria-hidden="true"><use href="#i-down" /></svg></button>
+        <a class="lnav__icon" href="{{c.tel}}" aria-label="{{comun.llamarAl}}"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg></a>
+        <a class="lnav__icon" href="{{wa comun.mensaje}}" target="_blank" rel="noopener" aria-label="{{comun.whatsapp}}"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
+        <a class="btn btn--sm" href="#{{ancla.contacto}}"><span class="lnav__long-btn">{{comun.presupuesto}}</span><span class="lnav__short">{{comun.presupuestoCorto}}</span></a>
+      </div>
+    </div>
+    <div class="lnav__drop" id="lnav-drop" hidden>
+      <ul class="wrap">
+        <li><a href="#{{ancla.climatizacion}}">{{areas.climatizacion}}</a></li>
+        <li><a href="#{{ancla.electricidad}}">{{areas.electricidad}}</a></li>
+        <li><a href="#{{ancla.fontaneria}}">{{areas.fontaneria}}</a></li>
+        <li><a href="#{{ancla.solar}}">{{areas.solar}}</a></li>
+        <li><a href="#{{ancla.reformas}}">{{areas.reformas}}</a></li>
+      </ul>
+      <div class="wrap">{{> idiomas}}</div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- PORTADA: foto de Karim. El revelado (solo luz y color) está en herramientas/fotos/portada.mjs -->
+    <section class="hero" id="{{ancla.inicio}}" data-sec="inicio" aria-labelledby="hero-title">
+      <div class="hero__media">
+        <picture>
+          <source media="(max-width: 1068px) and (orientation: portrait)" type="image/avif" srcset="/img/portada/karim-escalera-v-800.avif 800w, /img/portada/karim-escalera-v-1200.avif 1200w, /img/portada/karim-escalera-v-1700.avif 1700w" sizes="100vw" />
+          <source media="(max-width: 1068px) and (orientation: portrait)" type="image/webp" srcset="/img/portada/karim-escalera-v-800.webp 800w, /img/portada/karim-escalera-v-1200.webp 1200w, /img/portada/karim-escalera-v-1700.webp 1700w" sizes="100vw" />
+          <source type="image/avif" srcset="/img/portada/karim-escalera-a-1400.avif 1400w, /img/portada/karim-escalera-a-2000.avif 2000w, /img/portada/karim-escalera-a-3024.avif 3024w" sizes="100vw" />
+          <img class="hero__img" src="/img/portada/karim-escalera-a-2000.webp" srcset="/img/portada/karim-escalera-a-1400.webp 1400w, /img/portada/karim-escalera-a-2000.webp 2000w, /img/portada/karim-escalera-a-3024.webp 3024w" sizes="100vw" width="3024" height="2076" alt="{{portada.foto}}" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__content wrap--hero">
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__name" lang="ca">{{{p.nombre}}}</span><span class="visually-hidden">. </span>
+          <span class="hero__headline">{{portada.frase.0}} <span class="hero__accent">{{portada.frase.1}}</span></span>
+        </h1>
+        <p class="hero__fact">{{portada.donde}}</p>
+        <a class="btn hero__btn" href="#{{ancla.contacto}}">{{comun.presupuesto}}</a>
+      </div>
+    </section>
+
+    <!-- LO QUE HACEMOS: galería destacada que avanza sola -->
+    <section class="section section--alt hl" id="{{ancla.servicios}}" data-sec="servicios" aria-labelledby="hl-title">
+      <div class="wrap--wide">
+        <div class="sec-head" data-stagger>
+          <h2 class="sec-head__title fx" id="hl-title">{{servicios.titulo}}</h2>
+        </div>
+      </div>
+      <div class="hl__gallery" data-hl data-fab-avoid>
+        <ul class="hl__track" data-scroller tabindex="0" role="list" aria-label="{{servicios.galeria}}">
+          <li class="hl__item" aria-label="1 de 5">
+            <figure class="hl__card">
+              <img src="/img/trabajos/cuadro-electrico-terminado-g.webp" srcset="/img/trabajos/cuadro-electrico-terminado-m.webp 760w, /img/trabajos/cuadro-electrico-terminado-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="{{servicios.electricidad.1}}" loading="lazy" fetchpriority="low" decoding="async" />
+              <figcaption class="hl__caption">{{servicios.electricidad.0}}</figcaption>
+            </figure>
+          </li>
+          <li class="hl__item" aria-label="2 de 5">
+            <figure class="hl__card">
+              <img src="/img/trabajos/columna-ducha-termostatica-g.webp" srcset="/img/trabajos/columna-ducha-termostatica-m.webp 760w, /img/trabajos/columna-ducha-termostatica-n.webp 1080w, /img/trabajos/columna-ducha-termostatica-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="{{servicios.fontaneria.1}}" loading="lazy" fetchpriority="low" decoding="async" />
+              <figcaption class="hl__caption">{{servicios.fontaneria.0}}</figcaption>
+            </figure>
+          </li>
+          <li class="hl__item" aria-label="3 de 5">
+            <figure class="hl__card">
+              <img src="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="{{servicios.climatizacion.1}}" loading="lazy" fetchpriority="low" decoding="async" />
+              <figcaption class="hl__caption">{{servicios.climatizacion.0}}</figcaption>
+            </figure>
+          </li>
+          <li class="hl__item hl__item--wide" aria-label="4 de 5">
+            <figure class="hl__card">
+              <img src="/img/trabajos/placas-solares-tejado-g.webp" srcset="/img/trabajos/placas-solares-tejado-m.webp 760w, /img/trabajos/placas-solares-tejado-n.webp 1080w, /img/trabajos/placas-solares-tejado-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="1800" height="1350" alt="{{servicios.solar.1}}" loading="lazy" fetchpriority="low" decoding="async" />
+              <figcaption class="hl__caption">{{servicios.solar.0}}</figcaption>
+            </figure>
+          </li>
+          <li class="hl__item" aria-label="5 de 5">
+            <figure class="hl__card">
+              <img src="/img/trabajos/bano-mueble-gris-roca-g.webp" srcset="/img/trabajos/bano-mueble-gris-roca-m.webp 760w, /img/trabajos/bano-mueble-gris-roca-n.webp 1080w, /img/trabajos/bano-mueble-gris-roca-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="{{servicios.reformas.1}}" loading="lazy" fetchpriority="low" decoding="async" />
+              <figcaption class="hl__caption">{{servicios.reformas.0}}</figcaption>
+            </figure>
+          </li>
+        </ul>
+        <div class="hl__controls">
+          <div class="hl__nav" role="group" aria-label="{{servicios.elegir}}">
+            <button class="hl__go" type="button" aria-label="{{areas.electricidad}}"><span class="hl__mark"><span class="hl__level"></span></span></button>
+            <button class="hl__go" type="button" aria-label="{{areas.fontaneria}}"><span class="hl__mark"><span class="hl__level"></span></span></button>
+            <button class="hl__go" type="button" aria-label="{{areas.climatizacion}}"><span class="hl__mark"><span class="hl__level"></span></span></button>
+            <button class="hl__go" type="button" aria-label="{{areas.solar}}"><span class="hl__mark"><span class="hl__level"></span></span></button>
+            <button class="hl__go" type="button" aria-label="{{areas.reformas}}"><span class="hl__mark"><span class="hl__level"></span></span></button>
+          </div>
+          <button class="hl__play" type="button" aria-label="{{avisos.galeria.pausar}}"><svg class="hl__icon hl__icon--pause" aria-hidden="true"><use href="#i-pause" /></svg><svg class="hl__icon hl__icon--play" aria-hidden="true"><use href="#i-play" /></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASÍ TRABAJAMOS -->
+    <section class="section steps" id="{{ancla.pasos}}" data-sec="pasos" aria-labelledby="steps-title">
+      <div class="wrap lockup" data-stagger>
+        <h2 class="lockup__title" id="steps-title"><span class="eyebrow fx">{{pasos.encima}}<span class="visually-hidden">.</span></span> <span class="t-xxl fx">{{pasos.titulo}}</span></h2>
+        <ol class="steps__list" role="list">
+          {{#pasos.lista}}
+          <li class="step fx"><span class="step__num">{{@n}}</span><p class="step__text">{{.}}</p></li>
+          {{/pasos.lista}}
+        </ol>
+      </div>
+    </section>
+
+    <!-- CLIMATIZACIÓN: el split en 3D avanza con el scroll (fotogramas en un canvas; la web no lleva 3D) -->
+    <section class="scrub despiece" id="{{ancla.climatizacion}}" data-sec="climatizacion" aria-labelledby="clima-title" data-despiece="clima">
+      <div class="scrub__track">
+        <div class="scrub__stage">
+          <div class="scrub__copy" data-stagger>
+            <h2 class="scrub__title" id="clima-title"><span class="eyebrow fx">{{climatizacion.encima}}<span class="visually-hidden">.</span></span> <span class="scrub__line fx">{{climatizacion.titulo.0}}</span> <span class="scrub__line fx">{{climatizacion.titulo.1}}</span></h2>
+          </div>
+          <picture class="despiece__fija">
+            <source media="(orientation: portrait)" srcset="/img/3d/clima-2/montado-niebla-v.webp" width="900" height="711" />
+            <img src="/img/3d/clima-2/montado-niebla-h.webp" width="1600" height="844" alt="{{climatizacion.dibujo}}" loading="lazy" decoding="async" />
+          </picture>
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <canvas class="despiece__aire" aria-hidden="true"></canvas>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="{{climatizacion.orden}}">
+            <li class="despiece__texto" data-pieza="turbina"><img class="despiece__foto" src="/img/3d/clima-2/m/s_turbina.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.turbina.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.turbina.1}}</span></li>
+            <li class="despiece__texto" data-pieza="motor"><img class="despiece__foto" src="/img/3d/clima-2/m/s_motor.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.motor.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.motor.1}}</span></li>
+            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="/img/3d/clima-2/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.bateria.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.bateria.1}}</span></li>
+            <li class="despiece__texto" data-pieza="bandeja"><img class="despiece__foto" src="/img/3d/clima-2/m/s_bandeja.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.bandeja.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.bandeja.1}}</span></li>
+            <li class="despiece__texto" data-pieza="placa"><img class="despiece__foto" src="/img/3d/clima-2/m/s_placa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.placa.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.placa.1}}</span></li>
+            <li class="despiece__texto" data-pieza="lamas"><img class="despiece__foto" src="/img/3d/clima-2/m/p_lamas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.lamas.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.lamas.1}}</span></li>
+            <li class="despiece__texto" data-pieza="filtros"><img class="despiece__foto" src="/img/3d/clima-2/m/p_filtros.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.filtros.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.filtros.1}}</span></li>
+            <li class="despiece__texto" data-pieza="carcasa"><img class="despiece__foto" src="/img/3d/clima-2/m/s_carcasa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{climatizacion.piezas.carcasa.0}}</strong> <span class="despiece__frase">{{climatizacion.piezas.carcasa.1}}</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="scrub__body">
+        <div class="wrap" data-stagger>
+          <p class="copy chapter__copy fx">{{climatizacion.texto}}</p>
+          <a class="btn chapter__btn fx" href="{{wa climatizacion.whatsapp}}" target="_blank" rel="noopener" aria-label="{{climatizacion.boton}}">{{comun.presupuesto}}</a>
+        </div>
+        <div class="wrap area" data-stagger>
+          <h3 class="area__title fx" id="clima-que">{{comun.hacemos}}</h3>
+          <ul class="callouts" role="list" aria-labelledby="clima-que">
+            {{#climatizacion.hacemos}}
+            <li class="callout fx"><h4 class="callout__title">{{0}}</h4><p class="callout__text">{{1}}</p></li>
+            {{/climatizacion.hacemos}}
+          </ul>
+        </div>
+        <div class="tiles" data-tiles data-fab-avoid>
+          <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="{{climatizacion.galeria}}">
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp" srcset="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp 760w, /img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{climatizacion.fotos.0.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{climatizacion.fotos.0.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{climatizacion.fotos.1.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{climatizacion.fotos.1.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/caldera-baxi-m.webp" srcset="/img/trabajos/caldera-baxi-m.webp 760w, /img/trabajos/caldera-baxi-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{climatizacion.fotos.2.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{climatizacion.fotos.2.0}}</figcaption>
+              </figure>
+            </li>
+          </ul>
+{{> flechas}}
+        </div>
+      </div>
+    </section>
+
+    <!-- ELECTRICIDAD: el cuadro eléctrico en 3D se abre y se enciende con el scroll (fotogramas en un canvas) -->
+    <section class="scrub despiece" id="{{ancla.electricidad}}" data-sec="electricidad" aria-labelledby="elec-title" data-despiece="cuadro">
+      <div class="scrub__track">
+        <div class="scrub__stage">
+          <div class="scrub__copy" data-stagger>
+            <h2 class="scrub__title" id="elec-title"><span class="eyebrow fx">{{electricidad.encima}}<span class="visually-hidden">.</span></span> <span class="scrub__line fx">{{electricidad.titulo.0}}</span> <span class="scrub__line fx">{{electricidad.titulo.1}}</span></h2>
+          </div>
+          <img class="despiece__fija despiece__fija--cuadro" src="/img/3d/cuadro-1/montado.webp" width="1000" height="1098" alt="{{electricidad.dibujo}}" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="{{electricidad.orden}}">
+            <li class="despiece__texto" data-pieza="caja"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_caja.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.caja.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.caja.1}}</span></li>
+            <li class="despiece__texto" data-pieza="carril"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_carril.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.carril.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.carril.1}}</span></li>
+            <li class="despiece__texto" data-pieza="general"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_general.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.general.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.general.1}}</span></li>
+            <li class="despiece__texto" data-pieza="sobre"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_sobre.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.sobre.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.sobre.1}}</span></li>
+            <li class="despiece__texto" data-pieza="diferencial"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_diferencial.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.diferencial.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.diferencial.1}}</span></li>
+            <li class="despiece__texto" data-pieza="magnetos"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_magnetos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.magnetos.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.magnetos.1}}</span></li>
+            <li class="despiece__texto" data-pieza="cableado"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_cableado.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.cableado.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.cableado.1}}</span></li>
+            <li class="despiece__texto" data-pieza="tapa"><img class="despiece__foto" src="/img/3d/cuadro-1/m/s_tapa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{electricidad.piezas.tapa.0}}</strong> <span class="despiece__frase">{{electricidad.piezas.tapa.1}}</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="scrub__body">
+        <div class="wrap" data-stagger>
+          <p class="copy chapter__copy fx">{{electricidad.texto}}</p>
+          <a class="btn chapter__btn fx" href="{{wa electricidad.whatsapp}}" target="_blank" rel="noopener" aria-label="{{electricidad.boton}}">{{comun.presupuesto}}</a>
+        </div>
+        <div class="wrap area" data-stagger>
+          <h3 class="area__title fx" id="elec-que">{{comun.hacemos}}</h3>
+          <ul class="callouts callouts--2" role="list" aria-labelledby="elec-que">
+            {{#electricidad.hacemos}}
+            <li class="callout fx"><h4 class="callout__title">{{0}}</h4><p class="callout__text">{{1}}</p></li>
+            {{/electricidad.hacemos}}
+          </ul>
+        </div>
+        <div class="tiles" data-tiles data-fab-avoid>
+          <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="{{electricidad.galeria}}">
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/portada-cableado-cuadro-electrico-m.webp" srcset="/img/trabajos/portada-cableado-cuadro-electrico-m.webp 760w, /img/trabajos/portada-cableado-cuadro-electrico-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1014" alt="{{electricidad.fotos.0.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{electricidad.fotos.0.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/cuadro-electrico-terminado-m.webp" srcset="/img/trabajos/cuadro-electrico-terminado-m.webp 760w, /img/trabajos/cuadro-electrico-terminado-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{electricidad.fotos.1.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{electricidad.fotos.1.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/caja-contador-fachada-m.webp" srcset="/img/trabajos/caja-contador-fachada-m.webp 760w, /img/trabajos/caja-contador-fachada-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{electricidad.fotos.2.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{electricidad.fotos.2.0}}</figcaption>
+              </figure>
+            </li>
+          </ul>
+{{> flechas}}
+        </div>
+      </div>
+    </section>
+
+    <!-- FONTANERÍA: el calentador en 3D muestra el agua por dentro con el scroll (fotogramas en un canvas) -->
+    <section class="scrub despiece" id="{{ancla.fontaneria}}" data-sec="fontaneria" aria-labelledby="font-title" data-despiece="grifo">
+      <div class="scrub__track">
+        <div class="scrub__stage">
+          <div class="scrub__copy" data-stagger>
+            <h2 class="scrub__title" id="font-title"><span class="eyebrow fx">{{fontaneria.encima}}<span class="visually-hidden">.</span></span> <span class="scrub__line fx">{{fontaneria.titulo.0}}</span> <span class="scrub__line fx">{{fontaneria.titulo.1}}</span></h2>
+          </div>
+          <img class="despiece__fija despiece__fija--grifo" src="/img/3d/grifo-1/montado.webp" width="760" height="1435" alt="{{fontaneria.dibujo}}" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <canvas class="despiece__aire" aria-hidden="true"></canvas>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="{{fontaneria.orden}}">
+            <li class="despiece__texto" data-pieza="cuerpo"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_cuerpo.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.cuerpo.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.cuerpo.1}}</span></li>
+            <li class="despiece__texto" data-pieza="juntas"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_juntas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.juntas.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.juntas.1}}</span></li>
+            <li class="despiece__texto" data-pieza="latiguillos"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_latiguillos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.latiguillos.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.latiguillos.1}}</span></li>
+            <li class="despiece__texto" data-pieza="llaves"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_llaves.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.llaves.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.llaves.1}}</span></li>
+            <li class="despiece__texto" data-pieza="cartucho"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_cartucho.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.cartucho.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.cartucho.1}}</span></li>
+            <li class="despiece__texto" data-pieza="maneta"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_maneta.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.maneta.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.maneta.1}}</span></li>
+            <li class="despiece__texto" data-pieza="aireador"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_aireador.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{fontaneria.piezas.aireador.0}}</strong> <span class="despiece__frase">{{fontaneria.piezas.aireador.1}}</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="scrub__body">
+        <div class="wrap" data-stagger>
+          <p class="copy chapter__copy fx">{{fontaneria.texto}}</p>
+          <a class="btn chapter__btn fx" href="{{wa fontaneria.whatsapp}}" target="_blank" rel="noopener" aria-label="{{fontaneria.boton}}">{{comun.presupuesto}}</a>
+        </div>
+        <div class="wrap area" data-stagger>
+          <h3 class="area__title fx" id="font-que">{{comun.hacemos}}</h3>
+          <ul class="callouts" role="list" aria-labelledby="font-que">
+            {{#fontaneria.hacemos}}
+            <li class="callout fx"><h4 class="callout__title">{{0}}</h4><p class="callout__text">{{1}}</p></li>
+            {{/fontaneria.hacemos}}
+          </ul>
+        </div>
+        <div class="tiles" data-tiles data-fab-avoid>
+          <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="{{fontaneria.galeria}}">
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/columna-ducha-termostatica-m.webp" srcset="/img/trabajos/columna-ducha-termostatica-m.webp 760w, /img/trabajos/columna-ducha-termostatica-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{fontaneria.fotos.0.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{fontaneria.fotos.0.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp" srcset="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp 760w, /img/trabajos/bano-lavabo-doble-espejos-redondos-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{fontaneria.fotos.1.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{fontaneria.fotos.1.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/bano-mampara-negra-m.webp" srcset="/img/trabajos/bano-mampara-negra-m.webp 760w, /img/trabajos/bano-mampara-negra-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{fontaneria.fotos.2.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{fontaneria.fotos.2.0}}</figcaption>
+              </figure>
+            </li>
+          </ul>
+{{> flechas}}
+        </div>
+      </div>
+    </section>
+
+    <!-- ENERGÍA SOLAR: las placas en 3D se descubren con el scroll y el sol las recorre (fotogramas en un canvas) -->
+    <section class="scrub despiece" id="{{ancla.solar}}" data-sec="solar" aria-labelledby="solar-title" data-despiece="placas">
+      <div class="scrub__track">
+        <div class="scrub__stage">
+          <div class="scrub__copy" data-stagger>
+            <h2 class="scrub__title" id="solar-title"><span class="eyebrow fx">{{solar.encima}}<span class="visually-hidden">.</span></span> <span class="scrub__line fx">{{solar.titulo.0}}</span> <span class="scrub__line fx">{{solar.titulo.1}}</span></h2>
+          </div>
+          <img class="despiece__fija despiece__fija--placas" src="/img/3d/placas-1/montado.webp" width="1600" height="622" alt="{{solar.dibujo}}" loading="lazy" decoding="async" />
+          <div class="despiece__piezas" aria-hidden="true"></div>
+          <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
+          <ol class="despiece__textos" role="list" aria-label="{{solar.orden}}">
+            <li class="despiece__texto" data-pieza="estructura"><img class="despiece__foto" src="/img/3d/placas-1/m/s_estructura.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.estructura.0}}</strong> <span class="despiece__frase">{{solar.piezas.estructura.1}}</span></li>
+            <li class="despiece__texto" data-pieza="modulos"><img class="despiece__foto" src="/img/3d/placas-1/m/s_modulo_2.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.modulos.0}}</strong> <span class="despiece__frase">{{solar.piezas.modulos.1}}</span></li>
+            <li class="despiece__texto" data-pieza="cableado"><img class="despiece__foto" src="/img/3d/placas-1/m/s_cableado.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.cableado.0}}</strong> <span class="despiece__frase">{{solar.piezas.cableado.1}}</span></li>
+            <li class="despiece__texto" data-pieza="protecciones"><img class="despiece__foto" src="/img/3d/placas-1/m/s_protecciones.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.protecciones.0}}</strong> <span class="despiece__frase">{{solar.piezas.protecciones.1}}</span></li>
+            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="/img/3d/placas-1/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.bateria.0}}</strong> <span class="despiece__frase">{{solar.piezas.bateria.1}}</span></li>
+            <li class="despiece__texto" data-pieza="inversor"><img class="despiece__foto" src="/img/3d/placas-1/m/s_inversor.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">{{solar.piezas.inversor.0}}</strong> <span class="despiece__frase">{{solar.piezas.inversor.1}}</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="scrub__body">
+        <div class="wrap" data-stagger>
+          <p class="copy chapter__copy fx">{{solar.texto}}</p>
+          <a class="btn chapter__btn fx" href="{{wa solar.whatsapp}}" target="_blank" rel="noopener" aria-label="{{solar.boton}}">{{comun.presupuesto}}</a>
+        </div>
+        <div class="wrap--wide">
+          <figure class="zoom" data-reveal>
+            <img src="/img/trabajos/placas-solares-tejado-g.webp" srcset="/img/trabajos/placas-solares-tejado-m.webp 760w, /img/trabajos/placas-solares-tejado-n.webp 1080w, /img/trabajos/placas-solares-tejado-g.webp 1800w" sizes="(max-width: 1068px) 88vw, 1260px" width="1800" height="1350" alt="{{solar.foto}}" loading="lazy" fetchpriority="low" decoding="async" />
+          </figure>
+        </div>
+        <div class="wrap area" data-stagger>
+          <h3 class="area__title fx" id="solar-que">{{comun.hacemos}}</h3>
+          <ul class="callouts" role="list" aria-labelledby="solar-que">
+            {{#solar.hacemos}}
+            <li class="callout fx"><h4 class="callout__title">{{0}}</h4><p class="callout__text">{{1}}</p></li>
+            {{/solar.hacemos}}
+          </ul>
+        </div>
+        <div class="tiles" data-tiles data-fab-avoid>
+          <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="{{solar.galeria}}">
+            <li class="tile">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/inversor-solar-conexion-m.webp" srcset="/img/trabajos/inversor-solar-conexion-m.webp 760w, /img/trabajos/inversor-solar-conexion-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="{{solar.fotos.0.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{solar.fotos.0.0}}</figcaption>
+              </figure>
+            </li>
+            <li class="tile tile--wide">
+              <figure>
+                <div class="tile__media"><img src="/img/trabajos/inversor-solar-cableado-m.webp" srcset="/img/trabajos/inversor-solar-cableado-m.webp 760w, /img/trabajos/inversor-solar-cableado-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="760" height="570" alt="{{solar.fotos.1.1}}" loading="lazy" decoding="async" /></div>
+                <figcaption class="tile__cap">{{solar.fotos.1.0}}</figcaption>
+              </figure>
+            </li>
+          </ul>
+{{> flechas}}
+        </div>
+      </div>
+    </section>
+
+    <!-- LA CASA: cuatro botones y una frase para cada uno (casa.js) -->
+    <section class="section casa" id="{{ancla.casa}}" data-sec="casa" aria-labelledby="casa-title" data-casa="/img/3d/casa-4/">
+      <div class="wrap--wide">
+        <div class="casa__copy lockup">
+          <h2 class="t-chapter" id="casa-title">{{casa.titulo}}</h2>
+          <p class="lead">{{casa.texto}}</p>
+        </div>
+        <div class="casa__marco">
+          <div class="casa__escena">
+            <picture class="casa__foto">
+              <source media="(max-width: 734px)" srcset="/img/3d/casa-4/casa-v.webp" width="1080" height="1350" />
+              <img src="/img/3d/casa-4/casa-h.webp" width="1920" height="1080" alt="{{casa.foto}}" loading="lazy" decoding="async" />
+            </picture>
+            <div class="casa__cerca" aria-hidden="true">
+              <canvas class="casa__lienzo"></canvas>
+              <canvas class="casa__aire"></canvas>
+              <canvas class="casa__vaho"></canvas>
+              <svg class="casa__energia" preserveAspectRatio="xMidYMid slice"></svg>
+            </div>
+          </div>
+          <div class="casa__mandos" data-fab-hide>
+            <ul class="casa__botones" role="list">
+              <li><button type="button" class="casa__boton" data-parte="luz"><svg aria-hidden="true"><use href="#i-bolt" /></svg>{{casa.partes.luz.nombre}}</button></li>
+              <li><button type="button" class="casa__boton" data-parte="agua"><svg aria-hidden="true"><use href="#i-drop" /></svg>{{casa.partes.agua.nombre}}</button></li>
+              <li><button type="button" class="casa__boton" data-parte="aire"><svg aria-hidden="true"><use href="#i-snow" /></svg>{{casa.partes.aire.nombre}}</button></li>
+              <li><button type="button" class="casa__boton" data-parte="placas"><svg aria-hidden="true"><use href="#i-sun" /></svg>{{casa.partes.placas.nombre}}</button></li>
+            </ul>
+            <!-- Las frases de cada botón: casa.js las saca de aquí -->
+            <ul class="casa__textos" hidden>
+              {{#partes}}
+              <li data-parte="{{id}}" data-wa="{{wa whatsapp}}">{{nombre}}: {{#opciones}}<b>{{0}}</b> <span>{{1}}</span> {{/opciones}}</li>
+              {{/partes}}
+            </ul>
+            <div class="casa__parte" hidden>
+              <p class="casa__frase" aria-live="polite"></p>
+              <div class="casa__elige" role="group"></div>
+              <button type="button" class="casa__volver"><svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>{{casa.volver}}</button>
+              <a class="btn casa__pedir" href="{{wa comun.mensaje}}" target="_blank" rel="noopener">{{comun.presupuesto}}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
+    <section class="section section--alt pasa" id="{{ancla.pasa}}" data-sec="pasa" aria-labelledby="pasa-title">
+      <div class="wrap">
+        <h2 class="t-chapter" id="pasa-title">{{pasa.titulo}}</h2>
+        <p class="lead">{{pasa.texto}}</p>
+        <ul class="pasa__lista" role="list" data-fab-hide>
+          {{#averias}}
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-{{id}}" class="pasa__fila" aria-expanded="false" aria-controls="pasa-{{id}}-r"><span>{{nombre}}</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-{{id}}-r" role="region" aria-labelledby="pasa-{{id}}">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>{{pasa.suele}}</h4><p>{{suele}}</p></div>
+                  <div class="pasa__dato"><h4>{{pasa.hacer}}</h4><p>{{hacer}}</p></div>
+                  <div class="pasa__dato"><h4>{{tituloNo}}</h4><p>{{no}}</p></div>
+                </div>
+                {{#peligro}}<p class="pasa__peligro">{{peligro}}</p>{{/peligro}}
+                <div class="pasa__salidas"><a class="btn" href="{{c.tel}}">{{comun.llamar}}</a><a class="btn" href="{{wa whatsapp}}" target="_blank" rel="noopener">{{pasa.whatsapp}}</a></div>
+              </div>
+            </div>
+          </li>
+          {{/averias}}
+        </ul>
+      </div>
+    </section>
+
+    <!-- REFORMAS DE BAÑO Y COCINA -->
+    <section class="section xblock" id="{{ancla.reformas}}" data-sec="reformas" aria-labelledby="reformas-title">
+      <div class="wrap lockup" data-stagger>
+        <h2 class="lockup__title" id="reformas-title"><span class="eyebrow fx">{{areas.reformas}}<span class="visually-hidden">.</span></span> <span class="t-chapter fx">{{reformas.titulo}}</span></h2>
+        <p class="lead lockup__copy fx">{{reformas.texto}}</p>
+        <a class="btn chapter__btn fx" href="{{wa reformas.whatsapp}}" target="_blank" rel="noopener" aria-label="{{reformas.boton}}">{{comun.presupuesto}}</a>
+      </div>
+      <div class="wrap--wide">
+        <figure class="zoom" data-reveal>
+          <img src="/img/trabajos/cocina-reforma-g.webp" srcset="/img/trabajos/cocina-reforma-m.webp 760w, /img/trabajos/cocina-reforma-n.webp 1080w, /img/trabajos/cocina-reforma-g.webp 1800w" sizes="(max-width: 1068px) 88vw, 1260px" width="1800" height="1351" alt="{{reformas.foto}}" loading="lazy" fetchpriority="low" decoding="async" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- TRABAJOS REALIZADOS -->
+    <section class="section works" id="{{ancla.trabajos}}" data-sec="trabajos" aria-labelledby="works-title">
+      <div class="wrap--wide">
+        <div class="sec-head" data-stagger>
+          <h2 class="sec-head__title fx" id="works-title">{{trabajos.titulo}}</h2>
+        </div>
+      </div>
+      <div class="tiles" data-tiles data-works data-fab-avoid>
+        <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="{{trabajos.galeria}}">
+          {{#obras}}
+          <li class="tile work{{#ancha}} tile--wide{{/ancha}}">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/{{foto}}-g.webp"><span class="visually-hidden">{{trabajos.ampliar}} </span><img src="/img/trabajos/{{foto}}-m.webp" srcset="/img/trabajos/{{foto}}-m.webp 760w, /img/trabajos/{{foto}}-g.webp {{#ancha}}1800w{{/ancha}}{{^ancha}}1350w{{/ancha}}" sizes="(max-width: 734px) 80vw, (max-width: 1068px) {{#ancha}}78vw, 723px{{/ancha}}{{^ancha}}44vw, 380px{{/ancha}}" width="{{ancho}}" height="{{alto}}" alt="{{texto.1}}" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">{{texto.0}}</figcaption>
+            </figure>
+          </li>
+          {{/obras}}
+        </ul>
+{{> flechas}}
+      </div>
+    </section>
+
+    <!-- POR QUÉ CON NOSOTROS -->
+    <section class="section section--alt why" id="{{ancla.porque}}" data-sec="porque" aria-labelledby="why-title">
+      <div class="wrap--wide">
+        <div class="sec-head" data-stagger>
+          <h2 class="sec-head__title fx" id="why-title">{{porque.titulo}}</h2>
+        </div>
+        <ul class="why__list" role="list" data-stagger>
+          {{#porque.lista}}
+          <li class="why__item fx"><h3 class="why__phrase">{{0}}</h3><p class="why__text">{{1}}</p></li>
+          {{/porque.lista}}
+        </ul>
+      </div>
+    </section>
+
+    <!-- NOSOTROS -->
+    <section class="section about" id="{{ancla.nosotros}}" data-sec="nosotros" aria-labelledby="about-title">
+      <div class="wrap--wide">
+        <div class="about__card">
+          <div class="about__media">
+            {{#equipo}}
+            <figure class="about__person">
+              <img src="/img/trabajos/{{foto}}-m.webp" width="760" height="1013" alt="{{alt}}" loading="lazy" decoding="async" />
+              <figcaption class="about__name">{{nombre}}</figcaption>
+            </figure>
+            {{/equipo}}
+          </div>
+          <div class="about__body" data-stagger>
+            <h2 class="about__title" id="about-title"><span class="eyebrow fx">{{nosotros.encima}}<span class="visually-hidden">.</span></span> <span class="about__headline fx">{{nosotros.titulo}}</span></h2>
+            <p class="lead about__text fx">{{nosotros.texto}}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESEÑAS Y SUGERENCIAS: las publicadas salen de resenas.js, siempre con permiso, y no se traducen. Se envían por WhatsApp o correo; la web no guarda nada -->
+    <section class="section opina{{#p.hayResenas}} hay{{/p.hayResenas}}" id="{{ancla.resenas}}" data-sec="resenas" aria-labelledby="opina-title" data-opiniones>
+      <div class="wrap--wide">
+        <div class="sec-head" data-stagger>
+          <h2 class="sec-head__title fx" id="opina-title">{{resenas.titulo}}</h2>
+          {{#p.google}}<a class="sec-head__link link fx opina__google" href="{{p.google}}" target="_blank" rel="noopener">{{resenas.google}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>{{/p.google}}
+        </div>
+        <ul class="opina__lista" role="list"{{^p.hayResenas}} hidden{{/p.hayResenas}}>{{#p.resenas}}{{{html}}}{{/p.resenas}}</ul>
+        <div class="opina__marco" data-fab-hide>
+          <form class="opina__form" novalidate data-fab-avoid>
+            <p class="opina__vacio">{{#p.hayResenas}}{{resenas.otra}}{{/p.hayResenas}}{{^p.hayResenas}}{{resenas.vacio}}{{/p.hayResenas}}</p>
+            <fieldset class="estrellas"><legend class="visually-hidden">{{resenas.cuantas}}</legend><input type="radio" name="estrellas" id="e1" value="1" class="visually-hidden" /><label for="e1"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">1 de 5</span></label><input type="radio" name="estrellas" id="e2" value="2" class="visually-hidden" /><label for="e2"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">2 de 5</span></label><input type="radio" name="estrellas" id="e3" value="3" class="visually-hidden" /><label for="e3"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">3 de 5</span></label><input type="radio" name="estrellas" id="e4" value="4" class="visually-hidden" /><label for="e4"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">4 de 5</span></label><input type="radio" name="estrellas" id="e5" value="5" class="visually-hidden" /><label for="e5"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">5 de 5</span></label></fieldset>
+            <p class="opina__voto" aria-live="polite">{{resenas.empieza}}</p>
+            <div class="opina__campos" hidden>
+              <div class="opina__dos">
+                <div class="campo"><label for="o-nombre">{{resenas.nombre}}</label><input id="o-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="40" required /></div>
+                <div class="campo"><label for="o-pueblo">{{resenas.pueblo}}</label><input id="o-pueblo" name="pueblo" type="text" autocomplete="address-level2" maxlength="40" required /></div>
+              </div>
+              <div class="campo"><label for="o-trabajo">{{resenas.trabajo}}</label><input id="o-trabajo" name="trabajo" type="text" maxlength="80" required /></div>
+              <div class="campo"><label for="o-texto">{{resenas.como}}</label><textarea id="o-texto" name="texto" rows="4" maxlength="600" required></textarea></div>
+              <label class="opina__permiso"><input type="checkbox" name="permiso" value="si" /><span>{{resenas.permiso}}</span></label>
+              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
+              <p class="opina__estado" role="status" aria-live="polite"></p>
+              <p class="opina__nota">{{resenas.nota}}</p>
+            </div>
+          </form>
+          <details class="opina__otra">
+            <summary><span class="link">{{resenas.mejorar}}</span></summary>
+            <form class="opina__mejora" novalidate data-fab-avoid>
+            <div class="campo"><label for="o-mejora">{{resenas.sugerencia}}</label><textarea id="o-mejora" name="texto" rows="4" maxlength="600" required></textarea></div>
+              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
+              <p class="opina__estado" role="status" aria-live="polite"></p>
+          </form>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO (parte clara) -->
+    <section class="section contact" id="{{ancla.contacto}}" data-sec="contacto" aria-labelledby="contact-title">
+      <div class="wrap--wide">
+        <div class="sec-head sec-head--stack" data-stagger>
+          <h2 class="sec-head__title fx" id="contact-title">{{contacto.titulo}}</h2>
+          <p class="sec-head__text fx">{{contacto.texto}}</p>
+        </div>
+      </div>
+      <div class="wrap--wide">
+        <ul class="contacto__bloque" role="list" aria-label="{{contacto.formas}}" data-fab-hide="siempre">
+          <li class="lcard">
+            <svg class="lcard__icon" aria-hidden="true"><use href="#i-call" /></svg>
+            <h3 class="lcard__title">{{contacto.llamar.0}}</h3>
+            <p class="lcard__text">{{contacto.llamar.1}}</p>
+            <a class="lcard__link" href="{{c.tel}}">{{c.telefono}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>
+          </li>
+          <li class="lcard">
+            <svg class="lcard__icon" aria-hidden="true"><use href="#i-chat" /></svg>
+            <h3 class="lcard__title">{{contacto.whatsapp.0}}</h3>
+            <p class="lcard__text">{{contacto.whatsapp.1}}</p>
+            <a class="lcard__link" href="{{wa comun.mensaje}}" target="_blank" rel="noopener">{{contacto.whatsapp.2}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>
+          </li>
+          <li class="lcard">
+            <svg class="lcard__icon" aria-hidden="true"><use href="#i-pin" /></svg>
+            <h3 class="lcard__title">{{contacto.taller.0}}</h3>
+            <p class="lcard__text">{{c.direccion}}</p>
+            <a class="lcard__link" href="{{maps}}" target="_blank" rel="noopener">{{contacto.taller.1}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>
+          </li>
+          <li class="lcard">
+            <svg class="lcard__icon" aria-hidden="true"><use href="#i-mail" /></svg>
+            <h3 class="lcard__title">{{contacto.escribe.0}}</h3>
+            <p class="lcard__text">{{contacto.escribe.1}}</p>
+            <a class="lcard__link" data-open-form href="{{c.mailto}}">{{contacto.escribe.2}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section class="section section--light faq" id="{{ancla.preguntas}}" data-sec="preguntas" aria-labelledby="faq-title">
+      <div class="wrap" data-stagger>
+        <h2 class="sec-head__title fx" id="faq-title">{{preguntas.titulo}}</h2>
+        <div class="faq__card fx">
+          {{#preguntas.lista}}
+          <div class="faq__item">
+            <h3 class="faq__q"><button type="button" id="faq-q{{@n}}" aria-controls="faq-a{{@n}}" aria-expanded="true"><span>{{0}}</span><svg class="faq__plus" aria-hidden="true"><use href="#i-plus" /></svg></button></h3>
+            <div class="faq__a" id="faq-a{{@n}}"><div class="faq__inner"><p>{{1}}</p></div></div>
+          </div>
+          {{/preguntas.lista}}
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+{{> pie}}
+
+  <!-- WHATSAPP FLOTANTE -->
+  <a class="fab" id="fab" href="{{wa comun.mensaje}}" target="_blank" rel="noopener" aria-label="{{comun.flotante}}"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
+
+  <!-- FORMULARIO -->
+  <dialog class="panel" id="form-panel" aria-labelledby="form-title">
+    <div class="panel__inner">
+      <button class="panel__close" type="button" data-close aria-label="{{formulario.cerrar}}"><svg class="ico" aria-hidden="true"><use href="#i-close" /></svg></button>
+      <h2 class="panel__title" id="form-title">{{formulario.titulo}}</h2>
+      <p class="panel__lead">{{formulario.texto}}</p>
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="f-nombre">{{formulario.nombre}}</label>
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-tel">{{formulario.telefono}}</label>
+            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" required />
+          </div>
+          <div class="field">
+            <label for="f-email">{{formulario.correo}}</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-servicio">{{formulario.servicio}}</label>
+          <select id="f-servicio" name="servicio">
+            <option value="">{{formulario.elige}}</option><option>{{areas.electricidad}}</option><option>{{areas.fontaneria}}</option><option>{{areas.climatizacion}}</option><option>{{areas.solar}}</option><option>{{areas.reformas}}</option><option>{{formulario.otro}}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg">{{formulario.mensaje}}</label>
+          <textarea id="f-msg" name="mensaje" rows="4" placeholder="{{formulario.ejemplo}}"></textarea>
+        </div>
+        <div class="form__info">
+          <p>{{formulario.responsable}}</p>
+          <p>{{formulario.derechos}}</p>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="privacidad" required />
+          <span>{{formulario.leido}}</span>
+        </label>
+        <button type="submit" class="btn">{{formulario.enviar}}</button>
+        <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="textos">{{{p.navegador}}}</script>
+  <script src="{{v /script.js}}" defer></script>
+  <script src="{{v /niebla.js}}" defer></script>
+  <script src="{{v /despiece.js}}" defer></script>
+  <script src="{{v /casa.js}}" defer></script>
+  <script src="{{v /cable.js}}" defer></script>
+  <script src="{{v /opiniones.js}}" defer></script>
+</body>
+</html>

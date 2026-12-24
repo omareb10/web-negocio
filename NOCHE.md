@@ -1,7 +1,44 @@
 # NOCHE.md · estado de los encargos
 
-Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md`, `encargo-3.md` y `encargo-4.md`. Para retomar: «sigue».
+Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md`, `encargo-3.md`, `encargo-4.md` y `encargo-5.md`. Para retomar: «sigue».
 Rama: `noche`, subida a GitHub por orden de Omar el 22 de diciembre de 2026 para probarla en el iPhone. `main` y `version-iphone`, sin tocar.
+
+## Encargo 5: la web en catalán y en castellano
+
+| Punto | Estado |
+|---|---|
+| 1. Dos versiones | Hecho. Castellano en `/`; catalán en `/ca`, `/ca/avis-legal` y `/ca/privacitat`. Misma plantilla para las dos |
+| 2. Selector | Hecho. Arriba, en el menú del móvil, en la barra de cada sección y en el pie. Se queda en la misma sección |
+| 3. Traducción | Hecha entera, también lo legal. Faltan las dudas de abajo, que son de Omar |
+| 4. Google y compartir | Hecho. La imagen al compartir en castellano es nueva: `img/og-es.jpg` |
+| 5. Pruebas | Hechas |
+| 6. Revisión del diseño | Es solo opinión y se le da a Omar en la conversación. No cambia nada |
+
+**Cómo se cambia un texto:** se corrige en `textos/` y doble clic en `actualizar-web.command` (o `node herramientas/generar.mjs`). Las páginas `.html` no se tocan a mano: se vuelven a escribir solas.
+
+**Fallos que ya estaban y se han arreglado**, en los dos idiomas:
+- En portátiles pequeños y tabletas tumbadas, algunos nombres de piezas se cortaban o se pisaban, y al final el aparato tapaba el título. El título encoge solo en pantallas de menos de 840 px de alto.
+- En el motor de Safari, al saltar a otra parte de la página, a veces se acababa en otro sitio.
+- En el móvil, el desplegable de «Servicios» dejaba ver el texto de detrás. Ahora el fondo es liso.
+
+**Pruebas (24 de diciembre), en Chrome y en el motor de Safari:**
+- Las dos versiones enteras en ordenador, portátil, tableta y móvil. Nombres de piezas y títulos, en 20 tamaños de pantalla: nada cortado ni tapado.
+- Cambio de idioma desde cada sección, en los dos sentidos. Casa, «¿Qué te pasa?», reseñas, sugerencias, formulario con errores, fotos y menús: todo bien en los dos idiomas.
+- Ningún enlace roto. Teléfono, WhatsApp y mensajes, correctos en las seis páginas. Sin palabras coladas de un idioma en el otro.
+- Mismo peso que antes: página entera, 2,4 MB en el móvil y 3,6 MB en ordenador (en este ordenador, con pantalla normal).
+- El castellano está igual que antes, menos el hueco del selector y los arreglos de arriba.
+
+**Dudas de catalán para Omar** (lo que está puesto → la alternativa):
+- «teva», «feina» → «teua», «faena», como se dice en Ulldecona
+- «fontaneria» → «lampisteria»
+- «escalfador» y «acumulador elèctric» → «termo», que lo dice todo el mundo pero no está en el diccionario
+- «tubs flexibles» (latiguillos), «claus d’escaire» (llaves de escuadra), «lamel·les» (lamas), «bescanviador de calor» (batería), «carril DIN»
+- «dutxa de telèfon» (ducha de mano), «poal» → «galleda», «comandament» (mando), «vàter» → «inodor»
+- «el web» en masculino, «l’split», «el Karim» y «l’Omar» con artículo
+- «tot funcionant i endreçat» → «recollit»; «Fas tu la primera?» (reseñas); «Ben fet.» (portada)
+- «Tallen el corrent si falla res» (protecciones); «Enrere» (botón Volver); «Truca’ns» (Llamar); «Treballs fets» (Trabajos realizados)
+
+**Otros cambios:** de `config.js` se han quitado campos que la web ya no usaba, y el pie de las páginas legales tiene ahora también «Reseñas» y «¿Qué te pasa?».
 
 ## Encargo 4: el aire del split
 
@@ -70,7 +107,7 @@ Capturas de antes y después de cada punto, y las de Apple: `.hallmark/capturas/
 
 ## Lo que falta de Omar y Karim
 
-1. Que Karim mire el cuadro (orden y calibres), las frases de la casa y los consejos de «¿Qué te pasa?». Están en `textos.js`.
+1. Que Karim mire el cuadro (orden y calibres), las frases de la casa y los consejos de «¿Qué te pasa?». Están en `textos/castellano.js` y `textos/catala.js`.
 2. Reseñas reales, con permiso, y el enlace de Google cuando exista.
 3. Probar en un iPhone de verdad.
 

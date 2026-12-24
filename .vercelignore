@@ -1,8 +1,13 @@
 # Lo que hay aquí no se sube a Vercel, así que no se publica en la web.
-# Las herramientas que preparan la web en el ordenador: el generador de las animaciones 3D (la web solo usa
-# los fotogramas ya hechos, que están en img/3d) y el de la vista previa al compartir (la web usa img/og.jpg y el <head> de index.html).
+# Las herramientas que preparan la web en el ordenador (las páginas, las animaciones 3D y la imagen al compartir): la web solo usa lo que ya han hecho.
 /herramientas
-# Archivos de trabajo: el diseño, las instrucciones para Claude y el README de la plantilla. No forman parte de la web.
+# De donde salen las páginas: los datos, los textos en los dos idiomas, las reseñas y la plantilla. En la web están las páginas ya hechas.
+/config.js
+/resenas.js
+/textos
+/plantillas
+/actualizar-web.command
+# Archivos de trabajo: el diseño, las instrucciones para Claude y el README. No forman parte de la web.
 /.hallmark
 /CLAUDE.md
 /README.md

@@ -1,19 +1,20 @@
 /* La casa: cuatro botones (Luz, Agua, Aire y Placas). Al tocar uno, la cámara va hasta allí, pasa la animación y sale una frase.
-   Todo son renders de Blender (herramientas/3d/cerca); los textos están en textos.js. Las imágenes de cada parte se descargan al acercarse o al tocarla.
+   Todo son renders de Blender (herramientas/3d/cerca); los textos vienen escritos en la página. Las imágenes de cada parte se descargan al acercarse o al tocarla.
    Debajo, «¿Qué te pasa?»: la lista de problemas con sus consejos. */
 (() => {
   "use strict";
-  const T = window.TEXTOS, S = window.SITE || {}, sec = document.querySelector("[data-casa]"); if (!T) return;
+  const sec = document.querySelector("[data-casa]");
   const el = (t, a = {}, ...h) => { const e = document.createElement(t); for (const k in a) k === "class" ? (e.className = a[k]) : k.startsWith("on") ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...h.filter(Boolean)); return e; };
-  const wa = (texto) => `https://wa.me/${S.whatsapp || "34696192616"}?text=${encodeURIComponent(texto)}`, tel = `tel:${(S.telefono || "696192616").replace(/[^\d+]/g, "")}`;
 
   if (sec) casa();
   problemas();
 
   function casa() {
-    const X = T.casa, $ = (q) => sec.querySelector(q), escena = $(".casa__escena"), foto = $(".casa__foto"), lienzo = $(".casa__lienzo"), vahoC = $(".casa__vaho"), aireC = $(".casa__aire"), energia = $(".casa__energia"), botones = $(".casa__botones"), mandos = $(".casa__parte");
+    const X = {}, $ = (q) => sec.querySelector(q), escena = $(".casa__escena"), foto = $(".casa__foto"), lienzo = $(".casa__lienzo"), vahoC = $(".casa__vaho"), aireC = $(".casa__aire"), energia = $(".casa__energia"), botones = $(".casa__botones"), mandos = $(".casa__parte");
     const frase = $(".casa__frase"), elige = $(".casa__elige"), volver = $(".casa__volver"), pedir = $(".casa__pedir"), quieto = matchMedia("(prefers-reduced-motion: reduce)"), movil = matchMedia("(max-width: 734px)"), g = lienzo.getContext("2d");
     if (!g) return;
+    // Los textos de cada parte: su nombre, sus dos opciones con su frase y el mensaje de WhatsApp
+    sec.querySelectorAll(".casa__textos > li").forEach((li) => { const de = (q) => [...li.querySelectorAll(q)].map((e) => e.textContent), id = li.dataset.parte; X[id] = { nombre: $(`.casa__boton[data-parte="${id}"]`).textContent.trim(), opciones: de("b"), frases: de("span"), whatsapp: li.dataset.wa }; });
     const base = sec.dataset.casa, TAM = { h: [1920, 1080], v: [1080, 1350] }, NOMBRES = { luz: ["on", "off"], agua: ["pared"], aire: ["frio", "calor"], placas: ["dia", "noche"] };
     let D = null, v = "h", parte = "", modo = 0, turno = 0, actual = null, visible = false, corre = 0, hora = 0, vaho = null, soplo = [0, 0], nube = [0, 0], origen = null;
     const guardadas = {};
@@ -153,7 +154,7 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
 
     async function abre(nombre, boton) {
       const n = ++turno; origen = boton; parte = nombre; modo = 0; v = movil.matches ? "v" : "h"; const X_ = X[nombre], P = PARTES[nombre]; limpia();
-      sec.classList.add("is-dentro"); escena.dataset.parte = nombre; botones.hidden = true; mandos.hidden = false; frase.classList.remove("is-dicha"); frase.textContent = ""; pedir.href = wa(X_.whatsapp); elige.setAttribute("aria-label", X_.nombre);
+      sec.classList.add("is-dentro"); escena.dataset.parte = nombre; botones.hidden = true; mandos.hidden = false; frase.classList.remove("is-dicha"); frase.textContent = ""; pedir.href = X_.whatsapp; elige.setAttribute("aria-label", X_.nombre);
       elige.replaceChildren(...X_.opciones.map((t, i) => el("button", { type: "button", class: "casa__opcion", "aria-pressed": String(i === 0), onclick: () => cambia(i) }, t))); elige.firstElementChild.focus({ preventScroll: true }); alaVista();
       try {
         const lista = P.trae(), primera = Promise.all([datos(), imagen(lista[0])]); await datos(); if (n !== turno) return; apunta(nombre); escena.classList.add("is-cerca"); const [[, i]] = await Promise.all([primera, espera(quieto.matches ? 0 : 620)]); if (n !== turno) return;
@@ -172,21 +173,13 @@ float d=b(vec2(x*3.4,y*2.1-t*.62)+m*1.4);float a=smoothstep(.40,.86,d)*exp(-pow(
     sec.casa = { abre: (p) => abre(p, botones.querySelector(`[data-parte="${p}"]`)), cambia, cierra };
   }
 
-  /* ---------- «¿Qué te pasa?» ---------- */
+  /* ---------- «¿Qué te pasa?»: la lista viene escrita en la página; aquí se abre y se cierra, un problema cada vez ---------- */
   function problemas() {
-    const lista = document.querySelector(".pasa__lista"), Y = T.averias; if (!lista) return;
-    const con112 = (t) => { const [a, b] = t.split(/112(?!.*112)/); return b == null ? [t] : [a, el("a", { href: "tel:112" }, "112"), b]; }, dato = (t, x) => el("div", { class: "pasa__dato" }, el("h4", {}, t), el("p", {}, x));
+    const lista = document.querySelector(".pasa__lista"); if (!lista) return;
     const abre = (li, si) => { li.classList.toggle("is-open", si); li.querySelector("button").setAttribute("aria-expanded", String(si)); };
-    lista.replaceChildren(...Object.entries(Y.lista).map(([id, a]) => {
-      const peligro = a.peligro == null ? (["salta", "noluz", "grifo"].includes(id) ? Y.electrico : "") : a.peligro, chev = el("span", { class: "pasa__mas", "aria-hidden": "true" });
-      const li = el("li", { class: "pasa__item" }, el("h3", {}, el("button", { type: "button", id: `pasa-${id}`, class: "pasa__fila", "aria-expanded": "false", "aria-controls": `pasa-${id}-r` }, el("span", {}, a.nombre), chev)),
-        el("div", { class: "pasa__abre", id: `pasa-${id}-r`, role: "region", "aria-labelledby": `pasa-${id}` }, el("div", { class: "pasa__dentro" }, el("div", { class: "pasa__datos" }, dato(Y.suele, a.suele), dato(Y.mientras, a.mientras), dato(a.tituloNo || Y.no, a.no)), peligro && el("p", { class: "pasa__peligro" }, ...con112(peligro)),
-          el("div", { class: "pasa__salidas" }, el("a", { class: "btn", href: tel }, Y.llamar), el("a", { class: "btn", href: wa(a.whatsapp), target: "_blank", rel: "noopener" }, Y.ayuda)))));
-      li.querySelector("button").addEventListener("click", () => {
-        const si = !li.classList.contains("is-open"), antes = li.getBoundingClientRect().top; lista.querySelectorAll(".is-open").forEach((o) => o !== li && abre(o, false)); abre(li, si);
-        if (si) setTimeout(() => { const t = li.getBoundingClientRect().top; if (t < 70 || t > innerHeight * 0.45) scrollTo({ top: scrollY + t - 90, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, antes < 0 ? 0 : 380);
-      });
-      return li;
+    lista.querySelectorAll(".pasa__item").forEach((li) => li.querySelector("button").addEventListener("click", () => {
+      const si = !li.classList.contains("is-open"), antes = li.getBoundingClientRect().top; lista.querySelectorAll(".is-open").forEach((o) => o !== li && abre(o, false)); abre(li, si);
+      if (si) setTimeout(() => { const t = li.getBoundingClientRect().top; if (t < 70 || t > innerHeight * 0.45) scrollTo({ top: scrollY + t - 90, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, antes < 0 ? 0 : 380);
     }));
   }
 })();

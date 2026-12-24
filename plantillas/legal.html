@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{p.idioma}}">
+<head>
+{{> cabeza}}
+  <script>(function(c){c.add("js");setTimeout(function(){if(!window.KARIM_OK)c.remove("js")},4000)})(document.documentElement.classList);</script>
+</head>
+<body>
+  <a class="skip" href="#main">{{comun.saltar}}</a>
+
+{{> dibujos}}
+
+{{> barra}}
+
+  <main id="main" class="legal section--light">
+    <article class="legal__inner">
+      <h1 class="legal__title">{{p.legal.titulo}}.</h1>
+      <p class="legal__fecha">{{p.legal.fecha}}</p>
+{{#p.legal.entrada}}      <p class="legal__intro">{{p.legal.entrada}}</p>
+{{/p.legal.entrada}}
+{{{p.legal.cuerpo}}}
+    </article>
+  </main>
+
+{{> pie}}
+
+  <script type="application/json" id="textos">{{{p.navegador}}}</script>
+  <script src="{{v /script.js}}" defer></script>
+</body>
+</html>

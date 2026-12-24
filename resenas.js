@@ -8,6 +8,7 @@
      - Si un cliente pide quitarla, se borra su bloque de aquí y ya está.
 
    Para publicar una: copia el ejemplo de abajo dentro de «lista», quita las // y rellénalo.
+   Después, doble clic en «actualizar-web.command».
    Mientras la lista esté vacía, la web invita a ser el primero.
    ========================================================= */
 window.RESENAS = {
@@ -23,6 +24,7 @@ window.RESENAS = {
     //   texto: "Lo que escribió, tal cual.",
     //   fecha: "2027-01",                   // año y mes
     //   permiso: true,                      // sin esto no se publica
+    //   idioma: "ca",                       // en el que la escribió: "ca" o "es". No se traduce: sale igual en las dos versiones
     // },
   ],
 };
