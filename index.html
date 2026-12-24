@@ -69,9 +69,9 @@
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tokens.css?v=ae9138be" />
+  <link rel="stylesheet" href="/tokens.css?v=2b1bcbdc" />
   <link rel="stylesheet" href="/base.css?v=fa126310" />
-  <link rel="stylesheet" href="/styles.css?v=91f90972" />
+  <link rel="stylesheet" href="/styles.css?v=c79ee296" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
 </head>
 <body>
@@ -90,6 +90,7 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
 
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" /></symbol>
+
     <symbol id="i-chev" viewBox="0 0 8 14"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M1.5 1.5 6.5 7l-5 5.5"/></symbol>
     <symbol id="i-down" viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 4.25 6 8.25l4-4"/></symbol>
     <symbol id="i-prev" viewBox="0 0 36 36"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20.5 11.5 14 18l6.5 6.5"/></symbol>
@@ -132,6 +133,7 @@
       </div>
       <ul class="gnav__links" id="gnav-links">
         <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#que-te-pasa">¿Qué te pasa?</a></li>
         <li><a href="#trabajos">Trabajos</a></li>
         <li><a href="#nosotros">Nosotros</a></li>
         <li><a href="#preguntas">Preguntas</a></li>
@@ -139,7 +141,7 @@
       </ul>
       <div class="gnav__tools">
         <ul class="idiomas" role="list" aria-label="Idioma"><li><a href="/ca" hreflang="ca" lang="ca" data-idioma>Català</a></li><li><span lang="es" aria-current="true">Castellano</span></li></ul>
-        <a class="gnav__icon gnav__icon--llama" href="tel:696192616" aria-label="Llamar al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="gnav__llama">Llamar</span></a>
+        <a class="gnav__icon gnav__icon--llama" href="tel:696192616" aria-label="Llamar al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="gnav__llama">Llamar</span><span class="gnav__numero">696 19 26 16</span></a>
         <a class="gnav__icon" href="https://wa.me/34696192616?text=Hola%20Instal%C2%B7lacions%20Karim%20i%20Omar%2C%20me%20gustar%C3%ADa%20pedir%20informaci%C3%B3n." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
         <button class="gnav__burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="gnav-links"><span></span><span></span></button>
       </div>
@@ -155,8 +157,9 @@
       <div class="lnav__menu">
         <ul class="idiomas" role="list" aria-label="Idioma"><li><a href="/ca" hreflang="ca" lang="ca" data-idioma>Català</a></li><li><span lang="es" aria-current="true">Castellano</span></li></ul>
         <a class="lnav__link lnav__link--desk" href="#servicios">Servicios</a>
+        <a class="lnav__link lnav__link--desk" href="#que-te-pasa">¿Qué te pasa?</a>
         <button class="lnav__toggle" id="lnav-toggle" type="button" aria-expanded="false" aria-controls="lnav-drop">Servicios<svg class="lnav__caret" aria-hidden="true"><use href="#i-down" /></svg></button>
-        <a class="lnav__icon" href="tel:696192616" aria-label="Llamar al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg></a>
+        <a class="lnav__icon lnav__icon--llama" href="tel:696192616" aria-label="Llamar al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="lnav__numero">696 19 26 16</span></a>
         <a class="lnav__icon" href="https://wa.me/34696192616?text=Hola%20Instal%C2%B7lacions%20Karim%20i%20Omar%2C%20me%20gustar%C3%ADa%20pedir%20informaci%C3%B3n." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
         <a class="btn btn--sm" href="#contacto"><span class="lnav__long-btn">Pedir presupuesto</span><span class="lnav__short">Presupuesto</span></a>
       </div>
@@ -168,6 +171,7 @@
         <li><a href="#fontaneria">Fontanería</a></li>
         <li><a href="#solar">Energía solar</a></li>
         <li><a href="#reformas">Reformas de baño y cocina</a></li>
+        <li><a href="#que-te-pasa">¿Qué te pasa?</a></li>
       </ul>
       <div class="wrap"><ul class="idiomas" role="list" aria-label="Idioma"><li><a href="/ca" hreflang="ca" lang="ca" data-idioma>Català</a></li><li><span lang="es" aria-current="true">Castellano</span></li></ul></div>
     </div>
@@ -261,6 +265,107 @@
           <li class="step fx"><span class="step__num">3</span><p class="step__text">Lo dejamos <strong>hecho y funcionando</strong>.</p></li>
 
         </ol>
+      </div>
+    </section>
+
+    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
+    <section class="section section--alt pasa" id="que-te-pasa" data-sec="pasa" aria-labelledby="pasa-title">
+      <div class="wrap">
+        <h2 class="t-chapter" id="pasa-title">¿Qué te pasa?</h2>
+        <p class="lead">Toca tu problema y te decimos qué hacer.</p>
+        <ul class="pasa__lista" role="list" data-fab-hide>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-salta" class="pasa__fila" aria-expanded="false" aria-controls="pasa-salta-r"><span>Me salta la luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-salta-r" role="region" aria-labelledby="pasa-salta">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Un aparato con una fuga, o demasiados aparatos encendidos a la vez. El cuadro corta la luz para protegerte.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Desenchufa lo último que encendiste, con las manos secas. Si vuelve a saltar, no insistas: déjala cortada.</p></div>
+                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el cuadro ni sujetes la palanca para que no salte.</p></div>
+                </div>
+                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20me%20salta%20la%20luz%20en%20casa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-noluz" class="pasa__fila" aria-expanded="false" aria-controls="pasa-noluz-r"><span>No tengo luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-noluz-r" role="region" aria-labelledby="pasa-noluz">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Un corte en la calle, o algo que ha saltado en tu cuadro. Si los vecinos tampoco tienen luz, es de la calle.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Si es de la calle, avisa a tu distribuidora: su teléfono de averías está en la factura. Apaga la plancha, el horno y la vitro, por si vuelve la luz.</p></div>
+                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el cuadro ni toques los cables o el contador.</p></div>
+                </div>
+                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20me%20he%20quedado%20sin%20luz%20en%20casa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-grifo" class="pasa__fila" aria-expanded="false" aria-controls="pasa-grifo-r"><span>Pierde un grifo</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-grifo-r" role="region" aria-labelledby="pasa-grifo">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Casi siempre es una junta o un cartucho gastado. Si moja dentro del mueble, puede ser un latiguillo.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Cierra la llave que hay debajo del fregadero. Si no puedes, cierra la llave de paso de la casa y pon un cubo.</p></div>
+                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No fuerces la llave si está dura. No toques enchufes ni aparatos mojados.</p></div>
+                </div>
+                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20tengo%20un%20grifo%20que%20pierde%20agua.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-caliente" class="pasa__fila" aria-expanded="false" aria-controls="pasa-caliente-r"><span>No sale agua caliente</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-caliente-r" role="region" aria-labelledby="pasa-caliente">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>El termo o la caldera, que está apagado, sin presión o con una pieza gastada. Si solo falla en un grifo, el problema está en ese grifo.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Prueba otro grifo para saber si falla en toda la casa. Si la pantalla enseña un error, hazle una foto y mándanosla.</p></div>
+                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el aparato ni toques la parte del gas.</p></div>
+                </div>
+                <p class="pasa__peligro">¿Huele a gas? No enciendas nada ni toques interruptores. Abre las ventanas, sal de casa y llama al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20no%20me%20sale%20agua%20caliente.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-aire" class="pasa__fila" aria-expanded="false" aria-controls="pasa-aire-r"><span>El aire no enfría</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-aire-r" role="region" aria-labelledby="pasa-aire">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Casi siempre son los filtros sucios o la unidad de fuera tapada. Si no, puede faltarle gas, y eso lo tiene que mirar un profesional.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Mira que el mando esté en frío. Apaga el aparato y lava los filtros con agua: ponlos cuando estén secos.</p></div>
+                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No te subas a mirar la unidad de fuera ni la abras.</p></div>
+                </div>
+
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20el%20aire%20acondicionado%20no%20me%20enfr%C3%ADa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-ahorro" class="pasa__fila" aria-expanded="false" aria-controls="pasa-ahorro-r"><span>Quiero gastar menos luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-ahorro-r" role="region" aria-labelledby="pasa-ahorro">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Lo que más gasta suele ser el aire, la calefacción y el agua caliente. Con placas, parte de esa luz la pones tú.</p></div>
+                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Pon el aire a 24 o 25 grados en verano y la calefacción a 20 o 21 en invierno. Ten a mano una factura: con ella te decimos qué se puede hacer.</p></div>
+                  <div class="pasa__dato"><h4>Qué no hacer</h4><p>No compres placas ni baterías antes de que alguien mire tu tejado y tu factura.</p></div>
+                </div>
+
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20quiero%20gastar%20menos%20luz%20en%20casa.%20%C2%BFQu%C3%A9%20me%20recomend%C3%A1is%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+        </ul>
       </div>
     </section>
 
@@ -595,107 +700,6 @@
       </div>
     </section>
 
-    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
-    <section class="section section--alt pasa" id="que-te-pasa" data-sec="pasa" aria-labelledby="pasa-title">
-      <div class="wrap">
-        <h2 class="t-chapter" id="pasa-title">¿Qué te pasa?</h2>
-        <p class="lead">Toca tu problema y te decimos qué hacer.</p>
-        <ul class="pasa__lista" role="list" data-fab-hide>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-salta" class="pasa__fila" aria-expanded="false" aria-controls="pasa-salta-r"><span>Me salta la luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-salta-r" role="region" aria-labelledby="pasa-salta">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Un aparato con una fuga, o demasiados aparatos encendidos a la vez. El cuadro corta la luz para protegerte.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Desenchufa lo último que encendiste, con las manos secas. Si vuelve a saltar, no insistas: déjala cortada.</p></div>
-                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el cuadro ni sujetes la palanca para que no salte.</p></div>
-                </div>
-                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20me%20salta%20la%20luz%20en%20casa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-noluz" class="pasa__fila" aria-expanded="false" aria-controls="pasa-noluz-r"><span>No tengo luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-noluz-r" role="region" aria-labelledby="pasa-noluz">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Un corte en la calle, o algo que ha saltado en tu cuadro. Si los vecinos tampoco tienen luz, es de la calle.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Si es de la calle, avisa a tu distribuidora: su teléfono de averías está en la factura. Apaga la plancha, el horno y la vitro, por si vuelve la luz.</p></div>
-                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el cuadro ni toques los cables o el contador.</p></div>
-                </div>
-                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20me%20he%20quedado%20sin%20luz%20en%20casa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-grifo" class="pasa__fila" aria-expanded="false" aria-controls="pasa-grifo-r"><span>Pierde un grifo</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-grifo-r" role="region" aria-labelledby="pasa-grifo">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Casi siempre es una junta o un cartucho gastado. Si moja dentro del mueble, puede ser un latiguillo.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Cierra la llave que hay debajo del fregadero. Si no puedes, cierra la llave de paso de la casa y pon un cubo.</p></div>
-                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No fuerces la llave si está dura. No toques enchufes ni aparatos mojados.</p></div>
-                </div>
-                <p class="pasa__peligro">¿Huele a quemado, hay chispas o hay agua cerca de la electricidad? Aléjate y llámanos. Si hay peligro, llama al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20tengo%20un%20grifo%20que%20pierde%20agua.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-caliente" class="pasa__fila" aria-expanded="false" aria-controls="pasa-caliente-r"><span>No sale agua caliente</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-caliente-r" role="region" aria-labelledby="pasa-caliente">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>El termo o la caldera, que está apagado, sin presión o con una pieza gastada. Si solo falla en un grifo, el problema está en ese grifo.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Prueba otro grifo para saber si falla en toda la casa. Si la pantalla enseña un error, hazle una foto y mándanosla.</p></div>
-                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No abras el aparato ni toques la parte del gas.</p></div>
-                </div>
-                <p class="pasa__peligro">¿Huele a gas? No enciendas nada ni toques interruptores. Abre las ventanas, sal de casa y llama al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20no%20me%20sale%20agua%20caliente.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-aire" class="pasa__fila" aria-expanded="false" aria-controls="pasa-aire-r"><span>El aire no enfría</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-aire-r" role="region" aria-labelledby="pasa-aire">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Casi siempre son los filtros sucios o la unidad de fuera tapada. Si no, puede faltarle gas, y eso lo tiene que mirar un profesional.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Mira que el mando esté en frío. Apaga el aparato y lava los filtros con agua: ponlos cuando estén secos.</p></div>
-                  <div class="pasa__dato"><h4>Qué no tocar</h4><p>No te subas a mirar la unidad de fuera ni la abras.</p></div>
-                </div>
-
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20el%20aire%20acondicionado%20no%20me%20enfr%C3%ADa.%20%C2%BFMe%20pod%C3%A9is%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-ahorro" class="pasa__fila" aria-expanded="false" aria-controls="pasa-ahorro-r"><span>Quiero gastar menos luz</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-ahorro-r" role="region" aria-labelledby="pasa-ahorro">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Qué suele ser</h4><p>Lo que más gasta suele ser el aire, la calefacción y el agua caliente. Con placas, parte de esa luz la pones tú.</p></div>
-                  <div class="pasa__dato"><h4>Qué hacer</h4><p>Pon el aire a 24 o 25 grados en verano y la calefacción a 20 o 21 en invierno. Ten a mano una factura: con ella te decimos qué se puede hacer.</p></div>
-                  <div class="pasa__dato"><h4>Qué no hacer</h4><p>No compres placas ni baterías antes de que alguien mire tu tejado y tu factura.</p></div>
-                </div>
-
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Llamar</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20quiero%20gastar%20menos%20luz%20en%20casa.%20%C2%BFQu%C3%A9%20me%20recomend%C3%A1is%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-        </ul>
-      </div>
-    </section>
-
     <!-- REFORMAS DE BAÑO Y COCINA -->
     <section class="section xblock" id="reformas" data-sec="reformas" aria-labelledby="reformas-title">
       <div class="wrap lockup" data-stagger>
@@ -722,6 +726,41 @@
 
           <li class="tile work">
             <figure>
+              <a class="tile__media work__open" href="/img/trabajos/bano-mueble-gris-roca-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/bano-mueble-gris-roca-m.webp" srcset="/img/trabajos/bano-mueble-gris-roca-m.webp 760w, /img/trabajos/bano-mueble-gris-roca-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Baño con mueble de lavabo gris oscuro Roca, espejo con luz y toallero" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap"><strong>Reforma de baño</strong>, mueble Roca</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp" srcset="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp 760w, /img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instalador subido a una escalera colocando una unidad exterior de aire acondicionado Mitsubishi en una pared" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Instalación de <strong>aire acondicionado</strong></figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/descalcificador-bwt-filtros-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/descalcificador-bwt-filtros-m.webp" srcset="/img/trabajos/descalcificador-bwt-filtros-m.webp 760w, /img/trabajos/descalcificador-bwt-filtros-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Descalcificador BWT blanco con filtros de agua y tuberías montadas en la pared" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap"><strong>Descalcificador</strong> BWT con filtros</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/caldera-baxi-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/caldera-baxi-m.webp" srcset="/img/trabajos/caldera-baxi-m.webp 760w, /img/trabajos/caldera-baxi-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Caldera Baxi instalada sobre una base de ladrillos, con sus tuberías" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Instalación de <strong>caldera</strong> Baxi</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instalador sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Montaje de <strong>aire acondicionado</strong></figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
               <a class="tile__media work__open" href="/img/trabajos/cuadro-electrico-terminado-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/cuadro-electrico-terminado-m.webp" srcset="/img/trabajos/cuadro-electrico-terminado-m.webp 760w, /img/trabajos/cuadro-electrico-terminado-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Cuadro eléctrico empotrado en la pared, terminado y con los interruptores etiquetados" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Cuadro eléctrico</strong> terminado</figcaption>
             </figure>
@@ -743,34 +782,6 @@
 
           <li class="tile work">
             <figure>
-              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp" srcset="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp 760w, /img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instalador subido a una escalera colocando una unidad exterior de aire acondicionado Mitsubishi en una pared" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Instalación de <strong>aire acondicionado</strong></figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instalador sujetando una tubería junto a una unidad exterior de aire acondicionado Mitsubishi" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Montaje de <strong>aire acondicionado</strong></figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/descalcificador-bwt-filtros-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/descalcificador-bwt-filtros-m.webp" srcset="/img/trabajos/descalcificador-bwt-filtros-m.webp 760w, /img/trabajos/descalcificador-bwt-filtros-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Descalcificador BWT blanco con filtros de agua y tuberías montadas en la pared" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Descalcificador</strong> BWT con filtros</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/caldera-baxi-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/caldera-baxi-m.webp" srcset="/img/trabajos/caldera-baxi-m.webp 760w, /img/trabajos/caldera-baxi-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Caldera Baxi instalada sobre una base de ladrillos, con sus tuberías" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Instalación de <strong>caldera</strong> Baxi</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
               <a class="tile__media work__open" href="/img/trabajos/columna-ducha-termostatica-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/columna-ducha-termostatica-m.webp" srcset="/img/trabajos/columna-ducha-termostatica-m.webp 760w, /img/trabajos/columna-ducha-termostatica-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Columna de ducha termostática con ducha de mano en un alicatado gris y beige" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Columna de ducha</strong> termostática</figcaption>
             </figure>
@@ -780,20 +791,6 @@
             <figure>
               <a class="tile__media work__open" href="/img/trabajos/bano-lavabo-doble-espejos-redondos-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp" srcset="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp 760w, /img/trabajos/bano-lavabo-doble-espejos-redondos-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Baño con lavabo doble blanco y dos espejos redondos" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Reforma de baño</strong>, lavabo doble</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/bano-mueble-gris-roca-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/bano-mueble-gris-roca-m.webp" srcset="/img/trabajos/bano-mueble-gris-roca-m.webp 760w, /img/trabajos/bano-mueble-gris-roca-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Baño con mueble de lavabo gris oscuro Roca, espejo con luz y toallero" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Reforma de baño</strong>, mueble Roca</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work tile--wide">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/cocina-reforma-g.webp"><span class="visually-hidden">Ampliar foto. </span><img src="/img/trabajos/cocina-reforma-m.webp" srcset="/img/trabajos/cocina-reforma-m.webp 760w, /img/trabajos/cocina-reforma-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="760" height="570" alt="Cocina con muebles claros y alicatado de efecto mármol" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Reforma de cocina</strong></figcaption>
             </figure>
           </li>
 
@@ -857,43 +854,7 @@
       </div>
     </section>
 
-    <!-- RESEÑAS Y SUGERENCIAS: las publicadas salen de resenas.js, siempre con permiso, y no se traducen. Se envían por WhatsApp o correo; la web no guarda nada -->
-    <section class="section opina" id="resenas" data-sec="resenas" aria-labelledby="opina-title" data-opiniones>
-      <div class="wrap--wide">
-        <div class="sec-head" data-stagger>
-          <h2 class="sec-head__title fx" id="opina-title">Reseñas.</h2>
-
-        </div>
-        <ul class="opina__lista" role="list" hidden></ul>
-        <div class="opina__marco" data-fab-hide>
-          <form class="opina__form" novalidate data-fab-avoid>
-            <p class="opina__vacio">Aún no hay ninguna. ¿Estrenas tú?</p>
-            <fieldset class="estrellas"><legend class="visually-hidden">¿Cuántas estrellas nos pones?</legend><input type="radio" name="estrellas" id="e1" value="1" class="visually-hidden" /><label for="e1"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">1 de 5</span></label><input type="radio" name="estrellas" id="e2" value="2" class="visually-hidden" /><label for="e2"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">2 de 5</span></label><input type="radio" name="estrellas" id="e3" value="3" class="visually-hidden" /><label for="e3"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">3 de 5</span></label><input type="radio" name="estrellas" id="e4" value="4" class="visually-hidden" /><label for="e4"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">4 de 5</span></label><input type="radio" name="estrellas" id="e5" value="5" class="visually-hidden" /><label for="e5"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">5 de 5</span></label></fieldset>
-            <p class="opina__voto" aria-live="polite">Toca las estrellas para empezar.</p>
-            <div class="opina__campos" hidden>
-              <div class="opina__dos">
-                <div class="campo"><label for="o-nombre">Tu nombre de pila</label><input id="o-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="40" required /></div>
-                <div class="campo"><label for="o-pueblo">Tu pueblo</label><input id="o-pueblo" name="pueblo" type="text" autocomplete="address-level2" maxlength="40" required /></div>
-              </div>
-              <div class="campo"><label for="o-trabajo">¿Qué trabajo hicimos?</label><input id="o-trabajo" name="trabajo" type="text" maxlength="80" required /></div>
-              <div class="campo"><label for="o-texto">¿Cómo fue?</label><textarea id="o-texto" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <label class="opina__permiso"><input type="checkbox" name="permiso" value="si" /><span>Podéis publicarla en la web con mi nombre de pila y mi pueblo. Si no lo marcas, solo la leeremos nosotros.</span></label>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">Enviar por WhatsApp</button><button type="submit" class="link opina__correo" name="via" value="correo">Enviar por correo</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-              <p class="opina__nota">Usamos lo que escribas solo para esto. Puedes pedirnos que la quitemos cuando quieras. Más en la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
-            </div>
-          </form>
-          <details class="opina__otra">
-            <summary><span class="link">¿Qué mejorarías?</span></summary>
-            <form class="opina__mejora" novalidate data-fab-avoid>
-            <div class="campo"><label for="o-mejora">Tu sugerencia</label><textarea id="o-mejora" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">Enviar por WhatsApp</button><button type="submit" class="link opina__correo" name="via" value="correo">Enviar por correo</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-          </form>
-          </details>
-        </div>
-      </div>
-    </section>
+    <!-- RESEÑAS: solo existe si hay alguna publicada en resenas.js, siempre con permiso; no se traducen. Para escribir una sin que haya ninguna está la página /resena -->
 
     <!-- CONTACTO (parte clara) -->
     <section class="section contact" id="contacto" data-sec="contacto" aria-labelledby="contact-title">
@@ -1000,7 +961,6 @@
             <li><a href="#trabajos">Trabajos realizados</a></li>
             <li><a href="#porque">Por qué con nosotros</a></li>
             <li><a href="#nosotros">Nosotros</a></li>
-            <li><a href="#resenas">Reseñas</a></li>
             <li><a href="#que-te-pasa">¿Qué te pasa?</a></li>
             <li><a href="#preguntas">Preguntas frecuentes</a></li>
           </ul>
@@ -1021,6 +981,7 @@
         <ul class="foot__legal" role="list">
           <li><a href="/aviso-legal">Aviso legal</a></li>
           <li><a href="/privacidad">Privacidad</a></li>
+          <li><a href="/sugerencias">Sugerencias</a></li>
         </ul>
       </div>
     </div>
@@ -1038,23 +999,26 @@
       <form class="form" id="form" novalidate>
         <div class="field">
           <label for="f-nombre">Nombre</label>
-          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="f-nombre-e" required />
+          <p class="field__error" id="f-nombre-e" hidden></p>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="f-tel">Teléfono</label>
-            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" required />
+            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" aria-describedby="f-tel-e" required />
+            <p class="field__error" id="f-tel-e" hidden></p>
           </div>
           <div class="field">
             <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="f-email-e" />
+            <p class="field__error" id="f-email-e" hidden></p>
           </div>
         </div>
         <div class="field">
           <label for="f-servicio">Servicio</label>
-          <select id="f-servicio" name="servicio">
+          <span class="field__elige"><select id="f-servicio" name="servicio">
             <option value="">Selecciona una opción</option><option>Electricidad</option><option>Fontanería</option><option>Climatización y calefacción</option><option>Energía solar</option><option>Reformas de baño y cocina</option><option>Otro</option>
-          </select>
+          </select><svg aria-hidden="true"><use href="#i-down" /></svg></span>
         </div>
         <div class="field">
           <label for="f-msg">Mensaje</label>
@@ -1064,22 +1028,28 @@
           <p>Responsable: Karim Elhadri Chaibi. Usamos tus datos solo para responder a tu solicitud y hacerte el presupuesto.</p>
           <p>Puedes acceder a ellos, corregirlos o borrarlos, entre otros derechos, escribiendo a karimelhadri75@gmail.com.</p>
         </div>
-        <label class="check">
-          <input type="checkbox" name="privacidad" required />
-          <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
-        </label>
-        <button type="submit" class="btn">Enviar solicitud</button>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="f-privacidad" name="privacidad" aria-describedby="f-privacidad-e" required />
+            <span>He leído la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+          </label>
+          <p class="field__error" id="f-privacidad-e" hidden></p>
+        </div>
+        <p class="form__como">Se abrirá WhatsApp con todo ya escrito. Solo tienes que darle a enviar.</p>
+        <div class="form__envia">
+          <button type="submit" class="btn" name="via" value="whatsapp">Enviar por WhatsApp</button>
+          <button type="submit" class="link form__correo" name="via" value="correo">Enviar por correo</button>
+        </div>
         <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </dialog>
 
-  <script type="application/json" id="textos">{"whatsapp":"34696192616","correo":"karimelhadri75@gmail.com","formspree":"","menu":{"abrir":"Abrir menú","cerrar":"Cerrar menú"},"galeria":{"pausar":"Pausar","reproducir":"Reproducir"},"foto":{"grande":"Foto ampliada","cerrar":"Cerrar","anterior":"Foto anterior","siguiente":"Foto siguiente"},"formulario":{"falta":"Revisa los campos obligatorios.","enviando":"Enviando…","gracias":"¡Gracias! Te responderemos muy pronto.","error":"No se pudo enviar. Llámanos o escríbenos por WhatsApp.","abriendoCorreo":"Abriendo tu aplicación de correo…","abriendoWhatsapp":"Abriendo WhatsApp con tu mensaje…","asunto":"Solicitud de presupuesto","saludo":"Hola, quiero pedir presupuesto.","nombre":"Nombre","telefono":"Teléfono","correo":"Email","servicio":"Servicio"},"resenas":{"de5":"{n} de 5 estrellas","votos":["Mal. Cuéntanos qué pasó.","Regular. ¿Qué falló?","Bien. ¿Qué faltó?","Muy bien. ¿Qué te gustó?","¡Perfecto! ¿Qué te gustó?"],"falta":"Falta rellenar algo.","faltaVoto":"Toca primero las estrellas.","enviado":"Se ha abierto el mensaje ya escrito. Solo falta que lo envíes.","asunto":"Reseña desde la web","saludo":"Hola, os dejo una reseña:","nombre":"Nombre","pueblo":"Pueblo","trabajo":"Trabajo","permisoSi":"Sí, podéis publicarla en la web con mi nombre de pila y mi pueblo.","permisoNo":"No la publiquéis: es solo para vosotros.","asuntoMejora":"Sugerencia desde la web","saludoMejora":"Hola, os hago una sugerencia:"},"secciones":{"inicio":"inici","servicios":"serveis","pasos":"com-treballem","climatizacion":"climatitzacio","electricidad":"electricitat","fontaneria":"fontaneria","solar":"solar","casa":"casa","pasa":"que-et-passa","reformas":"reformes","trabajos":"treballs","porque":"per-que","nosotros":"nosaltres","resenas":"ressenyes","contacto":"contacte","preguntas":"preguntes","pie":"peu"}}</script>
-  <script src="/script.js?v=5bf37aef" defer></script>
+  <script type="application/json" id="textos">{"whatsapp":"34696192616","correo":"karimelhadri75@gmail.com","formspree":"","menu":{"abrir":"Abrir menú","cerrar":"Cerrar menú"},"galeria":{"pausar":"Pausar","reproducir":"Reproducir"},"foto":{"grande":"Foto ampliada","cerrar":"Cerrar","anterior":"Foto anterior","siguiente":"Foto siguiente"},"formulario":{"faltaNombre":"Escribe tu nombre.","faltaTelefono":"Escribe tu teléfono, para que podamos llamarte.","telefonoCorto":"Faltan números. Revisa tu teléfono.","correoMal":"Este correo no está completo. Corrígelo o déjalo vacío.","faltaPrivacidad":"Marca esta casilla para poder enviarlo.","enviando":"Enviando…","gracias":"¡Gracias! Te responderemos muy pronto.","error":"No se pudo enviar. Llámanos o escríbenos por WhatsApp.","abreWhatsapp":"Se ha abierto WhatsApp con tu mensaje ya escrito. Solo falta que le des a enviar. Si no se ha abierto, llámanos al 696 19 26 16.","abreCorreo":"Se ha abierto tu correo con el mensaje ya escrito. Solo falta que le des a enviar. Si no se ha abierto, usa WhatsApp o llámanos al 696 19 26 16.","asunto":"Solicitud de presupuesto","saludo":"Hola, quiero pedir presupuesto.","nombre":"Nombre","telefono":"Teléfono","correo":"Email","servicio":"Servicio"},"resenas":{"de5":"{n} de 5 estrellas","votos":["Mal. Cuéntanos qué pasó.","Regular. ¿Qué falló?","Bien. ¿Qué faltó?","Muy bien. ¿Qué te gustó?","¡Perfecto! ¿Qué te gustó?"],"falta":"Falta rellenar algo.","faltaVoto":"Toca primero las estrellas.","enviado":"Se ha abierto el mensaje ya escrito. Solo falta que lo envíes.","asunto":"Reseña desde la web","saludo":"Hola, os dejo una reseña:","nombre":"Nombre","pueblo":"Pueblo","trabajo":"Trabajo","permisoSi":"Sí, podéis publicarla en la web con mi nombre de pila y mi pueblo.","permisoNo":"No la publiquéis: es solo para vosotros.","asuntoMejora":"Sugerencia desde la web","saludoMejora":"Hola, os hago una sugerencia:"},"secciones":{"inicio":"inici","servicios":"serveis","pasos":"com-treballem","pasa":"que-et-passa","climatizacion":"climatitzacio","electricidad":"electricitat","fontaneria":"fontaneria","solar":"solar","casa":"casa","reformas":"reformes","trabajos":"treballs","porque":"per-que","nosotros":"nosaltres","resenas":"ressenyes","contacto":"contacte","preguntas":"preguntes","pie":"peu"}}</script>
+  <script src="/script.js?v=ba5ac4bc" defer></script>
   <script src="/niebla.js?v=8a4508e5" defer></script>
-  <script src="/despiece.js?v=13df9954" defer></script>
+  <script src="/despiece.js?v=7d97cfbe" defer></script>
   <script src="/casa.js?v=8e2da7fe" defer></script>
-  <script src="/cable.js?v=1c88c451" defer></script>
-  <script src="/opiniones.js?v=550c14c9" defer></script>
+  <script src="/cable.js?v=d2b994f5" defer></script>
 </body>
 </html>

@@ -69,9 +69,9 @@
   <link rel="manifest" href="/ca/site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="K&amp;O" />
   <link rel="preload" href="/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/tokens.css?v=ae9138be" />
+  <link rel="stylesheet" href="/tokens.css?v=2b1bcbdc" />
   <link rel="stylesheet" href="/base.css?v=fa126310" />
-  <link rel="stylesheet" href="/styles.css?v=91f90972" />
+  <link rel="stylesheet" href="/styles.css?v=c79ee296" />
   <script>(function(c){c.add("js");try{if(!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(/[?&]entrada\b/.test(location.search)||!sessionStorage.getItem("ko-entrada"))){sessionStorage.setItem("ko-entrada","1");c.add("entrada");if(document.visibilityState!=="visible")c.add("entrada-espera")}}catch(e){}setTimeout(function(){if(!window.KARIM_OK){c.remove("js");c.remove("entrada")}},4000)})(document.documentElement.classList);</script>
 </head>
 <body>
@@ -90,6 +90,7 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
 
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" /></symbol>
+
     <symbol id="i-chev" viewBox="0 0 8 14"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M1.5 1.5 6.5 7l-5 5.5"/></symbol>
     <symbol id="i-down" viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 4.25 6 8.25l4-4"/></symbol>
     <symbol id="i-prev" viewBox="0 0 36 36"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20.5 11.5 14 18l6.5 6.5"/></symbol>
@@ -132,6 +133,7 @@
       </div>
       <ul class="gnav__links" id="gnav-links">
         <li><a href="#serveis">Serveis</a></li>
+        <li><a href="#que-et-passa">Què et passa?</a></li>
         <li><a href="#treballs">Treballs</a></li>
         <li><a href="#nosaltres">Nosaltres</a></li>
         <li><a href="#preguntes">Preguntes</a></li>
@@ -139,7 +141,7 @@
       </ul>
       <div class="gnav__tools">
         <ul class="idiomas" role="list" aria-label="Idioma"><li><span lang="ca" aria-current="true">Català</span></li><li><a href="/" hreflang="es" lang="es" data-idioma>Castellano</a></li></ul>
-        <a class="gnav__icon gnav__icon--llama" href="tel:696192616" aria-label="Truca’ns al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="gnav__llama">Truca’ns</span></a>
+        <a class="gnav__icon gnav__icon--llama" href="tel:696192616" aria-label="Truca’ns al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="gnav__llama">Truca’ns</span><span class="gnav__numero">696 19 26 16</span></a>
         <a class="gnav__icon" href="https://wa.me/34696192616?text=Hola%2C%20Instal%C2%B7lacions%20Karim%20i%20Omar.%20M%E2%80%99agradaria%20demanar%20informaci%C3%B3." target="_blank" rel="noopener" aria-label="Escriu-nos per WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
         <button class="gnav__burger" id="burger" type="button" aria-label="Obre el menú" aria-expanded="false" aria-controls="gnav-links"><span></span><span></span></button>
       </div>
@@ -155,8 +157,9 @@
       <div class="lnav__menu">
         <ul class="idiomas" role="list" aria-label="Idioma"><li><span lang="ca" aria-current="true">Català</span></li><li><a href="/" hreflang="es" lang="es" data-idioma>Castellano</a></li></ul>
         <a class="lnav__link lnav__link--desk" href="#serveis">Serveis</a>
+        <a class="lnav__link lnav__link--desk" href="#que-et-passa">Què et passa?</a>
         <button class="lnav__toggle" id="lnav-toggle" type="button" aria-expanded="false" aria-controls="lnav-drop">Serveis<svg class="lnav__caret" aria-hidden="true"><use href="#i-down" /></svg></button>
-        <a class="lnav__icon" href="tel:696192616" aria-label="Truca’ns al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg></a>
+        <a class="lnav__icon lnav__icon--llama" href="tel:696192616" aria-label="Truca’ns al 696 19 26 16"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="lnav__numero">696 19 26 16</span></a>
         <a class="lnav__icon" href="https://wa.me/34696192616?text=Hola%2C%20Instal%C2%B7lacions%20Karim%20i%20Omar.%20M%E2%80%99agradaria%20demanar%20informaci%C3%B3." target="_blank" rel="noopener" aria-label="Escriu-nos per WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
         <a class="btn btn--sm" href="#contacte"><span class="lnav__long-btn">Demana pressupost</span><span class="lnav__short">Pressupost</span></a>
       </div>
@@ -168,6 +171,7 @@
         <li><a href="#fontaneria">Fontaneria</a></li>
         <li><a href="#solar">Energia solar</a></li>
         <li><a href="#reformes">Reformes de bany i cuina</a></li>
+        <li><a href="#que-et-passa">Què et passa?</a></li>
       </ul>
       <div class="wrap"><ul class="idiomas" role="list" aria-label="Idioma"><li><span lang="ca" aria-current="true">Català</span></li><li><a href="/" hreflang="es" lang="es" data-idioma>Castellano</a></li></ul></div>
     </div>
@@ -181,7 +185,7 @@
           <source media="(max-width: 1068px) and (orientation: portrait)" type="image/avif" srcset="/img/portada/karim-escalera-v-800.avif 800w, /img/portada/karim-escalera-v-1200.avif 1200w, /img/portada/karim-escalera-v-1700.avif 1700w" sizes="100vw" />
           <source media="(max-width: 1068px) and (orientation: portrait)" type="image/webp" srcset="/img/portada/karim-escalera-v-800.webp 800w, /img/portada/karim-escalera-v-1200.webp 1200w, /img/portada/karim-escalera-v-1700.webp 1700w" sizes="100vw" />
           <source type="image/avif" srcset="/img/portada/karim-escalera-a-1400.avif 1400w, /img/portada/karim-escalera-a-2000.avif 2000w, /img/portada/karim-escalera-a-3024.avif 3024w" sizes="100vw" />
-          <img class="hero__img" src="/img/portada/karim-escalera-a-2000.webp" srcset="/img/portada/karim-escalera-a-1400.webp 1400w, /img/portada/karim-escalera-a-2000.webp 2000w, /img/portada/karim-escalera-a-3024.webp 3024w" sizes="100vw" width="3024" height="2076" alt="El Karim, dalt d’una escala, connecta la unitat exterior d’un aire condicionat" fetchpriority="high" decoding="async" />
+          <img class="hero__img" src="/img/portada/karim-escalera-a-2000.webp" srcset="/img/portada/karim-escalera-a-1400.webp 1400w, /img/portada/karim-escalera-a-2000.webp 2000w, /img/portada/karim-escalera-a-3024.webp 3024w" sizes="100vw" width="3024" height="2076" alt="Karim, dalt d’una escala, connecta la unitat exterior d’un aire condicionat" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
@@ -218,7 +222,7 @@
           </li>
           <li class="hl__item" aria-label="3 de 5">
             <figure class="hl__card">
-              <img src="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="El Karim muntant la canonada d’una unitat exterior d’aire condicionat" loading="lazy" fetchpriority="low" decoding="async" />
+              <img src="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="1350" height="1800" alt="Karim muntant la canonada d’una unitat exterior d’aire condicionat" loading="lazy" fetchpriority="low" decoding="async" />
               <figcaption class="hl__caption"><strong>Climatització i calefacció.</strong> Aire condicionat, instal·lació i manteniment. Calderes, calefacció i radiadors.</figcaption>
             </figure>
           </li>
@@ -264,6 +268,107 @@
       </div>
     </section>
 
+    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
+    <section class="section section--alt pasa" id="que-et-passa" data-sec="pasa" aria-labelledby="pasa-title">
+      <div class="wrap">
+        <h2 class="t-chapter" id="pasa-title">Què et passa?</h2>
+        <p class="lead">Toca el teu problema i et diem què has de fer.</p>
+        <ul class="pasa__lista" role="list" data-fab-hide>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-salta" class="pasa__fila" aria-expanded="false" aria-controls="pasa-salta-r"><span>Em salta la llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-salta-r" role="region" aria-labelledby="pasa-salta">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Un aparell amb una fuita, o massa aparells engegats alhora. El quadre talla la llum per protegir-te.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Desendolla l’últim aparell que has engegat, amb les mans eixutes. Si torna a saltar, no insisteixis: deixa la llum tallada.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris el quadre ni aguantis la palanca perquè no salti.</p></div>
+                </div>
+                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20em%20salta%20la%20llum%20a%20casa.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-noluz" class="pasa__fila" aria-expanded="false" aria-controls="pasa-noluz-r"><span>No tinc llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-noluz-r" role="region" aria-labelledby="pasa-noluz">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Un tall de llum al carrer, o alguna cosa que ha saltat al teu quadre. Si els veïns tampoc no tenen llum, és del carrer.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Si és del carrer, avisa la teva distribuïdora: el seu telèfon d’avaries és a la factura. Apaga la planxa, el forn i la vitroceràmica, per si torna la llum.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris el quadre ni toquis els cables o el comptador.</p></div>
+                </div>
+                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20m%E2%80%99he%20quedat%20sense%20llum%20a%20casa.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-grifo" class="pasa__fila" aria-expanded="false" aria-controls="pasa-grifo-r"><span>Una aixeta perd aigua</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-grifo-r" role="region" aria-labelledby="pasa-grifo">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Gairebé sempre és una junta o un cartutx gastat. Si es mulla dins del moble, pot ser un latiguillo.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Tanca la clau que hi ha sota l’aigüera. Si no pots, tanca la clau de pas de la casa i posa-hi un poval.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No forcis la clau si està dura. No toquis endolls ni aparells mullats.</p></div>
+                </div>
+                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20tinc%20una%20aixeta%20que%20perd%20aigua.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-caliente" class="pasa__fila" aria-expanded="false" aria-controls="pasa-caliente-r"><span>No surt aigua calenta</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-caliente-r" role="region" aria-labelledby="pasa-caliente">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>L’escalfador o la caldera, que està apagat, sense pressió o amb una peça gastada. Si només falla en una aixeta, el problema és en aquella aixeta.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Prova una altra aixeta per saber si falla a tota la casa. Si la pantalla mostra un error, fes-ne una foto i envia’ns-la.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris l’aparell ni toquis la part del gas.</p></div>
+                </div>
+                <p class="pasa__peligro">Fa olor de gas? No encenguis res ni toquis interruptors. Obre les finestres, surt de casa i truca al <a href="tel:112">112</a>.</p>
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20no%20em%20surt%20aigua%20calenta.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-aire" class="pasa__fila" aria-expanded="false" aria-controls="pasa-aire-r"><span>L’aire no refreda</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-aire-r" role="region" aria-labelledby="pasa-aire">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Gairebé sempre són els filtres bruts o la unitat de fora tapada. Si no, li pot faltar gas, i això ho ha de mirar un professional.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Mira que el comandament estigui en fred. Apaga l’aparell i renta els filtres amb aigua: torna’ls a posar quan estiguin secs.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No t’enfilis a mirar la unitat de fora ni l’obris.</p></div>
+                </div>
+
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20l%E2%80%99aire%20condicionat%20no%20em%20refreda.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-ahorro" class="pasa__fila" aria-expanded="false" aria-controls="pasa-ahorro-r"><span>Vull gastar menys llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-ahorro-r" role="region" aria-labelledby="pasa-ahorro">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>Què sol ser</h4><p>El que més gasta sol ser l’aire, la calefacció i l’aigua calenta. Amb plaques, part d’aquesta llum la poses tu.</p></div>
+                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Posa l’aire a 24 o 25 graus a l’estiu i la calefacció a 20 o 21 a l’hivern. Tingues a mà una factura: amb la factura et diem què s’hi pot fer.</p></div>
+                  <div class="pasa__dato"><h4>Què no has de fer</h4><p>No compris plaques ni bateries abans que algú miri la teva teulada i la teva factura.</p></div>
+                </div>
+
+                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20vull%20gastar%20menys%20llum%20a%20casa.%20Qu%C3%A8%20em%20recomaneu%3F" target="_blank" rel="noopener">WhatsApp</a></div>
+              </div>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+    </section>
+
     <!-- CLIMATIZACIÓN: el split en 3D avanza con el scroll (fotogramas en un canvas; la web no lleva 3D) -->
     <section class="scrub despiece" id="climatitzacio" data-sec="climatizacion" aria-labelledby="clima-title" data-despiece="clima">
       <div class="scrub__track">
@@ -281,7 +386,7 @@
           <ol class="despiece__textos" role="list" aria-label="Peces d’un split, en l’ordre en què es munten">
             <li class="despiece__texto" data-pieza="turbina"><img class="despiece__foto" src="/img/3d/clima-2/m/s_turbina.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Turbina</strong> <span class="despiece__frase">Mou l’aire per tot l’split.</span></li>
             <li class="despiece__texto" data-pieza="motor"><img class="despiece__foto" src="/img/3d/clima-2/m/s_motor.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Motor</strong> <span class="despiece__frase">Fa girar la turbina.</span></li>
-            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="/img/3d/clima-2/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Bescanviador de calor</strong> <span class="despiece__frase">Refreda o escalfa l’aire que hi passa.</span></li>
+            <li class="despiece__texto" data-pieza="bateria"><img class="despiece__foto" src="/img/3d/clima-2/m/s_bateria.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Bateria</strong> <span class="despiece__frase">Refreda o escalfa l’aire que hi passa.</span></li>
             <li class="despiece__texto" data-pieza="bandeja"><img class="despiece__foto" src="/img/3d/clima-2/m/s_bandeja.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Safata de condensats</strong> <span class="despiece__frase">Recull l’aigua i la porta al desguàs.</span></li>
             <li class="despiece__texto" data-pieza="placa"><img class="despiece__foto" src="/img/3d/clima-2/m/s_placa.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Placa electrònica</strong> <span class="despiece__frase">Rep les ordres i ho controla tot.</span></li>
             <li class="despiece__texto" data-pieza="lamas"><img class="despiece__foto" src="/img/3d/clima-2/m/p_lamas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Lamel·les</strong> <span class="despiece__frase">Dirigeixen l’aire cap on vulguis.</span></li>
@@ -413,14 +518,14 @@
           <div class="scrub__copy" data-stagger>
             <h2 class="scrub__title" id="font-title"><span class="eyebrow fx">Fontaneria<span class="visually-hidden">.</span></span> <span class="scrub__line fx">Aigua calenta,</span> <span class="scrub__line fx">quan la necessites.</span></h2>
           </div>
-          <img class="despiece__fija despiece__fija--grifo" src="/img/3d/grifo-1/montado.webp" width="760" height="1435" alt="Aixeta monocomandament muntada, amb els tubs flexibles i les dues claus d’escaire" loading="lazy" decoding="async" />
+          <img class="despiece__fija despiece__fija--grifo" src="/img/3d/grifo-1/montado.webp" width="760" height="1435" alt="Aixeta monocomandament muntada, amb els latiguillos i les dues claus d’escaire" loading="lazy" decoding="async" />
           <div class="despiece__piezas" aria-hidden="true"></div>
           <canvas class="despiece__aire" aria-hidden="true"></canvas>
           <svg class="despiece__lineas" aria-hidden="true" focusable="false"></svg>
           <ol class="despiece__textos" role="list" aria-label="Peces d’una aixeta monocomandament, en l’ordre en què es munten">
             <li class="despiece__texto" data-pieza="cuerpo"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_cuerpo.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cos</strong> <span class="despiece__frase">De llautó cromat. Ho aguanta tot.</span></li>
             <li class="despiece__texto" data-pieza="juntas"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_juntas.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Juntes i fixació</strong> <span class="despiece__frase">La subjecten i eviten que s’escapi aigua.</span></li>
-            <li class="despiece__texto" data-pieza="latiguillos"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_latiguillos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Tubs flexibles</strong> <span class="despiece__frase">Porten l’aigua freda i la calenta.</span></li>
+            <li class="despiece__texto" data-pieza="latiguillos"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_latiguillos.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Latiguillos</strong> <span class="despiece__frase">Porten l’aigua freda i la calenta.</span></li>
             <li class="despiece__texto" data-pieza="llaves"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_llaves.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Claus d’escaire</strong> <span class="despiece__frase">Tanquen l’aigua només d’aquesta aixeta.</span></li>
             <li class="despiece__texto" data-pieza="cartucho"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_cartucho.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Cartutx ceràmic</strong> <span class="despiece__frase">Obre, tanca i barreja l’aigua.</span></li>
             <li class="despiece__texto" data-pieza="maneta"><img class="despiece__foto" src="/img/3d/grifo-1/m/s_maneta.webp" alt="" loading="lazy" decoding="async" /><strong class="despiece__nombre">Maneta</strong> <span class="despiece__frase">Regula el cabal i la temperatura.</span></li>
@@ -526,13 +631,13 @@
           <ul class="tiles__track" data-scroller tabindex="0" role="list" aria-label="Treballs d’energia solar">
             <li class="tile">
               <figure>
-                <div class="tile__media"><img src="/img/trabajos/inversor-solar-conexion-m.webp" srcset="/img/trabajos/inversor-solar-conexion-m.webp 760w, /img/trabajos/inversor-solar-conexion-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="L’Omar connectant el cablatge d’un inversor solar muntat a la paret, vist de prop" loading="lazy" decoding="async" /></div>
+                <div class="tile__media"><img src="/img/trabajos/inversor-solar-conexion-m.webp" srcset="/img/trabajos/inversor-solar-conexion-m.webp 760w, /img/trabajos/inversor-solar-conexion-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Omar connectant el cablatge d’un inversor solar muntat a la paret, vist de prop" loading="lazy" decoding="async" /></div>
                 <figcaption class="tile__cap"><strong>Instal·lació d’inversor solar.</strong> Muntat a la paret i connectat.</figcaption>
               </figure>
             </li>
             <li class="tile tile--wide">
               <figure>
-                <div class="tile__media"><img src="/img/trabajos/inversor-solar-cableado-m.webp" srcset="/img/trabajos/inversor-solar-cableado-m.webp 760w, /img/trabajos/inversor-solar-cableado-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="760" height="570" alt="L’Omar connectant els cables de les plaques a la part de sota d’un inversor solar, al costat de l’interruptor" loading="lazy" decoding="async" /></div>
+                <div class="tile__media"><img src="/img/trabajos/inversor-solar-cableado-m.webp" srcset="/img/trabajos/inversor-solar-cableado-m.webp 760w, /img/trabajos/inversor-solar-cableado-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="760" height="570" alt="Omar connectant els cables de les plaques a la part de sota d’un inversor solar, al costat de l’interruptor" loading="lazy" decoding="async" /></div>
                 <figcaption class="tile__cap"><strong>Cablatge de l’inversor.</strong> Els cables de les plaques, per sota.</figcaption>
               </figure>
             </li>
@@ -595,107 +700,6 @@
       </div>
     </section>
 
-    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
-    <section class="section section--alt pasa" id="que-et-passa" data-sec="pasa" aria-labelledby="pasa-title">
-      <div class="wrap">
-        <h2 class="t-chapter" id="pasa-title">Què et passa?</h2>
-        <p class="lead">Toca el teu problema i et diem què has de fer.</p>
-        <ul class="pasa__lista" role="list" data-fab-hide>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-salta" class="pasa__fila" aria-expanded="false" aria-controls="pasa-salta-r"><span>Em salta la llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-salta-r" role="region" aria-labelledby="pasa-salta">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Un aparell amb una fuita, o massa aparells engegats alhora. El quadre talla la llum per protegir-te.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Desendolla l’últim aparell que has engegat, amb les mans eixutes. Si torna a saltar, no insisteixis: deixa la llum tallada.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris el quadre ni aguantis la palanca perquè no salti.</p></div>
-                </div>
-                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20em%20salta%20la%20llum%20a%20casa.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-noluz" class="pasa__fila" aria-expanded="false" aria-controls="pasa-noluz-r"><span>No tinc llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-noluz-r" role="region" aria-labelledby="pasa-noluz">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Un tall de llum al carrer, o alguna cosa que ha saltat al teu quadre. Si els veïns tampoc no tenen llum, és del carrer.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Si és del carrer, avisa la teva distribuïdora: el seu telèfon d’avaries és a la factura. Apaga la planxa, el forn i la vitroceràmica, per si torna la llum.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris el quadre ni toquis els cables o el comptador.</p></div>
-                </div>
-                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20m%E2%80%99he%20quedat%20sense%20llum%20a%20casa.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-grifo" class="pasa__fila" aria-expanded="false" aria-controls="pasa-grifo-r"><span>Una aixeta perd aigua</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-grifo-r" role="region" aria-labelledby="pasa-grifo">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Gairebé sempre és una junta o un cartutx gastat. Si es mulla dins del moble, pot ser un tub flexible.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Tanca la clau que hi ha sota l’aigüera. Si no pots, tanca la clau de pas de la casa i posa-hi un poal.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No forcis la clau si està dura. No toquis endolls ni aparells mullats.</p></div>
-                </div>
-                <p class="pasa__peligro">Fa olor de cremat, hi ha espurnes o hi ha aigua a prop de l’electricitat? Allunya-te’n i truca’ns. Si hi ha perill, truca al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20tinc%20una%20aixeta%20que%20perd%20aigua.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-caliente" class="pasa__fila" aria-expanded="false" aria-controls="pasa-caliente-r"><span>No surt aigua calenta</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-caliente-r" role="region" aria-labelledby="pasa-caliente">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>L’escalfador o la caldera, que està apagat, sense pressió o amb una peça gastada. Si només falla en una aixeta, el problema és en aquella aixeta.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Prova una altra aixeta per saber si falla a tota la casa. Si la pantalla mostra un error, fes-ne una foto i envia’ns-la.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No obris l’aparell ni toquis la part del gas.</p></div>
-                </div>
-                <p class="pasa__peligro">Fa olor de gas? No encenguis res ni toquis interruptors. Obre les finestres, surt de casa i truca al <a href="tel:112">112</a>.</p>
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20no%20em%20surt%20aigua%20calenta.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-aire" class="pasa__fila" aria-expanded="false" aria-controls="pasa-aire-r"><span>L’aire no refreda</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-aire-r" role="region" aria-labelledby="pasa-aire">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>Gairebé sempre són els filtres bruts o la unitat de fora tapada. Si no, li pot faltar gas, i això ho ha de mirar un professional.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Mira que el comandament estigui en fred. Apaga l’aparell i renta els filtres amb aigua: torna’ls a posar quan estiguin secs.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de tocar</h4><p>No t’enfilis a mirar la unitat de fora ni l’obris.</p></div>
-                </div>
-
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20l%E2%80%99aire%20condicionat%20no%20em%20refreda.%20Em%20podeu%20ajudar%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-ahorro" class="pasa__fila" aria-expanded="false" aria-controls="pasa-ahorro-r"><span>Vull gastar menys llum</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-ahorro-r" role="region" aria-labelledby="pasa-ahorro">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>Què sol ser</h4><p>El que més gasta sol ser l’aire, la calefacció i l’aigua calenta. Amb plaques, part d’aquesta llum la poses tu.</p></div>
-                  <div class="pasa__dato"><h4>Què has de fer</h4><p>Posa l’aire a 24 o 25 graus a l’estiu i la calefacció a 20 o 21 a l’hivern. Tingues a mà una factura: amb la factura et diem què s’hi pot fer.</p></div>
-                  <div class="pasa__dato"><h4>Què no has de fer</h4><p>No compris plaques ni bateries abans que algú miri la teva teulada i la teva factura.</p></div>
-                </div>
-
-                <div class="pasa__salidas"><a class="btn" href="tel:696192616">Truca’ns</a><a class="btn" href="https://wa.me/34696192616?text=Hola%2C%20vull%20gastar%20menys%20llum%20a%20casa.%20Qu%C3%A8%20em%20recomaneu%3F" target="_blank" rel="noopener">WhatsApp</a></div>
-              </div>
-            </div>
-          </li>
-
-        </ul>
-      </div>
-    </section>
-
     <!-- REFORMAS DE BAÑO Y COCINA -->
     <section class="section xblock" id="reformes" data-sec="reformas" aria-labelledby="reformas-title">
       <div class="wrap lockup" data-stagger>
@@ -722,6 +726,41 @@
 
           <li class="tile work">
             <figure>
+              <a class="tile__media work__open" href="/img/trabajos/bano-mueble-gris-roca-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/bano-mueble-gris-roca-m.webp" srcset="/img/trabajos/bano-mueble-gris-roca-m.webp 760w, /img/trabajos/bano-mueble-gris-roca-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Bany amb moble de lavabo gris fosc Roca, mirall amb llum i tovalloler" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap"><strong>Reforma de bany</strong>, moble Roca</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp" srcset="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp 760w, /img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instal·lador dalt d’una escala col·locant una unitat exterior d’aire condicionat Mitsubishi en una paret" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Instal·lació d’<strong>aire condicionat</strong></figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/descalcificador-bwt-filtros-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/descalcificador-bwt-filtros-m.webp" srcset="/img/trabajos/descalcificador-bwt-filtros-m.webp 760w, /img/trabajos/descalcificador-bwt-filtros-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Descalcificador BWT blanc amb filtres d’aigua i canonades muntades a la paret" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap"><strong>Descalcificador</strong> BWT amb filtres</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/caldera-baxi-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/caldera-baxi-m.webp" srcset="/img/trabajos/caldera-baxi-m.webp 760w, /img/trabajos/caldera-baxi-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Caldera Baxi instal·lada sobre una base de maons, amb les seves canonades" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Instal·lació de <strong>caldera</strong> Baxi</figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
+              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instal·lador aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi" loading="lazy" decoding="async" /></a>
+              <figcaption class="tile__cap">Muntatge d’<strong>aire condicionat</strong></figcaption>
+            </figure>
+          </li>
+
+          <li class="tile work">
+            <figure>
               <a class="tile__media work__open" href="/img/trabajos/cuadro-electrico-terminado-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/cuadro-electrico-terminado-m.webp" srcset="/img/trabajos/cuadro-electrico-terminado-m.webp 760w, /img/trabajos/cuadro-electrico-terminado-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Quadre elèctric encastat a la paret, acabat i amb els interruptors etiquetats" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Quadre elèctric</strong> acabat</figcaption>
             </figure>
@@ -743,34 +782,6 @@
 
           <li class="tile work">
             <figure>
-              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp" srcset="/img/trabajos/aire-acondicionado-mitsubishi-escalera-m.webp 760w, /img/trabajos/aire-acondicionado-mitsubishi-escalera-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instal·lador dalt d’una escala col·locant una unitat exterior d’aire condicionat Mitsubishi en una paret" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Instal·lació d’<strong>aire condicionat</strong></figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/aire-acondicionado-vacio-tuberia-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" srcset="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp 760w, /img/trabajos/aire-acondicionado-vacio-tuberia-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Instal·lador aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Muntatge d’<strong>aire condicionat</strong></figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/descalcificador-bwt-filtros-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/descalcificador-bwt-filtros-m.webp" srcset="/img/trabajos/descalcificador-bwt-filtros-m.webp 760w, /img/trabajos/descalcificador-bwt-filtros-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Descalcificador BWT blanc amb filtres d’aigua i canonades muntades a la paret" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Descalcificador</strong> BWT amb filtres</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/caldera-baxi-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/caldera-baxi-m.webp" srcset="/img/trabajos/caldera-baxi-m.webp 760w, /img/trabajos/caldera-baxi-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Caldera Baxi instal·lada sobre una base de maons, amb les seves canonades" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap">Instal·lació de <strong>caldera</strong> Baxi</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
               <a class="tile__media work__open" href="/img/trabajos/columna-ducha-termostatica-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/columna-ducha-termostatica-m.webp" srcset="/img/trabajos/columna-ducha-termostatica-m.webp 760w, /img/trabajos/columna-ducha-termostatica-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Columna de dutxa termostàtica amb dutxa de telèfon, en una paret de rajoles grises i beix" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Columna de dutxa</strong> termostàtica</figcaption>
             </figure>
@@ -780,20 +791,6 @@
             <figure>
               <a class="tile__media work__open" href="/img/trabajos/bano-lavabo-doble-espejos-redondos-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp" srcset="/img/trabajos/bano-lavabo-doble-espejos-redondos-m.webp 760w, /img/trabajos/bano-lavabo-doble-espejos-redondos-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Bany amb lavabo doble blanc i dos miralls rodons" loading="lazy" decoding="async" /></a>
               <figcaption class="tile__cap"><strong>Reforma de bany</strong>, lavabo doble</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/bano-mueble-gris-roca-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/bano-mueble-gris-roca-m.webp" srcset="/img/trabajos/bano-mueble-gris-roca-m.webp 760w, /img/trabajos/bano-mueble-gris-roca-g.webp 1350w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 44vw, 380px" width="760" height="1013" alt="Bany amb moble de lavabo gris fosc Roca, mirall amb llum i tovalloler" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Reforma de bany</strong>, moble Roca</figcaption>
-            </figure>
-          </li>
-
-          <li class="tile work tile--wide">
-            <figure>
-              <a class="tile__media work__open" href="/img/trabajos/cocina-reforma-g.webp"><span class="visually-hidden">Amplia la foto. </span><img src="/img/trabajos/cocina-reforma-m.webp" srcset="/img/trabajos/cocina-reforma-m.webp 760w, /img/trabajos/cocina-reforma-g.webp 1800w" sizes="(max-width: 734px) 80vw, (max-width: 1068px) 78vw, 723px" width="760" height="570" alt="Cuina amb mobles clars i rajoles d’efecte marbre" loading="lazy" decoding="async" /></a>
-              <figcaption class="tile__cap"><strong>Reforma de cuina</strong></figcaption>
             </figure>
           </li>
 
@@ -839,61 +836,25 @@
           <div class="about__media">
 
             <figure class="about__person">
-              <img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" width="760" height="1013" alt="El Karim aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi" loading="lazy" decoding="async" />
+              <img src="/img/trabajos/aire-acondicionado-vacio-tuberia-m.webp" width="760" height="1013" alt="Karim aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi" loading="lazy" decoding="async" />
               <figcaption class="about__name">Karim</figcaption>
             </figure>
 
             <figure class="about__person">
-              <img src="/img/trabajos/omar-inversor-solar-m.webp" width="760" height="1013" alt="L’Omar connectant el cablatge d’un inversor solar muntat a la paret" loading="lazy" decoding="async" />
+              <img src="/img/trabajos/omar-inversor-solar-m.webp" width="760" height="1013" alt="Omar connectant el cablatge d’un inversor solar muntat a la paret" loading="lazy" decoding="async" />
               <figcaption class="about__name">Omar</figcaption>
             </figure>
 
           </div>
           <div class="about__body" data-stagger>
             <h2 class="about__title" id="about-title"><span class="eyebrow fx">Empresa familiar a Ulldecona<span class="visually-hidden">.</span></span> <span class="about__headline fx">Nosaltres.</span></h2>
-            <p class="lead about__text fx">Som el <strong>Karim</strong>, amb més de 26 anys d’ofici, i l’<strong>Omar</strong>, el seu fill, que s’ha format en Electricitat i treballa amb ell. Fem instal·lacions i reparacions d’electricitat, fontaneria i climatització, i parles sempre <strong>directament amb el professional</strong> que fa la feina.</p>
+            <p class="lead about__text fx">Som <strong>Karim</strong>, amb més de 26 anys d’ofici, i <strong>Omar</strong>, el seu fill, que s’ha format en Electricitat i treballa amb ell. Fem instal·lacions i reparacions d’electricitat, fontaneria i climatització, i parles sempre <strong>directament amb el professional</strong> que fa la feina.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RESEÑAS Y SUGERENCIAS: las publicadas salen de resenas.js, siempre con permiso, y no se traducen. Se envían por WhatsApp o correo; la web no guarda nada -->
-    <section class="section opina" id="ressenyes" data-sec="resenas" aria-labelledby="opina-title" data-opiniones>
-      <div class="wrap--wide">
-        <div class="sec-head" data-stagger>
-          <h2 class="sec-head__title fx" id="opina-title">Ressenyes.</h2>
-
-        </div>
-        <ul class="opina__lista" role="list" hidden></ul>
-        <div class="opina__marco" data-fab-hide>
-          <form class="opina__form" novalidate data-fab-avoid>
-            <p class="opina__vacio">Encara no n’hi ha cap. Fas tu la primera?</p>
-            <fieldset class="estrellas"><legend class="visually-hidden">Quantes estrelles ens poses?</legend><input type="radio" name="estrellas" id="e1" value="1" class="visually-hidden" /><label for="e1"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">1 de 5</span></label><input type="radio" name="estrellas" id="e2" value="2" class="visually-hidden" /><label for="e2"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">2 de 5</span></label><input type="radio" name="estrellas" id="e3" value="3" class="visually-hidden" /><label for="e3"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">3 de 5</span></label><input type="radio" name="estrellas" id="e4" value="4" class="visually-hidden" /><label for="e4"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">4 de 5</span></label><input type="radio" name="estrellas" id="e5" value="5" class="visually-hidden" /><label for="e5"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">5 de 5</span></label></fieldset>
-            <p class="opina__voto" aria-live="polite">Toca les estrelles per començar.</p>
-            <div class="opina__campos" hidden>
-              <div class="opina__dos">
-                <div class="campo"><label for="o-nombre">El teu nom de pila</label><input id="o-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="40" required /></div>
-                <div class="campo"><label for="o-pueblo">El teu poble</label><input id="o-pueblo" name="pueblo" type="text" autocomplete="address-level2" maxlength="40" required /></div>
-              </div>
-              <div class="campo"><label for="o-trabajo">Quina feina et vam fer?</label><input id="o-trabajo" name="trabajo" type="text" maxlength="80" required /></div>
-              <div class="campo"><label for="o-texto">Com va anar?</label><textarea id="o-texto" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <label class="opina__permiso"><input type="checkbox" name="permiso" value="si" /><span>La podeu publicar al web amb el meu nom de pila i el meu poble. Si no ho marques, només la llegirem nosaltres.</span></label>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">Envia per WhatsApp</button><button type="submit" class="link opina__correo" name="via" value="correo">Envia per correu</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-              <p class="opina__nota">Fem servir el que escriguis només per a això. Ens pots demanar que la traguem quan vulguis. Més informació a la <a href="/ca/privacitat" target="_blank" rel="noopener">política de privacitat</a>.</p>
-            </div>
-          </form>
-          <details class="opina__otra">
-            <summary><span class="link">Què milloraries?</span></summary>
-            <form class="opina__mejora" novalidate data-fab-avoid>
-            <div class="campo"><label for="o-mejora">El teu suggeriment</label><textarea id="o-mejora" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">Envia per WhatsApp</button><button type="submit" class="link opina__correo" name="via" value="correo">Envia per correu</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-          </form>
-          </details>
-        </div>
-      </div>
-    </section>
+    <!-- RESEÑAS: solo existe si hay alguna publicada en resenas.js, siempre con permiso; no se traducen. Para escribir una sin que haya ninguna está la página /resena -->
 
     <!-- CONTACTO (parte clara) -->
     <section class="section contact" id="contacte" data-sec="contacto" aria-labelledby="contact-title">
@@ -1000,7 +961,6 @@
             <li><a href="#treballs">Treballs fets</a></li>
             <li><a href="#per-que">Per què amb nosaltres</a></li>
             <li><a href="#nosaltres">Nosaltres</a></li>
-            <li><a href="#ressenyes">Ressenyes</a></li>
             <li><a href="#que-et-passa">Què et passa?</a></li>
             <li><a href="#preguntes">Preguntes freqüents</a></li>
           </ul>
@@ -1021,6 +981,7 @@
         <ul class="foot__legal" role="list">
           <li><a href="/ca/avis-legal">Avís legal</a></li>
           <li><a href="/ca/privacitat">Privacitat</a></li>
+          <li><a href="/ca/suggeriments">Suggeriments</a></li>
         </ul>
       </div>
     </div>
@@ -1038,23 +999,26 @@
       <form class="form" id="form" novalidate>
         <div class="field">
           <label for="f-nombre">Nom</label>
-          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="f-nombre-e" required />
+          <p class="field__error" id="f-nombre-e" hidden></p>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="f-tel">Telèfon</label>
-            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" required />
+            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" aria-describedby="f-tel-e" required />
+            <p class="field__error" id="f-tel-e" hidden></p>
           </div>
           <div class="field">
             <label for="f-email">Correu electrònic</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="f-email-e" />
+            <p class="field__error" id="f-email-e" hidden></p>
           </div>
         </div>
         <div class="field">
           <label for="f-servicio">Servei</label>
-          <select id="f-servicio" name="servicio">
+          <span class="field__elige"><select id="f-servicio" name="servicio">
             <option value="">Tria una opció</option><option>Electricitat</option><option>Fontaneria</option><option>Climatització i calefacció</option><option>Energia solar</option><option>Reformes de bany i cuina</option><option>Un altre</option>
-          </select>
+          </select><svg aria-hidden="true"><use href="#i-down" /></svg></span>
         </div>
         <div class="field">
           <label for="f-msg">Missatge</label>
@@ -1064,22 +1028,28 @@
           <p>Responsable: Karim Elhadri Chaibi. Fem servir les teves dades només per respondre la teva sol·licitud i fer-te el pressupost.</p>
           <p>Hi pots accedir, les pots corregir o esborrar, entre altres drets, escrivint a karimelhadri75@gmail.com.</p>
         </div>
-        <label class="check">
-          <input type="checkbox" name="privacidad" required />
-          <span>He llegit la <a href="/ca/privacitat" target="_blank" rel="noopener">política de privacitat</a>.</span>
-        </label>
-        <button type="submit" class="btn">Envia la sol·licitud</button>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="f-privacidad" name="privacidad" aria-describedby="f-privacidad-e" required />
+            <span>He llegit la <a href="/ca/privacitat" target="_blank" rel="noopener">política de privacitat</a>.</span>
+          </label>
+          <p class="field__error" id="f-privacidad-e" hidden></p>
+        </div>
+        <p class="form__como">S’obrirà WhatsApp amb tot ja escrit. Només has de tocar enviar.</p>
+        <div class="form__envia">
+          <button type="submit" class="btn" name="via" value="whatsapp">Envia per WhatsApp</button>
+          <button type="submit" class="link form__correo" name="via" value="correo">Envia per correu</button>
+        </div>
         <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </dialog>
 
-  <script type="application/json" id="textos">{"whatsapp":"34696192616","correo":"karimelhadri75@gmail.com","formspree":"","menu":{"abrir":"Obre el menú","cerrar":"Tanca el menú"},"galeria":{"pausar":"Pausa","reproducir":"Reprodueix"},"foto":{"grande":"Foto ampliada","cerrar":"Tanca","anterior":"Foto anterior","siguiente":"Foto següent"},"formulario":{"falta":"Revisa els camps obligatoris.","enviando":"S’està enviant…","gracias":"Gràcies! Et respondrem ben aviat.","error":"No s’ha pogut enviar. Truca’ns o escriu-nos per WhatsApp.","abriendoCorreo":"S’està obrint la teva aplicació de correu…","abriendoWhatsapp":"S’està obrint WhatsApp amb el teu missatge…","asunto":"Sol·licitud de pressupost","saludo":"Hola, vull demanar pressupost.","nombre":"Nom","telefono":"Telèfon","correo":"Correu electrònic","servicio":"Servei"},"resenas":{"de5":"{n} de 5 estrelles","votos":["Malament. Explica’ns què va passar.","Regular. Què va fallar?","Bé. Què hi va faltar?","Molt bé. Què et va agradar?","Perfecte! Què et va agradar?"],"falta":"Falta omplir alguna cosa.","faltaVoto":"Toca primer les estrelles.","enviado":"S’ha obert el missatge ja escrit. Només falta que l’enviïs.","asunto":"Ressenya des del web","saludo":"Hola, us deixo una ressenya:","nombre":"Nom","pueblo":"Poble","trabajo":"Feina","permisoSi":"Sí, la podeu publicar al web amb el meu nom de pila i el meu poble.","permisoNo":"No la publiqueu: és només per a vosaltres.","asuntoMejora":"Suggeriment des del web","saludoMejora":"Hola, us faig un suggeriment:"},"secciones":{"inicio":"inicio","servicios":"servicios","pasos":"como-trabajamos","climatizacion":"climatizacion","electricidad":"electricidad","fontaneria":"fontaneria","solar":"solar","casa":"casa","pasa":"que-te-pasa","reformas":"reformas","trabajos":"trabajos","porque":"porque","nosotros":"nosotros","resenas":"resenas","contacto":"contacto","preguntas":"preguntas","pie":"pie"}}</script>
-  <script src="/script.js?v=5bf37aef" defer></script>
+  <script type="application/json" id="textos">{"whatsapp":"34696192616","correo":"karimelhadri75@gmail.com","formspree":"","menu":{"abrir":"Obre el menú","cerrar":"Tanca el menú"},"galeria":{"pausar":"Pausa","reproducir":"Reprodueix"},"foto":{"grande":"Foto ampliada","cerrar":"Tanca","anterior":"Foto anterior","siguiente":"Foto següent"},"formulario":{"faltaNombre":"Escriu el teu nom.","faltaTelefono":"Escriu el teu telèfon, perquè et puguem trucar.","telefonoCorto":"Falten números. Revisa el teu telèfon.","correoMal":"Aquest correu no està complet. Corregeix-lo o deixa’l buit.","faltaPrivacidad":"Marca aquesta casella per poder enviar-ho.","enviando":"S’està enviant…","gracias":"Gràcies! Et respondrem ben aviat.","error":"No s’ha pogut enviar. Truca’ns o escriu-nos per WhatsApp.","abreWhatsapp":"S’ha obert WhatsApp amb el teu missatge ja escrit. Només falta que toquis enviar. Si no s’ha obert, truca’ns al 696 19 26 16.","abreCorreo":"S’ha obert el teu correu amb el missatge ja escrit. Només falta que toquis enviar. Si no s’ha obert, fes servir WhatsApp o truca’ns al 696 19 26 16.","asunto":"Sol·licitud de pressupost","saludo":"Hola, vull demanar pressupost.","nombre":"Nom","telefono":"Telèfon","correo":"Correu electrònic","servicio":"Servei"},"resenas":{"de5":"{n} de 5 estrelles","votos":["Malament. Explica’ns què va passar.","Regular. Què va fallar?","Bé. Què hi va faltar?","Molt bé. Què et va agradar?","Perfecte! Què et va agradar?"],"falta":"Falta omplir alguna cosa.","faltaVoto":"Toca primer les estrelles.","enviado":"S’ha obert el missatge ja escrit. Només falta que l’enviïs.","asunto":"Ressenya des del web","saludo":"Hola, us deixo una ressenya:","nombre":"Nom","pueblo":"Poble","trabajo":"Feina","permisoSi":"Sí, la podeu publicar al web amb el meu nom de pila i el meu poble.","permisoNo":"No la publiqueu: és només per a vosaltres.","asuntoMejora":"Suggeriment des del web","saludoMejora":"Hola, us faig un suggeriment:"},"secciones":{"inicio":"inicio","servicios":"servicios","pasos":"como-trabajamos","pasa":"que-te-pasa","climatizacion":"climatizacion","electricidad":"electricidad","fontaneria":"fontaneria","solar":"solar","casa":"casa","reformas":"reformas","trabajos":"trabajos","porque":"porque","nosotros":"nosotros","resenas":"resenas","contacto":"contacto","preguntas":"preguntas","pie":"pie"}}</script>
+  <script src="/script.js?v=ba5ac4bc" defer></script>
   <script src="/niebla.js?v=8a4508e5" defer></script>
-  <script src="/despiece.js?v=13df9954" defer></script>
+  <script src="/despiece.js?v=7d97cfbe" defer></script>
   <script src="/casa.js?v=8e2da7fe" defer></script>
-  <script src="/cable.js?v=1c88c451" defer></script>
-  <script src="/opiniones.js?v=550c14c9" defer></script>
+  <script src="/cable.js?v=d2b994f5" defer></script>
 </body>
 </html>

@@ -136,9 +136,8 @@
     const topH = gnav.offsetHeight + (ribbon?.offsetHeight || 0);
     root.style.setProperty("--top-h", `${topH}px`);
     M.finHero = hero ? docTop(hero) + hero.offsetHeight : topH;
-    // Ordenador y tableta: la barra local entra al dejar atrás la portada. Móvil: en cuanto se va la barra global,
-    // para que llamar y WhatsApp estén siempre a mano.
-    M.umbralNav = movil.matches ? topH : M.finHero - M.lnavH;
+    // La barra local entra en cuanto se va la barra global, para que el teléfono esté siempre a la vista.
+    M.umbralNav = topH;
     M.claros = $$(".section--light, .section--index, .foot").map((s) => [docTop(s), docTop(s) + s.offsetHeight]);
     M.esconder = $$(movil.matches || innerHeight <= 500 ? "[data-fab-hide]" : '[data-fab-hide="siempre"]').map((el) => [docTop(el), docTop(el) + el.offsetHeight]); // donde taparía algo que se toca; en el móvil, llamar y WhatsApp ya están en la barra
     M.apartar = $$("[data-fab-avoid]").map((el) => [docTop(el), docTop(el) + el.offsetHeight]);
@@ -785,42 +784,55 @@
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   });
 
-  /* ---------- Formulario (Formspree; sin id, abre el correo o WhatsApp) ---------- */
+  /* ---------- Formulario: abre WhatsApp (o el correo) con todo ya escrito. Con Formspree en config.js, el correo se envía solo ---------- */
   const form = $("#form"); const status = $("#form-status");
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    status.className = "form__status"; status.textContent = "";
-    let ok = true;
-    $$("[required]", form).forEach((f) => {
-      const bad = f.type === "checkbox" ? !f.checked : !f.value.trim();
-      f.classList.toggle("is-invalid", bad); f.setAttribute("aria-invalid", String(bad)); if (bad) ok = false;
-    });
-    if (!ok) { status.textContent = T.formulario.falta; status.classList.add("err"); return; }
+  if (form) {
+    const F = T.formulario;
+    // Qué le falta a cada campo, dicho debajo de él. Vacío: está bien
+    const falta = {
+      nombre: (f) => (f.value.trim() ? "" : F.faltaNombre),
+      telefono: (f) => (!f.value.trim() ? F.faltaTelefono : f.value.replace(/\D/g, "").length < 9 ? F.telefonoCorto : ""),
+      email: (f) => (f.validity.valid ? "" : F.correoMal),
+      privacidad: (f) => (f.checked ? "" : F.faltaPrivacidad),
+    };
+    const campos = Object.keys(falta).map((k) => form.elements[k]);
+    const revisar = (f) => {
+      const texto = falta[f.name](f), aviso = $(`#${f.id}-e`);
+      f.classList.toggle("is-invalid", !!texto); f.setAttribute("aria-invalid", String(!!texto));
+      aviso.textContent = texto; aviso.hidden = !texto;
+      return !texto;
+    };
+    // Lo que ya está señalado se corrige sobre la marcha; lo demás no se toca hasta enviar
+    campos.forEach((f) => f.addEventListener(f.type === "checkbox" ? "change" : "input", () => { if (f.classList.contains("is-invalid")) revisar(f); }));
 
-    const data = Object.fromEntries(new FormData(form));
-    if (T.formspree) {
-      const btn = $("button[type=submit]", form), enviar = btn.textContent; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = T.formulario.enviando;
-      try {
-        const r = await fetch(`https://formspree.io/f/${T.formspree}`, {
-          method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(data),
-        });
-        if (!r.ok) throw new Error();
-        form.reset(); status.textContent = T.formulario.gracias; status.classList.add("ok");
-      } catch {
-        status.textContent = T.formulario.error; status.classList.add("err");
-      } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = enviar; }
-    } else {
-      const F = T.formulario, body = `${F.nombre}: ${data.nombre}\n${F.telefono}: ${data.telefono}\n${F.correo}: ${data.email || "-"}\n${F.servicio}: ${data.servicio || "-"}\n\n${data.mensaje || ""}`;
-      if (T.correo) {
-        location.href = `mailto:${T.correo}?subject=${encodeURIComponent(F.asunto)}&body=${encodeURIComponent(body)}`;
-        status.textContent = F.abriendoCorreo;
-      } else {
-        window.open(`https://wa.me/${T.whatsapp}?text=${encodeURIComponent(`${F.saludo}\n\n${body}`)}`, "_blank", "noopener");
-        status.textContent = F.abriendoWhatsapp;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.className = "form__status"; status.textContent = "";
+      const mal = campos.filter((f) => !revisar(f))[0];
+      if (mal) { mal.focus({ preventScroll: true }); mal.closest(".field").scrollIntoView({ block: "center", behavior: reduce.matches ? "auto" : "smooth" }); return; }
+
+      const data = Object.fromEntries(new FormData(form)), correo = e.submitter?.value === "correo";
+      if (correo && T.formspree) {
+        const btn = e.submitter, enviar = btn.textContent; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = F.enviando;
+        try {
+          const r = await fetch(`https://formspree.io/f/${T.formspree}`, {
+            method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(data),
+          });
+          if (!r.ok) throw new Error();
+          form.reset(); status.textContent = F.gracias; status.classList.add("ok");
+        } catch {
+          status.textContent = F.error; status.classList.add("err");
+        } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = enviar; }
+        return;
       }
-      status.classList.add("ok");
-    }
-  });
+      const lineas = [["nombre", "nombre"], ["telefono", "telefono"], ["correo", "email"], ["servicio", "servicio"]].filter(([, k]) => data[k].trim()).map(([t, k]) => `${F[t]}: ${data[k].trim()}`);
+      const texto = [F.saludo, "", ...lineas, ...(data.mensaje.trim() ? ["", data.mensaje.trim()] : [])].join("\n");
+      if (correo) location.href = `mailto:${T.correo}?subject=${encodeURIComponent(F.asunto)}&body=${encodeURIComponent(texto)}`;
+      else window.open(`https://wa.me/${T.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+      status.textContent = correo ? F.abreCorreo : F.abreWhatsapp; status.classList.add("ok");
+      status.scrollIntoView({ block: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
+    });
+  }
 
   /* ---------- Pie: columnas plegables en el móvil ---------- */
   const columnas = $$(".foot__col");

@@ -22,8 +22,8 @@
           <ul>
             <li><a href="{{ir.trabajos}}">{{pie.trabajos}}</a></li>
             <li><a href="{{ir.porque}}">{{pie.porque}}</a></li>
-            <li><a href="{{ir.nosotros}}">{{pie.nosotros}}</a></li>
-            <li><a href="{{ir.resenas}}">{{pie.resenas}}</a></li>
+            <li><a href="{{ir.nosotros}}">{{pie.nosotros}}</a></li>{{#p.hayResenas}}
+            <li><a href="{{ir.resenas}}">{{pie.resenas}}</a></li>{{/p.hayResenas}}
             <li><a href="{{ir.pasa}}">{{pie.pasa}}</a></li>
             <li><a href="{{ir.preguntas}}">{{pie.preguntas}}</a></li>
           </ul>
@@ -44,6 +44,7 @@
         <ul class="foot__legal" role="list">
           <li><a href="{{pagina.aviso}}"{{#p.aviso}} aria-current="page"{{/p.aviso}}>{{pie.aviso}}</a></li>
           <li><a href="{{pagina.privacidad}}"{{#p.privacidad}} aria-current="page"{{/p.privacidad}}>{{pie.privacidad}}</a></li>
+          <li><a href="{{pagina.sugerencia}}"{{#p.sugerencia}} aria-current="page"{{/p.sugerencia}}>{{pie.sugerencias}}</a></li>
         </ul>
       </div>
     </div>

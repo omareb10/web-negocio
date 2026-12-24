@@ -7,6 +7,8 @@ Web de una sola página, más aviso legal y privacidad, en castellano y en catal
 | Portada | `/` | `/ca` |
 | Aviso legal | `/aviso-legal` | `/ca/avis-legal` |
 | Privacidad | `/privacidad` | `/ca/privacitat` |
+| Escribir una reseña | `/resena` | `/ca/ressenya` |
+| Enviar una sugerencia | `/sugerencias` | `/ca/suggeriments` |
 
 ## Cambiar algo
 
@@ -26,6 +28,12 @@ Los archivos `.html` no se cambian a mano: se vuelven a escribir solos en el pas
 
 Si cambias un texto en un idioma, cambia también el otro.
 
+## Reseñas
+
+- Para pedir una, se manda al cliente por WhatsApp el enlace a la página donde se escribe: `https://web-negocio-iota.vercel.app/resena` (en catalán, `https://web-negocio-iota.vercel.app/ca/ressenya`). Llega por WhatsApp o por correo.
+- Para publicarla, se copia en `resenas.js`, solo si el cliente ha dado permiso, y se hace el paso 2.
+- Mientras no haya ninguna, «Reseñas» no sale en la portada, en el menú ni en el pie. Con la primera, sale sola.
+
 ## Dominio propio
 
 Cuando haya un dominio, se cambia `urlPublica` en `config.js` y se hace el paso 2. De ahí salen Google, los enlaces entre idiomas y la vista previa al compartir.
@@ -36,7 +44,7 @@ Cada cambio que se sube a GitHub se publica solo en Vercel: la rama `main` es la
 
 ## Formulario
 
-Abre el correo del cliente con el mensaje ya escrito. Para recibirlo sin que el cliente tenga que enviarlo, se puede usar Formspree (`formspreeId` en `config.js`), pero es otra empresa: antes hay que añadirla a la política de privacidad, en los dos idiomas.
+Abre WhatsApp con el mensaje ya escrito, y el cliente solo tiene que enviarlo. La segunda opción es el correo, que se abre igual. Para que el correo se envíe solo, se puede usar Formspree (`formspreeId` en `config.js`), pero es otra empresa: antes hay que añadirla a la política de privacidad, en los dos idiomas.
 
 ## Qué hay en cada carpeta
 

@@ -1,0 +1,17 @@
+          <form class="opina__form" novalidate data-fab-avoid>
+            <p class="opina__vacio">{{#p.inicio}}{{resenas.otra}}{{/p.inicio}}{{^p.inicio}}{{resena.entrada}}{{/p.inicio}}</p>
+            <fieldset class="estrellas"><legend class="visually-hidden">{{resenas.cuantas}}</legend><input type="radio" name="estrellas" id="e1" value="1" class="visually-hidden" /><label for="e1"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">1 de 5</span></label><input type="radio" name="estrellas" id="e2" value="2" class="visually-hidden" /><label for="e2"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">2 de 5</span></label><input type="radio" name="estrellas" id="e3" value="3" class="visually-hidden" /><label for="e3"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">3 de 5</span></label><input type="radio" name="estrellas" id="e4" value="4" class="visually-hidden" /><label for="e4"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">4 de 5</span></label><input type="radio" name="estrellas" id="e5" value="5" class="visually-hidden" /><label for="e5"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">5 de 5</span></label></fieldset>
+            <p class="opina__voto" aria-live="polite">{{resenas.empieza}}</p>
+            <div class="opina__campos" hidden>
+              <div class="opina__dos">
+                <div class="campo"><label for="o-nombre">{{resenas.nombre}}</label><input id="o-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="40" required /></div>
+                <div class="campo"><label for="o-pueblo">{{resenas.pueblo}}</label><input id="o-pueblo" name="pueblo" type="text" autocomplete="address-level2" maxlength="40" required /></div>
+              </div>
+              <div class="campo"><label for="o-trabajo">{{resenas.trabajo}}</label><input id="o-trabajo" name="trabajo" type="text" maxlength="80" required /></div>
+              <div class="campo"><label for="o-texto">{{resenas.como}}</label><textarea id="o-texto" name="texto" rows="4" maxlength="600" required></textarea></div>
+              <label class="opina__permiso"><input type="checkbox" name="permiso" value="si" /><span>{{resenas.permiso}}</span></label>
+              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
+              <p class="opina__estado" role="status" aria-live="polite"></p>
+              <p class="opina__nota">{{resenas.nota}}</p>
+            </div>
+          </form>

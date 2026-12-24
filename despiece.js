@@ -336,11 +336,13 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
       W = stage.clientWidth; H = stage.offsetHeight; U = Math.min(W / M.ref[0], H / M.ref[1]); V = M.alto ? clamp(H / U / M.ref[1], 1, M.alto) : 1;
       const r = track.getBoundingClientRect(); top = r.top + scrollY; alto = r.height; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       baja = M.texto === "poste" ? 18 * clamp((765 - H) / 100) : 0; // en pantallas bajas, las piezas sueltas y sus textos bajan un poco: los de arriba quedaban debajo de la barra
-      sec.classList.toggle("is-justa", M.texto === "poste" && W / M.ref[0] < 0.8 && W / M.ref[0] < H / M.ref[1]); // tableta tumbada: la escena encoge y la letra no, así que las frases que chocarían con la de al lado van en dos líneas (styles.css)
-      Object.values(textos).forEach((l) => { l._w = l.offsetWidth; l._h = l.offsetHeight; });
+      sec.classList.toggle("is-justa", M.texto === "poste" && W / M.ref[0] < 0.93 && W / M.ref[0] < (H / M.ref[1]) * 1.1); // tableta tumbada: la escena encoge y la letra no, así que las frases que chocarían con la de al lado van en dos líneas (styles.css)
+      sec.classList.toggle("is-una", M.texto !== "poste");
+      Object.values(textos).forEach((l) => { l.style.maxWidth = M.texto === "poste" ? "" : `${Math.floor(W - margen() - 16)}px`; l._w = l.offsetWidth; l._h = l.offsetHeight; });
       if (aire) aire.medir(W, H);
     };
-    const soltar = () => { modo = ""; porBajar = []; sec.classList.remove("is-live", "is-justa"); [titulo, ...Object.values(textos)].forEach((e) => { e.style.cssText = ""; e._o = null; }); };
+    const margen = () => (W <= 345 ? 20 : Math.max(22, W / 2 - 173 * U)); // móvil: a qué distancia del borde baja la línea del texto. En los más estrechos, pegada al borde, para que quepa la frase
+    const soltar = () => { modo = ""; porBajar = []; sec.classList.remove("is-live", "is-justa", "is-una"); [titulo, ...Object.values(textos)].forEach((e) => { e.style.cssText = ""; e._o = null; }); };
     const preparar = () => {
       const nuevo = elegir(); if (nuevo === modo && (!nuevo || juego === cual(nuevo))) return;
       modo = nuevo; listo = false; imgs = {}; caja.textContent = ""; sec.classList.remove("is-lista", "is-completa");
@@ -435,7 +437,7 @@ vec3 c=mix(vec3(.62,.80,.95),vec3(1.),clamp(l,0.,1.));gl_FragColor=vec4(c*a,a);}
     }
 
     function etiquetas(sitio, viajes) {
-      const lx = Math.max(22, W / 2 - 173 * U), ly = 52 + 24 * Math.min(U, 1.5); // móvil: margen de la línea y alto del texto
+      const lx = margen(), ly = 52 + 24 * Math.min(U, 1.5); // móvil: margen de la línea y alto del texto
       PIEZAS.forEach((p, i) => {
         const E = M.etiquetas[p.id], li = textos[p.id], ln = lineas[p.id], [a, b] = viajes[i];
         const s = sitio[E.ancla[0]], g = (s.r * Math.PI) / 180, ax = E.ancla[1] * s.s, ay = E.ancla[2] * s.s;

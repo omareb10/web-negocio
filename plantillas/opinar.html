@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{p.idioma}}">
+<head>
+{{> cabeza}}
+  <meta name="robots" content="noindex" />
+  <script>(function(c){c.add("js");setTimeout(function(){if(!window.KARIM_OK)c.remove("js")},4000)})(document.documentElement.classList);</script>
+</head>
+<body>
+  <a class="skip" href="#main">{{comun.saltar}}</a>
+
+{{> dibujos}}
+
+{{> barra}}
+
+  <!-- Escribir una reseña o una sugerencia, cada una en su página. Se envían por WhatsApp o por correo; la web no guarda nada -->
+  <main id="main" class="opina opina--pagina" data-opiniones>
+    <div class="legal__inner">
+      <h1 class="legal__title">{{p.suelta.encabezado}}</h1>
+{{#p.resena}}
+{{> resena}}
+{{/p.resena}}
+{{#p.sugerencia}}
+          <form class="opina__mejora" novalidate>
+            <div class="campo"><label for="o-mejora">{{resenas.sugerencia}}</label><textarea id="o-mejora" name="texto" rows="4" maxlength="600" required></textarea></div>
+            <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
+            <p class="opina__estado" role="status" aria-live="polite"></p>
+          </form>
+{{/p.sugerencia}}
+      <noscript><p class="lead"><a class="link" href="{{wa comun.mensaje}}">{{comun.whatsapp}}</a></p></noscript>
+    </div>
+  </main>
+
+{{> pie}}
+
+  <script type="application/json" id="textos">{{{p.navegador}}}</script>
+  <script src="{{v /script.js}}" defer></script>
+  <script src="{{v /opiniones.js}}" defer></script>
+</body>
+</html>

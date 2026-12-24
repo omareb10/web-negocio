@@ -23,13 +23,13 @@ const para = () => { if (!errores.length) return; console.error(`\nNo se ha camb
 
 /* ---------- Las direcciones: páginas y secciones en cada idioma ---------- */
 const IDIOMAS = [
-  { codigo: "es", nombre: "Castellano", archivo: "textos/castellano.js", og: "es_ES", manifiesto: "site.webmanifest", paginas: { inicio: "/", aviso: "/aviso-legal", privacidad: "/privacidad" } },
-  { codigo: "ca", nombre: "Català", archivo: "textos/catala.js", og: "ca_ES", manifiesto: "ca/site.webmanifest", paginas: { inicio: "/ca", aviso: "/ca/avis-legal", privacidad: "/ca/privacitat" } },
+  { codigo: "es", nombre: "Castellano", archivo: "textos/castellano.js", og: "es_ES", manifiesto: "site.webmanifest", paginas: { inicio: "/", aviso: "/aviso-legal", privacidad: "/privacidad", resena: "/resena", sugerencia: "/sugerencias" } },
+  { codigo: "ca", nombre: "Català", archivo: "textos/catala.js", og: "ca_ES", manifiesto: "ca/site.webmanifest", paginas: { inicio: "/ca", aviso: "/ca/avis-legal", privacidad: "/ca/privacitat", resena: "/ca/ressenya", sugerencia: "/ca/suggeriments" } },
 ];
 const EN_EL_SELECTOR = ["ca", "es"]; // «Català | Castellano»
 const SECCIONES = { // el nombre que usa el código: [castellano, catalán]
-  inicio: ["inicio", "inici"], servicios: ["servicios", "serveis"], pasos: ["como-trabajamos", "com-treballem"], climatizacion: ["climatizacion", "climatitzacio"], electricidad: ["electricidad", "electricitat"],
-  fontaneria: ["fontaneria", "fontaneria"], solar: ["solar", "solar"], casa: ["casa", "casa"], pasa: ["que-te-pasa", "que-et-passa"], reformas: ["reformas", "reformes"], trabajos: ["trabajos", "treballs"],
+  inicio: ["inicio", "inici"], servicios: ["servicios", "serveis"], pasos: ["como-trabajamos", "com-treballem"], pasa: ["que-te-pasa", "que-et-passa"], climatizacion: ["climatizacion", "climatitzacio"], electricidad: ["electricidad", "electricitat"],
+  fontaneria: ["fontaneria", "fontaneria"], solar: ["solar", "solar"], casa: ["casa", "casa"], reformas: ["reformas", "reformes"], trabajos: ["trabajos", "treballs"],
   porque: ["porque", "per-que"], nosotros: ["nosotros", "nosaltres"], resenas: ["resenas", "ressenyes"], contacto: ["contacto", "contacte"], preguntas: ["preguntas", "preguntes"], pie: ["pie", "peu"],
 };
 
@@ -77,15 +77,15 @@ const version = {}, conVersion = (r) => `${r}?v=${(version[r] ||= createHash("sh
 const DIRECCION = C.direccion.replace(/\s*·\s*/g, ", "), TEL = `tel:${C.telefono.replace(/[^\d+]/g, "")}`, CORREO = `mailto:${C.email}`;
 
 const pagina = (I, clave) => {
-  const T = TEXTOS[I.codigo], n = IDIOMAS.indexOf(I), O = IDIOMAS[1 - n], inicio = clave === "inicio", legal = { aviso: T.avisoLegal, privacidad: T.privacidad }[clave];
+  const T = TEXTOS[I.codigo], n = IDIOMAS.indexOf(I), O = IDIOMAS[1 - n], inicio = clave === "inicio", legal = { aviso: T.avisoLegal, privacidad: T.privacidad }[clave], suelta = { resena: T.resena, sugerencia: T.sugerencia }[clave];
   const DATOS = { nombre: C.nombre, corto: C.nombreCorto, anos: C.anos, telefono: C.telefono, correo: C.email, direccion: DIRECCION, titular: C.titular, nif: C.nif, oficios: T.comun.oficios, zona: `${C.zona.slice(0, -1).join(", ")} ${T.comun.y} ${C.zona.at(-1)}`, electrico: T.pasa.electrico };
   const SITIOS = { ...I.paginas, correo: CORREO, telefono: TEL };
   // {datos} y apóstrofos tipográficos. «n» y «total» los rellena el navegador
   const rellena = (t) => String(t).replace(/\{(\w+)\}/g, (x, k) => (k in DATOS ? rellena(DATOS[k]) : k === "n" ? x : (falla(`${I.archivo}: no existe el dato ${x}`), x))).replace(/(\p{L})'(?=\p{L})/gu, "$1’");
   const plano = (t) => rellena(t).replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   const enlace = (texto, sitio) => {
-    const a = SITIOS[sitio] || (/^(https:|tel:)/.test(sitio) ? sitio : (falla(`${I.archivo}: el enlace a «${sitio}» no existe`), "#")), fuera = a.startsWith("https:");
-    return `<a href="${atributo(a)}"${inicio && I.paginas[sitio] ? ' target="_blank"' : ""}${fuera || (inicio && I.paginas[sitio]) ? ' rel="noopener"' : ""}>${texto}</a>`;
+    const a = SITIOS[sitio] || (/^(https:|tel:)/.test(sitio) ? sitio : (falla(`${I.archivo}: el enlace a «${sitio}» no existe`), "#")), fuera = a.startsWith("https:"), aparte = !legal && I.paginas[sitio]; // en otra pestaña, para no perder lo que se ha escrito en un formulario
+    return `<a href="${atributo(a)}"${aparte ? ' target="_blank"' : ""}${fuera || aparte ? ' rel="noopener"' : ""}>${texto}</a>`;
   };
   const NOMBRE = html(C.nombre), rico = (t) => html(rellena(t)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, x, s) => enlace(x, s)).replaceAll(NOMBRE, I.codigo === "ca" ? NOMBRE : `<span lang="ca">${NOMBRE}</span>`);
 
@@ -102,7 +102,7 @@ const pagina = (I, clave) => {
   };
 
   /* Lo que leen Google, WhatsApp, Facebook… en la cabecera */
-  const url = web(I.paginas[clave]), titulo = inicio ? `${plano(T.google.titulo)} | ${C.nombre}` : `${plano(legal.titulo)} | ${C.nombre}`, tituloCompartir = inicio ? C.nombre : titulo, descripcion = plano(inicio ? T.google.descripcion : legal.descripcion), imagen = web(`/${C.imagenCompartir[I.codigo]}`), alt = `Logo ${C.nombreCorto}, ${C.nombre}. ${plano(T.comun.oficios)}.`;
+  const url = web(I.paginas[clave]), titulo = `${plano((inicio ? T.google : legal || suelta).titulo)} | ${C.nombre}`, tituloCompartir = inicio ? C.nombre : titulo, descripcion = plano((inicio ? T.google : legal || suelta).descripcion), imagen = web(`/${C.imagenCompartir[I.codigo]}`), alt = `Logo ${C.nombreCorto}, ${C.nombre}. ${plano(T.comun.oficios)}.`;
   if (descripcion.length > 160) falla(`${I.archivo}: la descripción de «${titulo}» tiene ${descripcion.length} letras; más de 160, Google la corta`);
   const meta = (tipo, k, v) => `<meta ${tipo}="${k}" content="${atributo(v)}" />`, otros = IDIOMAS.map((i) => `<link rel="alternate" hreflang="${i.codigo}" href="${web(i.paginas[clave])}" />`);
   // Solo datos del negocio que son verdad: nada de horario, valoraciones ni precios
@@ -122,8 +122,8 @@ const pagina = (I, clave) => {
 
   /* Lo que necesita el código del navegador: los avisos y a dónde se escribe */
   const llano = (v) => (typeof v === "string" ? plano(v) : Array.isArray(v) ? v.map(llano) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, llano(x)])));
-  const mias = inicio ? Object.keys(SECCIONES) : [...anclas(legal.texto).keys()], suyas = inicio ? (k) => SECCIONES[k][1 - n] : (k) => anclas((clave === "aviso" ? TEXTOS[O.codigo].avisoLegal : TEXTOS[O.codigo].privacidad).texto)[k];
-  const navegador = { ...(inicio ? { whatsapp: C.whatsapp, correo: C.email, formspree: C.formspreeId || "", ...llano(T.avisos) } : { menu: llano(T.avisos.menu) }), secciones: Object.fromEntries([...mias.map((k) => [k, suyas(k)]), ["pie", SECCIONES.pie[1 - n]]]) };
+  const mias = inicio ? Object.keys(SECCIONES) : legal ? [...anclas(legal.texto).keys()] : [], suyas = inicio ? (k) => SECCIONES[k][1 - n] : (k) => anclas((clave === "aviso" ? TEXTOS[O.codigo].avisoLegal : TEXTOS[O.codigo].privacidad).texto)[k];
+  const navegador = { ...(inicio ? { whatsapp: C.whatsapp, correo: C.email, formspree: C.formspreeId || "", ...llano(T.avisos) } : { ...(suelta && { whatsapp: C.whatsapp, correo: C.email, resenas: llano(T.avisos.resenas) }), menu: llano(T.avisos.menu) }), secciones: Object.fromEntries([...mias.map((k) => [k, suyas(k)]), ["pie", SECCIONES.pie[1 - n]]]) };
 
   /* Las reseñas publicadas: solo las que tienen permiso, tal cual las escribió el cliente */
   const resenas = (RESENAS.lista || []).filter((r) => r.permiso === true && r.texto && r.nombre).map((r) => {
@@ -134,7 +134,7 @@ const pagina = (I, clave) => {
   const ancla = Object.fromEntries(Object.entries(SECCIONES).map(([k, v]) => [k, v[n]]));
   const X = {
     ...T, c: { ...C, tel: TEL, mailto: CORREO, direccion: DIRECCION, ano: new Date().getFullYear() }, ancla,
-    p: { idioma: I.codigo, nombre: NOMBRE, inicio, legal: legal && { ...legal, cuerpo: cuerpo(legal.texto) }, [clave]: true, manifiesto: `/${I.manifiesto}`, cabecera, navegador: JSON.stringify(navegador).replace(/</g, "\\u003c"), resenas, hayResenas: resenas.length > 0, google: RESENAS.enlaceGoogle || "", origen: `herramientas/generar.mjs con plantillas/ y ${I.archivo}` },
+    p: { idioma: I.codigo, nombre: NOMBRE, inicio, legal: legal && { ...legal, cuerpo: cuerpo(legal.texto) }, suelta: suelta && { encabezado: suelta.titulo.replace(/([^.?!])$/, "$1.") }, [clave]: true, manifiesto: `/${I.manifiesto}`, cabecera, navegador: JSON.stringify(navegador).replace(/</g, "\\u003c"), resenas, hayResenas: resenas.length > 0, google: RESENAS.enlaceGoogle || "", origen: `herramientas/generar.mjs con plantillas/ y ${I.archivo}` },
     ir: Object.fromEntries(Object.entries(ancla).map(([k, a]) => [k, inicio || k === "pie" ? `#${a}` : k === "inicio" ? I.paginas.inicio : `${I.paginas.inicio}#${a}`])), pagina: I.paginas,
     idiomas: EN_EL_SELECTOR.map((c) => IDIOMAS.find((i) => i.codigo === c)).map((i) => ({ codigo: i.codigo, nombre: i.nombre, ruta: i.paginas[clave], este: i === I })),
     maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(C.googleMapsQuery)}`,
@@ -166,7 +166,7 @@ const pagina = (I, clave) => {
     }
     return sale + t.slice(i);
   };
-  return pon(lee(inicio ? "plantillas/inicio.html" : "plantillas/legal.html"), [X]).replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
+  return pon(lee(`plantillas/${inicio ? "inicio" : legal ? "legal" : "opinar"}.html`), [X]).replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
 };
 const usadas = new Set();
 
@@ -177,7 +177,7 @@ for (const I of IDIOMAS) {
   const T = TEXTOS[I.codigo], zona = `${C.zona.slice(0, -1).join(", ")} ${T.comun.y} ${C.zona.at(-1)}`, icono = (t, m) => ({ src: `/img/icono-${t}.png`, sizes: `${t}x${t}`, type: "image/png", ...(m && { purpose: m }) });
   SALIDA.set(I.manifiesto, `${JSON.stringify({ name: C.nombre, short_name: C.nombreCorto, description: T.portada.donde.replace("{oficios}", T.comun.oficios).replace("{zona}", zona), lang: I.codigo, start_url: I.paginas.inicio, display: "browser", background_color: "#000000", theme_color: "#000000", icons: [icono(192), icono(512), icono(512, "maskable")] }, null, 2)}\n`);
 }
-const sinUsar = [...ES].filter(([k, t]) => t.trim() && !usadas.has(t) && !/^(avisos|(avisoLegal|privacidad) > (texto|descripcion)|google|casa > partes|pasa > (electrico|problemas)|comun > y|trabajos > fotos|resenas > (google|otra|vacio))/.test(k)).map(([k]) => k);
+const sinUsar = [...ES].filter(([k, t]) => t.trim() && !usadas.has(t) && !/^(avisos|(avisoLegal|privacidad) > (texto|descripcion)|google|casa > partes|pasa > (electrico|problemas)|comun > y|trabajos > fotos|(menu|pie) > resenas|resenas > (titulo|google|otra)|(resena|sugerencia) > (titulo|descripcion))/.test(k)).map(([k]) => k);
 para();
 if (sinUsar.length) console.warn(`Aviso: estos textos no salen en ninguna página: ${sinUsar.join("; ")}`);
 const viejas = [...SALIDA].filter(([f, t]) => !existsSync(ruta(f)) || lee(f) !== t).map(([f]) => f);

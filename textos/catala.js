@@ -43,8 +43,10 @@ window.TEXTOS = {
   // ---------- MENÚ ----------
   menu: {
     servicios: "Serveis",
+    pasa: "Què et passa?",
     trabajos: "Treballs",
     nosotros: "Nosaltres",
+    resenas: "Ressenyes", // solo sale cuando hay alguna en resenas.js
     preguntas: "Preguntes",
     contacto: "Contacte",
     // Solo los oye quien usa un lector de pantalla:
@@ -66,7 +68,7 @@ window.TEXTOS = {
   portada: {
     frase: ["Ben", "fet."], // la segunda parte sale en dorado
     donde: "{oficios} a {zona}.",
-    foto: "El Karim, dalt d’una escala, connecta la unitat exterior d’un aire condicionat",
+    foto: "Karim, dalt d’una escala, connecta la unitat exterior d’un aire condicionat",
   },
 
   // ---------- LO QUE HACEMOS: cada área, su texto y lo que se ve en la foto ----------
@@ -76,7 +78,7 @@ window.TEXTOS = {
     elegir: "Tria una àrea",
     electricidad: ["**Electricitat.** Instal·lacions completes d’habitatges, locals i naus, quadres nous i avaries.", "Quadre elèctric acabat, amb tots els interruptors etiquetats"],
     fontaneria: ["**Fontaneria.** Instal·lacions d’aigua petites i grans. Canonades, aixetes, cisternes i fuites.", "Columna de dutxa termostàtica amb dutxa de telèfon, en una paret de rajoles grises"],
-    climatizacion: ["**Climatització i calefacció.** Aire condicionat, instal·lació i manteniment. Calderes, calefacció i radiadors.", "El Karim muntant la canonada d’una unitat exterior d’aire condicionat"],
+    climatizacion: ["**Climatització i calefacció.** Aire condicionat, instal·lació i manteniment. Calderes, calefacció i radiadors.", "Karim muntant la canonada d’una unitat exterior d’aire condicionat"],
     solar: ["**Energia solar.** Plaques solars per a autoconsum. Instal·lació completa: plaques, inversor i bateries.", "Plaques solars negres instal·lades en una teulada de teules"],
     reformas: ["**Reformes de bany i cuina.** Tota la part d’aigua i electricitat, feta pel mateix equip.", "Bany reformat amb moble de lavabo gris fosc i mirall amb llum"],
   },
@@ -101,7 +103,7 @@ window.TEXTOS = {
     piezas: { // el nombre y para qué sirve, en una línea corta
       turbina: ["Turbina", "Mou l’aire per tot l’split."],
       motor: ["Motor", "Fa girar la turbina."],
-      bateria: ["Bescanviador de calor", "Refreda o escalfa l’aire que hi passa."],
+      bateria: ["Bateria", "Refreda o escalfa l’aire que hi passa."],
       bandeja: ["Safata de condensats", "Recull l’aigua i la porta al desguàs."],
       placa: ["Placa electrònica", "Rep les ordres i ho controla tot."],
       lamas: ["Lamel·les", "Dirigeixen l’aire cap on vulguis."],
@@ -161,12 +163,12 @@ window.TEXTOS = {
   fontaneria: {
     encima: "Fontaneria",
     titulo: ["Aigua calenta,", "quan la necessites."],
-    dibujo: "Aixeta monocomandament muntada, amb els tubs flexibles i les dues claus d’escaire",
+    dibujo: "Aixeta monocomandament muntada, amb els latiguillos i les dues claus d’escaire",
     orden: "Peces d’una aixeta monocomandament, en l’ordre en què es munten",
     piezas: {
       cuerpo: ["Cos", "De llautó cromat. Ho aguanta tot."],
       juntas: ["Juntes i fixació", "La subjecten i eviten que s’escapi aigua."],
-      latiguillos: ["Tubs flexibles", "Porten l’aigua freda i la calenta."],
+      latiguillos: ["Latiguillos", "Porten l’aigua freda i la calenta."],
       llaves: ["Claus d’escaire", "Tanquen l’aigua només d’aquesta aixeta."],
       cartucho: ["Cartutx ceràmic", "Obre, tanca i barreja l’aigua."],
       maneta: ["Maneta", "Regula el cabal i la temperatura."],
@@ -216,8 +218,8 @@ window.TEXTOS = {
     ],
     galeria: "Treballs d’energia solar",
     fotos: [
-      ["**Instal·lació d’inversor solar.** Muntat a la paret i connectat.", "L’Omar connectant el cablatge d’un inversor solar muntat a la paret, vist de prop"],
-      ["**Cablatge de l’inversor.** Els cables de les plaques, per sota.", "L’Omar connectant els cables de les plaques a la part de sota d’un inversor solar, al costat de l’interruptor"],
+      ["**Instal·lació d’inversor solar.** Muntat a la paret i connectat.", "Omar connectant el cablatge d’un inversor solar muntat a la paret, vist de prop"],
+      ["**Cablatge de l’inversor.** Els cables de les plaques, per sota.", "Omar connectant els cables de les plaques a la part de sota d’un inversor solar, al costat de l’interruptor"],
     ],
   },
 
@@ -292,8 +294,8 @@ window.TEXTOS = {
       },
       grifo: {
         nombre: "Una aixeta perd aigua",
-        suele: "Gairebé sempre és una junta o un cartutx gastat. Si es mulla dins del moble, pot ser un tub flexible.",
-        hacer: "Tanca la clau que hi ha sota l’aigüera. Si no pots, tanca la clau de pas de la casa i posa-hi un poal.",
+        suele: "Gairebé sempre és una junta o un cartutx gastat. Si es mulla dins del moble, pot ser un latiguillo.",
+        hacer: "Tanca la clau que hi ha sota l’aigüera. Si no pots, tanca la clau de pas de la casa i posa-hi un poval.",
         noTocar: "No forcis la clau si està dura. No toquis endolls ni aparells mullats.",
         peligro: "{electrico}",
         whatsapp: "Hola, tinc una aixeta que perd aigua. Em podeu ajudar?",
@@ -368,19 +370,18 @@ window.TEXTOS = {
   nosotros: {
     encima: "Empresa familiar a Ulldecona",
     titulo: "Nosaltres.",
-    texto: "Som el **Karim**, amb més de {anos} anys d’ofici, i l’**Omar**, el seu fill, que s’ha format en Electricitat i treballa amb ell. Fem instal·lacions i reparacions d’electricitat, fontaneria i climatització, i parles sempre **directament amb el professional** que fa la feina.",
+    texto: "Som **Karim**, amb més de {anos} anys d’ofici, i **Omar**, el seu fill, que s’ha format en Electricitat i treballa amb ell. Fem instal·lacions i reparacions d’electricitat, fontaneria i climatització, i parles sempre **directament amb el professional** que fa la feina.",
     fotos: [
-      "El Karim aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi",
-      "L’Omar connectant el cablatge d’un inversor solar muntat a la paret",
+      "Karim aguantant una canonada al costat d’una unitat exterior d’aire condicionat Mitsubishi",
+      "Omar connectant el cablatge d’un inversor solar muntat a la paret",
     ],
   },
 
-  // ---------- RESEÑAS Y SUGERENCIAS (las reseñas de los clientes no se traducen: están en resenas.js) ----------
+  // ---------- RESEÑAS Y SUGERENCIAS. La parte «Ressenyes» de la portada solo sale cuando hay alguna (las reseñas de los clientes no se traducen: están en resenas.js) ----------
   resenas: {
     titulo: "Ressenyes.",
     google: "Mira les de Google",
-    vacio: "Encara no n’hi ha cap. Fas tu la primera?", // mientras no haya ninguna
-    otra: "Hem treballat a casa teva? Explica com va anar.", // cuando ya hay alguna
+    otra: "Hem treballat a casa teva? Explica com va anar.", // en la portada, debajo de las que ya hay
     cuantas: "Quantes estrelles ens poses?",
     empieza: "Toca les estrelles per començar.",
     nombre: "El teu nom de pila",
@@ -391,8 +392,18 @@ window.TEXTOS = {
     porWhatsapp: "Envia per WhatsApp",
     porCorreo: "Envia per correu",
     nota: "Fem servir el que escriguis només per a això. Ens pots demanar que la traguem quan vulguis. Més informació a la [política de privacitat](privacidad).",
-    mejorar: "Què milloraries?",
     sugerencia: "El teu suggeriment",
+  },
+
+  // Dos páginas sueltas. A la primera se llega con el enlace que se manda a los clientes; a la segunda, desde el pie
+  resena: {
+    titulo: "La teva ressenya",
+    descripcion: "Toca les estrelles i explica’ns com va anar la feina.", // sale al mandar el enlace por WhatsApp
+    entrada: "Explica’ns com va anar la feina.",
+  },
+  sugerencia: {
+    titulo: "Què milloraries?",
+    descripcion: "Explica’ns què podríem fer millor.",
   },
 
   // ---------- CONTACTO: título, texto y enlace de cada tarjeta ----------
@@ -434,6 +445,7 @@ window.TEXTOS = {
     whatsapp: "WhatsApp",
     aviso: "Avís legal",
     privacidad: "Privacitat",
+    sugerencias: "Suggeriments",
   },
 
   // ---------- FORMULARIO DE PRESUPUESTO ----------
@@ -451,7 +463,9 @@ window.TEXTOS = {
     responsable: "Responsable: {titular}. Fem servir les teves dades només per respondre la teva sol·licitud i fer-te el pressupost.",
     derechos: "Hi pots accedir, les pots corregir o esborrar, entre altres drets, escrivint a {correo}.",
     leido: "He llegit la [política de privacitat](privacidad).",
-    enviar: "Envia la sol·licitud",
+    comoLlega: "S’obrirà WhatsApp amb tot ja escrit. Només has de tocar enviar.",
+    porWhatsapp: "Envia per WhatsApp",
+    porCorreo: "Envia per correu",
     cerrar: "Tanca",
   },
 
@@ -461,12 +475,19 @@ window.TEXTOS = {
     galeria: { pausar: "Pausa", reproducir: "Reprodueix" },
     foto: { grande: "Foto ampliada", cerrar: "Tanca", anterior: "Foto anterior", siguiente: "Foto següent" },
     formulario: {
-      falta: "Revisa els camps obligatoris.",
+      // Salen debajo de cada casilla:
+      faltaNombre: "Escriu el teu nom.",
+      faltaTelefono: "Escriu el teu telèfon, perquè et puguem trucar.",
+      telefonoCorto: "Falten números. Revisa el teu telèfon.",
+      correoMal: "Aquest correu no està complet. Corregeix-lo o deixa’l buit.",
+      faltaPrivacidad: "Marca aquesta casella per poder enviar-ho.",
+      // Salen debajo de los botones:
       enviando: "S’està enviant…",
       gracias: "Gràcies! Et respondrem ben aviat.",
       error: "No s’ha pogut enviar. Truca’ns o escriu-nos per WhatsApp.",
-      abriendoCorreo: "S’està obrint la teva aplicació de correu…",
-      abriendoWhatsapp: "S’està obrint WhatsApp amb el teu missatge…",
+      abreWhatsapp: "S’ha obert WhatsApp amb el teu missatge ja escrit. Només falta que toquis enviar. Si no s’ha obert, truca’ns al {telefono}.",
+      abreCorreo: "S’ha obert el teu correu amb el missatge ja escrit. Només falta que toquis enviar. Si no s’ha obert, fes servir WhatsApp o truca’ns al {telefono}.",
+      // El mensaje que nos llega:
       asunto: "Sol·licitud de pressupost", // el asunto del correo
       saludo: "Hola, vull demanar pressupost.",
       nombre: "Nom", telefono: "Telèfon", correo: "Correu electrònic", servicio: "Servei",
@@ -535,7 +556,7 @@ Aquest web i aquest avís legal es regeixen per la llei espanyola.
   privacidad: {
     titulo: "Política de privacitat",
     descripcion: "Quines dades fa servir {nombre}, per a què, quant de temps les guarda i quins drets tens.",
-    fecha: "Actualitzat el 22 de desembre de 2026.",
+    fecha: "Actualitzat el 24 de desembre de 2026.",
     entrada: "Aquí t’expliquem quines dades teves fem servir, per a què, quant de temps les guardem i quins drets tens.",
     texto: `
 ## Qui és el responsable
@@ -543,7 +564,7 @@ El responsable de les teves dades és {titular}, treballador autònom, amb NIF {
 Per a qualsevol cosa sobre les teves dades, escriu-nos a [{correo}](correo) o truca’ns al [+34 {telefono}](telefono).
 
 ## Quines dades fem servir i per a què
-- **Si ens demanes pressupost amb el formulari:** el teu nom i el teu telèfon i, si vols, el teu correu, el servei i el que ens expliquis. El formulari no envia res pel seu compte: obre la teva aplicació de correu amb el missatge ja escrit, i ets tu qui ens l’envia.
+- **Si ens demanes pressupost amb el formulari:** el teu nom i el teu telèfon i, si vols, el teu correu, el servei i el que ens expliquis. El formulari no envia ni guarda res pel seu compte: obre WhatsApp o, si ho prefereixes, el teu correu, amb el missatge ja escrit, i ets tu qui ens l’envia.
 - **Si ens escrius per WhatsApp o per correu, o ens truques:** el teu número o el teu correu i el que ens expliquis.
 - **Si fas servir la casa interactiva:** res. El que toques o contestes es queda al teu navegador i no es guarda. Només ens arriba si prems el botó de WhatsApp i ens envies el missatge.
 - **Si ens deixes una ressenya o un suggeriment:** el teu nom de pila, el teu poble, la feina que vam fer, les estrelles i el que escriguis. El web no ho guarda: s’obre WhatsApp o el teu correu amb el missatge ja escrit, i ets tu qui ens l’envia. En el suggeriment només demanem el text.
@@ -567,7 +588,7 @@ Les fem servir només per respondre’t, preparar-te el pressupost i, si ens l�
 No venem ni cedim les teves dades a ningú, excepte quan ho exigeix la llei (per exemple, a Hisenda). Si ens dones permís per publicar la teva ressenya, la pot llegir qualsevol persona que entri al web. Per funcionar fem servir aquests serveis, que poden tractar dades als Estats Units:
 - **Vercel Inc.** allotja el web. Com qualsevol servidor, registra dades tècniques de cada visita, com l’adreça IP, el navegador i la pàgina que es demana, per servir el web i protegir-lo.
 - **Google (Gmail)** és on rebem els correus.
-- **WhatsApp**, si ens escrius per aquí. A Europa el presta WhatsApp Ireland Limited, amb les seves pròpies condicions i la seva pròpia política de privacitat.
+- **WhatsApp**, si ens escrius o ens envies el formulari per aquí. A Europa el presta WhatsApp Ireland Limited, amb les seves pròpies condicions i la seva pròpia política de privacitat.
 Les tres empreses tracten les dades als Estats Units amb les garanties del Marc de Privacitat de Dades UE-EUA, que la Comissió Europea reconeix com a suficients.
 
 ## Els teus drets

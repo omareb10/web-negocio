@@ -9,7 +9,11 @@
 
    Para publicar una: copia el ejemplo de abajo dentro de «lista», quita las // y rellénalo.
    Después, doble clic en «actualizar-web.command».
-   Mientras la lista esté vacía, la web invita a ser el primero.
+   Mientras la lista esté vacía, «Reseñas» no sale en la portada, ni en el menú, ni en el pie. Con la primera, sale sola en los tres.
+
+   Para pedirle una a un cliente, mándale por WhatsApp el enlace a la página donde se escribe (funciona siempre, haya reseñas o no):
+     castellano  https://web-negocio-iota.vercel.app/resena
+     catalán     https://web-negocio-iota.vercel.app/ca/ressenya
    ========================================================= */
 window.RESENAS = {
   // Enlace a las reseñas de la ficha de Google, cuando exista. Vacío = no sale nada.

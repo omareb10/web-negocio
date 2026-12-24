@@ -128,8 +128,13 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
   color: var(--c-gnav-link); font-size: 16px; transition: color var(--dur-paddle) linear;
 }
 .gnav__icon:hover { color: var(--c-text); }
+.gnav__icon--llama { display: flex; align-items: center; gap: var(--space-6); width: auto; padding-inline: var(--space-8); color: var(--c-text); }
+.gnav__numero, .lnav__numero { font-size: var(--fs-btn-sm); letter-spacing: -0.01em; white-space: nowrap; }
 .gnav__llama { display: none; }
 .gnav__burger { display: none; }
+/* Las páginas sin barra local (aviso legal, privacidad, reseña y sugerencias): esta se queda arriba, para que el teléfono esté siempre a la vista */
+@media (min-width: 735px) { .gnav--fija { position: sticky; top: 0; } }
+@media (min-width: 735px) and (max-width: 900px) { .gnav__inner { gap: var(--space-12); } .gnav__links a { padding-inline: var(--space-4); } .gnav__icon--llama .ico { display: none; } }
 
 /* =========================================================
    4. Barra local (aparece al dejar atrás la portada)
@@ -168,6 +173,7 @@ h2:has(> .t-chapter) { font-size: var(--fs-chapter); }
 .lnav__caret { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-hover) var(--ease-tab); }
 .lnav__toggle[aria-expanded="true"] .lnav__caret { transform: rotate(180deg); }
 .lnav__icon { display: none; place-items: center; width: 32px; height: 32px; font-size: 17px; color: inherit; }
+.lnav__icon--llama { display: flex; align-items: center; gap: var(--space-6); width: auto; }
 .lnav__short { display: none; }
 .lnav__drop {
   position: absolute; top: 100%; left: 0; right: 0;
@@ -455,7 +461,7 @@ html:not(.js) .tiles__paddles { display: none; }
 .despiece__regla { position: absolute; top: 0; left: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
 .despiece__textos { list-style: none; margin: 0; padding: 0; }
 .despiece__nombre { display: block; font-size: var(--fs-body); line-height: 1.3; letter-spacing: var(--ls-body); font-weight: var(--fw-semibold); color: var(--c-text); }
-.despiece__frase { display: block; font-size: var(--fs-btn-sm); line-height: 1.4; letter-spacing: -0.01em; color: var(--c-text-2); }
+.despiece__frase { display: block; font-size: var(--fs-pieza); line-height: 1.4; letter-spacing: -0.01em; color: var(--c-text-claro); }
 
 /* Pantallas bajas (portátiles pequeños, tabletas tumbadas): el aparato encoge con el alto y el titular también, para que no lo tapen ni el aparato ni el cable. Desde 840 px de alto, igual que siempre */
 @media (min-width: 735px) and (max-height: 839px) {
@@ -496,6 +502,8 @@ img.despiece__fija { height: auto; margin-top: var(--space-24); }
 .despiece.is-live .despiece__texto { position: absolute; left: 0; top: 0; width: max-content; visibility: hidden; }
 .despiece.is-live :is(.despiece__nombre, .despiece__frase) { white-space: nowrap; }
 .despiece.is-justa :is([data-pieza="diferencial"], [data-pieza="magnetos"], [data-pieza="aireador"], [data-pieza="inversor"], [data-pieza="protecciones"]) .despiece__frase { max-width: 11.5em; white-space: normal; text-wrap: balance; } /* portátil pequeño o tableta tumbada */
+.despiece.is-una .despiece__frase { white-space: normal; text-wrap: balance; } /* móvil: si no cabe en una línea, en dos (despiece.js le da el ancho) */
+@media (max-width: 345px) { .despiece.is-una .despiece__frase { letter-spacing: -0.045em; } } /* los móviles más estrechos: así cabe en una línea y no toca la pieza */
 
 /* La corriente de las placas: el cable se ilumina y unos destellos lo recorren */
 .despiece__corriente { opacity: 0; visibility: hidden; }
@@ -628,10 +636,10 @@ html:not(.js) .casa__mandos { display: none; }
 @media (prefers-reduced-motion: reduce) { .pasa__abre, .pasa__mas { transition: none; } }
 
 /* =========================================================
-   8g. Reseñas y sugerencias (opiniones.js). Sin reseñas, cinco estrellas grandes por estrenar
+   8g. Reseñas y sugerencias (opiniones.js). En la portada, solo si hay alguna; para escribirlas, /resena y /sugerencias (.opina--pagina)
    ========================================================= */
 .opina__marco { max-width: 692px; }
-html:not(.js) .opina { display: none; }
+html:not(.js) .opina form { display: none; }
 .opina__vacio { font-size: var(--fs-phrase); line-height: var(--lh-phrase); letter-spacing: var(--ls-phrase); font-weight: var(--fw-semibold); text-wrap: balance; }
 .estrellas { display: flex; gap: var(--space-4); margin: var(--space-24) 0 0 calc(-1 * var(--space-6)); padding: 0; border: 0; width: max-content; max-width: 100%; }
 .estrellas label { display: block; padding: var(--space-6); cursor: pointer; border-radius: var(--r-small); }
@@ -657,20 +665,18 @@ html:not(.js) .opina { display: none; }
 .opina__estado { font-size: var(--fs-body); line-height: 1.4; color: var(--c-text); }
 .opina__nota { font-size: var(--fs-btn-sm); line-height: 1.45; color: var(--c-text-2); }
 .opina__nota a { color: var(--c-link); }
-.opina__otra { margin-top: var(--space-48); }
-.opina__otra summary { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-card-caption); letter-spacing: var(--ls-card-caption); cursor: pointer; list-style: none; }
-.opina__otra summary::-webkit-details-marker { display: none; }
-.opina__otra summary:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: var(--r-small); }
 .opina__mejora { display: grid; gap: var(--space-16); padding-top: var(--space-16); }
+.opina--pagina { min-height: 72svh; padding-block: var(--space-96) var(--space-120); background: var(--c-black); color: var(--c-text); }
+.opina--pagina .opina__vacio { margin-top: var(--space-16); font-size: var(--fs-xxl-copy); line-height: var(--lh-xxl-copy); letter-spacing: var(--ls-xxl-copy); font-weight: var(--fw-regular); }
+.opina--pagina :is(.opina__mejora, .lead) { margin-top: var(--space-16); }
 .opina__lista { list-style: none; margin: 0 0 var(--space-80); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-48) var(--space-40); }
-.opina__lista[hidden] { display: none; }
 .resena__estrellas { display: flex; gap: var(--space-2); }
 .resena__estrellas svg { width: 18px; height: 18px; fill: none; stroke: var(--c-text-2); }
 .resena__estrellas .si { fill: var(--c-text); stroke: var(--c-text); }
 .resena blockquote { margin: var(--space-12) 0 0; font-size: var(--fs-card-caption); line-height: 1.4; letter-spacing: var(--ls-card-caption); }
 .resena__quien { margin-top: var(--space-12); font-size: var(--fs-btn-sm); color: var(--c-text-2); }
 .resena__quien strong { color: var(--c-text); font-weight: var(--fw-semibold); }
-@media (max-width: 734px) { .opina__dos { grid-template-columns: minmax(0, 1fr); gap: var(--space-20); } .estrellas svg { width: 48px; } .opina__envia .btn { width: 100%; } .opina__envia { justify-content: center; } }
+@media (max-width: 734px) { .opina--pagina { padding-block: var(--space-64) var(--space-96); } .opina__dos { grid-template-columns: minmax(0, 1fr); gap: var(--space-20); } .estrellas svg { width: 48px; } .opina__envia .btn { width: 100%; } .opina__envia { justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .js .opina__campos:not([hidden]) { animation: none; } }
 
 /* =========================================================
@@ -894,7 +900,7 @@ html:not(.js) .faq__plus { display: none; }
    ========================================================= */
 .panel {
   width: min(92%, 640px); max-height: min(88svh, 860px); padding: 0; border: 0; border-radius: var(--r-card);
-  background: var(--c-white); color: var(--c-ink); overflow: auto;
+  background: var(--c-white); color: var(--c-ink); overflow: auto; color-scheme: light;
 }
 .panel::backdrop { background: var(--c-scrim); }
 .panel[open] { animation: panel-in var(--dur-viewer) var(--ease-out-soft); }
@@ -915,7 +921,7 @@ html:not(.js) .faq__plus { display: none; }
 .panel .btn { margin-top: var(--space-24); }
 
 .form { display: grid; gap: var(--space-16); }
-.field { display: grid; gap: var(--space-6); }
+.field { display: grid; align-content: start; gap: var(--space-6); }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
 .field label { font-size: var(--fs-btn-sm); font-weight: var(--fw-semibold); }
 .field input, .field select, .field textarea {
@@ -923,14 +929,29 @@ html:not(.js) .faq__plus { display: none; }
   background: var(--c-white); color: var(--c-ink); font-size: var(--fs-body);
 }
 .field textarea { resize: vertical; min-height: 112px; }
+.field__elige { position: relative; display: block; }
+.field__elige select { -webkit-appearance: none; appearance: none; min-height: 51px; padding-right: var(--space-40); text-overflow: ellipsis; }
+.field__elige svg { position: absolute; right: var(--space-16); top: 50%; width: 12px; height: 12px; margin-top: -6px; pointer-events: none; }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--c-focus-light); outline-offset: 1px; }
 .field input:disabled, .field select:disabled, .field textarea:disabled { opacity: 0.42; cursor: not-allowed; }
-.field .is-invalid { outline: 2px solid var(--c-error); outline-offset: 1px; }
-.check { display: flex; align-items: flex-start; gap: var(--space-10); font-size: var(--fs-btn-sm); color: var(--c-text-3); }
-.check input { width: 18px; height: 18px; margin-top: var(--space-2); accent-color: var(--c-btn); }
+.field .is-invalid:not([type="checkbox"]) { border-color: var(--c-error); box-shadow: inset 0 0 0 1px var(--c-error); }
+.field__error { font-size: var(--fs-aviso); line-height: 1.4; font-weight: var(--fw-medium); color: var(--c-error); }
+.check { display: flex; align-items: center; gap: var(--space-12); min-height: 44px; font-size: var(--fs-btn-sm); color: var(--c-text-3); cursor: pointer; }
+.field .check { font-weight: var(--fw-regular); }
+/* La casilla se dibuja aquí para que se vea igual en todos los navegadores: blanca con el borde oscuro; marcada, azul con la señal blanca */
+.check input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; padding: 0; border: 2px solid var(--c-ink); border-radius: var(--space-6); background: var(--c-white); cursor: pointer; }
+.check input::before { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid var(--c-on-btn); border-width: 0 3px 3px 0; transform: rotate(45deg); visibility: hidden; }
+.check input:checked { border-color: var(--c-btn); background: var(--c-btn); }
+.check input:checked::before { visibility: visible; }
+.check input.is-invalid { border-color: var(--c-error); }
+@media (forced-colors: active) { .check input { -webkit-appearance: auto; appearance: auto; } .check input::before { content: none; } }
 .check a { color: var(--c-link-light); text-decoration: underline; }
-.form .btn { width: 100%; margin-top: var(--space-8); }
-.form__status { min-height: 1.4em; font-size: var(--fs-btn-sm); }
+.form__como { font-size: var(--fs-body); line-height: 1.4; letter-spacing: var(--ls-body); }
+.form__envia { display: grid; justify-items: center; gap: var(--space-8); }
+.form .btn { width: 100%; min-height: 48px; margin-top: 0; }
+.form__correo { min-height: 44px; padding-inline: var(--space-16); font-size: var(--fs-body); letter-spacing: var(--ls-body); color: var(--c-link-light); }
+.form__status { font-size: var(--fs-aviso); line-height: 1.4; }
+.form__status:empty { display: none; }
 .form__status.ok { color: var(--c-ok); }
 .form__status.err { color: var(--c-error); }
 
@@ -941,7 +962,7 @@ html:not(.js) .faq__plus { display: none; }
   /* en pantallas pequeñas la barra local solo enseña el logo; el nombre queda para el lector de pantalla */
   .lnav__long { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lnav__marca { width: 42px; height: 18px; }
-  .lnav__icon { display: grid; }
+  .lnav__icon:not(.lnav__icon--llama) { display: grid; }
   .lnav__menu { gap: var(--space-16); }
 
   .about__card { grid-template-columns: minmax(0, 1fr); }
@@ -952,7 +973,8 @@ html:not(.js) .faq__plus { display: none; }
 @media (max-width: 734px) {
   .gnav__inner { padding-inline: var(--space-16); }
   .gnav__icon { width: 44px; font-size: 19px; }
-  .gnav__icon--llama { display: flex; align-items: center; gap: var(--space-8); width: auto; padding-inline: var(--space-8); color: var(--c-text); }
+  .gnav__icon--llama { gap: var(--space-8); width: auto; }
+  .gnav__numero, .lnav__numero { display: none; }
   .gnav__llama { display: inline; font-size: var(--fs-body); letter-spacing: var(--ls-body); } /* con la palabra: el dibujo solo no lo entiende todo el mundo */
   .lnav__menu { gap: var(--space-8); }
   .lnav__icon { width: 40px; height: 44px; font-size: 19px; }
@@ -992,6 +1014,7 @@ html:not(.js) .faq__plus { display: none; }
   .lnav__short { display: inline; }
   .lnav .btn--sm { padding: var(--space-7) var(--space-12); line-height: 18px; }
   .lnav__icon { width: 28px; }
+  .lnav__icon--llama { justify-content: center; }
 
 
   .sec-head { margin-bottom: var(--space-32); }
@@ -1104,7 +1127,7 @@ html:not(.js) .faq__plus { display: none; }
 .foot__bottom .idiomas { margin: 0 auto 0 calc(-1 * var(--space-8)); font-size: inherit; line-height: inherit; }
 .foot__bottom .idiomas a { opacity: 1; }
 .foot__bottom .idiomas span { color: var(--c-ink); }
-.legal h2 { scroll-margin-top: var(--space-24); }
+.legal h2 { scroll-margin-top: calc(var(--gnav-h) + var(--space-24)); }
 
 @media (max-width: 734px) {
   .idiomas { font-size: var(--fs-idioma); line-height: 44px; }

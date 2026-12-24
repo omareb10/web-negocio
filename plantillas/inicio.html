@@ -36,8 +36,9 @@
       <div class="lnav__menu">
         {{> idiomas}}
         <a class="lnav__link lnav__link--desk" href="#{{ancla.servicios}}">{{menu.servicios}}</a>
+        <a class="lnav__link lnav__link--desk" href="#{{ancla.pasa}}">{{menu.pasa}}</a>
         <button class="lnav__toggle" id="lnav-toggle" type="button" aria-expanded="false" aria-controls="lnav-drop">{{menu.servicios}}<svg class="lnav__caret" aria-hidden="true"><use href="#i-down" /></svg></button>
-        <a class="lnav__icon" href="{{c.tel}}" aria-label="{{comun.llamarAl}}"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg></a>
+        <a class="lnav__icon lnav__icon--llama" href="{{c.tel}}" aria-label="{{comun.llamarAl}}"><svg class="ico" aria-hidden="true"><use href="#i-phone" /></svg><span class="lnav__numero">{{c.telefono}}</span></a>
         <a class="lnav__icon" href="{{wa comun.mensaje}}" target="_blank" rel="noopener" aria-label="{{comun.whatsapp}}"><svg class="ico" aria-hidden="true"><use href="#i-wa" /></svg></a>
         <a class="btn btn--sm" href="#{{ancla.contacto}}"><span class="lnav__long-btn">{{comun.presupuesto}}</span><span class="lnav__short">{{comun.presupuestoCorto}}</span></a>
       </div>
@@ -49,6 +50,7 @@
         <li><a href="#{{ancla.fontaneria}}">{{areas.fontaneria}}</a></li>
         <li><a href="#{{ancla.solar}}">{{areas.solar}}</a></li>
         <li><a href="#{{ancla.reformas}}">{{areas.reformas}}</a></li>
+        <li><a href="#{{ancla.pasa}}">{{menu.pasa}}</a></li>
       </ul>
       <div class="wrap">{{> idiomas}}</div>
     </div>
@@ -138,6 +140,32 @@
           <li class="step fx"><span class="step__num">{{@n}}</span><p class="step__text">{{.}}</p></li>
           {{/pasos.lista}}
         </ol>
+      </div>
+    </section>
+
+    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
+    <section class="section section--alt pasa" id="{{ancla.pasa}}" data-sec="pasa" aria-labelledby="pasa-title">
+      <div class="wrap">
+        <h2 class="t-chapter" id="pasa-title">{{pasa.titulo}}</h2>
+        <p class="lead">{{pasa.texto}}</p>
+        <ul class="pasa__lista" role="list" data-fab-hide>
+          {{#averias}}
+          <li class="pasa__item">
+            <h3><button type="button" id="pasa-{{id}}" class="pasa__fila" aria-expanded="false" aria-controls="pasa-{{id}}-r"><span>{{nombre}}</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
+            <div class="pasa__abre" id="pasa-{{id}}-r" role="region" aria-labelledby="pasa-{{id}}">
+              <div class="pasa__dentro">
+                <div class="pasa__datos">
+                  <div class="pasa__dato"><h4>{{pasa.suele}}</h4><p>{{suele}}</p></div>
+                  <div class="pasa__dato"><h4>{{pasa.hacer}}</h4><p>{{hacer}}</p></div>
+                  <div class="pasa__dato"><h4>{{tituloNo}}</h4><p>{{no}}</p></div>
+                </div>
+                {{#peligro}}<p class="pasa__peligro">{{peligro}}</p>{{/peligro}}
+                <div class="pasa__salidas"><a class="btn" href="{{c.tel}}">{{comun.llamar}}</a><a class="btn" href="{{wa whatsapp}}" target="_blank" rel="noopener">{{pasa.whatsapp}}</a></div>
+              </div>
+            </div>
+          </li>
+          {{/averias}}
+        </ul>
       </div>
     </section>
 
@@ -430,32 +458,6 @@
       </div>
     </section>
 
-    <!-- ¿QUÉ TE PASA?: la lista de problemas con sus consejos -->
-    <section class="section section--alt pasa" id="{{ancla.pasa}}" data-sec="pasa" aria-labelledby="pasa-title">
-      <div class="wrap">
-        <h2 class="t-chapter" id="pasa-title">{{pasa.titulo}}</h2>
-        <p class="lead">{{pasa.texto}}</p>
-        <ul class="pasa__lista" role="list" data-fab-hide>
-          {{#averias}}
-          <li class="pasa__item">
-            <h3><button type="button" id="pasa-{{id}}" class="pasa__fila" aria-expanded="false" aria-controls="pasa-{{id}}-r"><span>{{nombre}}</span><span class="pasa__mas" aria-hidden="true"></span></button></h3>
-            <div class="pasa__abre" id="pasa-{{id}}-r" role="region" aria-labelledby="pasa-{{id}}">
-              <div class="pasa__dentro">
-                <div class="pasa__datos">
-                  <div class="pasa__dato"><h4>{{pasa.suele}}</h4><p>{{suele}}</p></div>
-                  <div class="pasa__dato"><h4>{{pasa.hacer}}</h4><p>{{hacer}}</p></div>
-                  <div class="pasa__dato"><h4>{{tituloNo}}</h4><p>{{no}}</p></div>
-                </div>
-                {{#peligro}}<p class="pasa__peligro">{{peligro}}</p>{{/peligro}}
-                <div class="pasa__salidas"><a class="btn" href="{{c.tel}}">{{comun.llamar}}</a><a class="btn" href="{{wa whatsapp}}" target="_blank" rel="noopener">{{pasa.whatsapp}}</a></div>
-              </div>
-            </div>
-          </li>
-          {{/averias}}
-        </ul>
-      </div>
-    </section>
-
     <!-- REFORMAS DE BAÑO Y COCINA -->
     <section class="section xblock" id="{{ancla.reformas}}" data-sec="reformas" aria-labelledby="reformas-title">
       <div class="wrap lockup" data-stagger>
@@ -526,43 +528,21 @@
       </div>
     </section>
 
-    <!-- RESEÑAS Y SUGERENCIAS: las publicadas salen de resenas.js, siempre con permiso, y no se traducen. Se envían por WhatsApp o correo; la web no guarda nada -->
-    <section class="section opina{{#p.hayResenas}} hay{{/p.hayResenas}}" id="{{ancla.resenas}}" data-sec="resenas" aria-labelledby="opina-title" data-opiniones>
+    <!-- RESEÑAS: solo existe si hay alguna publicada en resenas.js, siempre con permiso; no se traducen. Para escribir una sin que haya ninguna está la página /resena -->
+    {{#p.hayResenas}}
+    <section class="section opina" id="{{ancla.resenas}}" data-sec="resenas" aria-labelledby="opina-title" data-opiniones>
       <div class="wrap--wide">
         <div class="sec-head" data-stagger>
           <h2 class="sec-head__title fx" id="opina-title">{{resenas.titulo}}</h2>
           {{#p.google}}<a class="sec-head__link link fx opina__google" href="{{p.google}}" target="_blank" rel="noopener">{{resenas.google}}<svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg></a>{{/p.google}}
         </div>
-        <ul class="opina__lista" role="list"{{^p.hayResenas}} hidden{{/p.hayResenas}}>{{#p.resenas}}{{{html}}}{{/p.resenas}}</ul>
+        <ul class="opina__lista" role="list">{{#p.resenas}}{{{html}}}{{/p.resenas}}</ul>
         <div class="opina__marco" data-fab-hide>
-          <form class="opina__form" novalidate data-fab-avoid>
-            <p class="opina__vacio">{{#p.hayResenas}}{{resenas.otra}}{{/p.hayResenas}}{{^p.hayResenas}}{{resenas.vacio}}{{/p.hayResenas}}</p>
-            <fieldset class="estrellas"><legend class="visually-hidden">{{resenas.cuantas}}</legend><input type="radio" name="estrellas" id="e1" value="1" class="visually-hidden" /><label for="e1"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">1 de 5</span></label><input type="radio" name="estrellas" id="e2" value="2" class="visually-hidden" /><label for="e2"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">2 de 5</span></label><input type="radio" name="estrellas" id="e3" value="3" class="visually-hidden" /><label for="e3"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">3 de 5</span></label><input type="radio" name="estrellas" id="e4" value="4" class="visually-hidden" /><label for="e4"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">4 de 5</span></label><input type="radio" name="estrellas" id="e5" value="5" class="visually-hidden" /><label for="e5"><svg aria-hidden="true"><use href="#i-estrella" /></svg><span class="visually-hidden">5 de 5</span></label></fieldset>
-            <p class="opina__voto" aria-live="polite">{{resenas.empieza}}</p>
-            <div class="opina__campos" hidden>
-              <div class="opina__dos">
-                <div class="campo"><label for="o-nombre">{{resenas.nombre}}</label><input id="o-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="40" required /></div>
-                <div class="campo"><label for="o-pueblo">{{resenas.pueblo}}</label><input id="o-pueblo" name="pueblo" type="text" autocomplete="address-level2" maxlength="40" required /></div>
-              </div>
-              <div class="campo"><label for="o-trabajo">{{resenas.trabajo}}</label><input id="o-trabajo" name="trabajo" type="text" maxlength="80" required /></div>
-              <div class="campo"><label for="o-texto">{{resenas.como}}</label><textarea id="o-texto" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <label class="opina__permiso"><input type="checkbox" name="permiso" value="si" /><span>{{resenas.permiso}}</span></label>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-              <p class="opina__nota">{{resenas.nota}}</p>
-            </div>
-          </form>
-          <details class="opina__otra">
-            <summary><span class="link">{{resenas.mejorar}}</span></summary>
-            <form class="opina__mejora" novalidate data-fab-avoid>
-            <div class="campo"><label for="o-mejora">{{resenas.sugerencia}}</label><textarea id="o-mejora" name="texto" rows="4" maxlength="600" required></textarea></div>
-              <div class="opina__envia"><button type="submit" class="btn" name="via" value="whatsapp">{{resenas.porWhatsapp}}</button><button type="submit" class="link opina__correo" name="via" value="correo">{{resenas.porCorreo}}</button></div>
-              <p class="opina__estado" role="status" aria-live="polite"></p>
-          </form>
-          </details>
+{{> resena}}
         </div>
       </div>
     </section>
+    {{/p.hayResenas}}
 
     <!-- CONTACTO (parte clara) -->
     <section class="section contact" id="{{ancla.contacto}}" data-sec="contacto" aria-labelledby="contact-title">
@@ -633,23 +613,26 @@
       <form class="form" id="form" novalidate>
         <div class="field">
           <label for="f-nombre">{{formulario.nombre}}</label>
-          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="f-nombre-e" required />
+          <p class="field__error" id="f-nombre-e" hidden></p>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="f-tel">{{formulario.telefono}}</label>
-            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" required />
+            <input id="f-tel" name="telefono" type="tel" autocomplete="tel" aria-describedby="f-tel-e" required />
+            <p class="field__error" id="f-tel-e" hidden></p>
           </div>
           <div class="field">
             <label for="f-email">{{formulario.correo}}</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="f-email-e" />
+            <p class="field__error" id="f-email-e" hidden></p>
           </div>
         </div>
         <div class="field">
           <label for="f-servicio">{{formulario.servicio}}</label>
-          <select id="f-servicio" name="servicio">
+          <span class="field__elige"><select id="f-servicio" name="servicio">
             <option value="">{{formulario.elige}}</option><option>{{areas.electricidad}}</option><option>{{areas.fontaneria}}</option><option>{{areas.climatizacion}}</option><option>{{areas.solar}}</option><option>{{areas.reformas}}</option><option>{{formulario.otro}}</option>
-          </select>
+          </select><svg aria-hidden="true"><use href="#i-down" /></svg></span>
         </div>
         <div class="field">
           <label for="f-msg">{{formulario.mensaje}}</label>
@@ -659,11 +642,18 @@
           <p>{{formulario.responsable}}</p>
           <p>{{formulario.derechos}}</p>
         </div>
-        <label class="check">
-          <input type="checkbox" name="privacidad" required />
-          <span>{{formulario.leido}}</span>
-        </label>
-        <button type="submit" class="btn">{{formulario.enviar}}</button>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="f-privacidad" name="privacidad" aria-describedby="f-privacidad-e" required />
+            <span>{{formulario.leido}}</span>
+          </label>
+          <p class="field__error" id="f-privacidad-e" hidden></p>
+        </div>
+        <p class="form__como">{{formulario.comoLlega}}</p>
+        <div class="form__envia">
+          <button type="submit" class="btn" name="via" value="whatsapp">{{formulario.porWhatsapp}}</button>
+          <button type="submit" class="link form__correo" name="via" value="correo">{{formulario.porCorreo}}</button>
+        </div>
         <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -675,6 +665,6 @@
   <script src="{{v /despiece.js}}" defer></script>
   <script src="{{v /casa.js}}" defer></script>
   <script src="{{v /cable.js}}" defer></script>
-  <script src="{{v /opiniones.js}}" defer></script>
-</body>
+{{#p.hayResenas}}  <script src="{{v /opiniones.js}}" defer></script>
+{{/p.hayResenas}}</body>
 </html>

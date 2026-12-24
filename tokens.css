@@ -33,7 +33,7 @@
   /* ---------- Texto ---------- */
   --c-text: #f5f5f7;          /* texto sobre oscuro */
   --c-text-2: #86868b;        /* texto secundario sobre oscuro (AA en negro y en #1d1d1f) */
-  --c-text-claro: #a1a1a6;    /* explicaciones sobre tarjetas oscuras (6,5:1) */
+  --c-text-claro: #a1a1a6;    /* explicaciones sobre tarjetas oscuras (6,5:1) y las de las piezas de los montajes (8:1 sobre negro) */
   --c-text-3: #6e6e73;        /* texto secundario sobre claro */
   --c-ink: #1d1d1f;           /* texto sobre claro */
   --c-hairline: #6e6e73;      /* separador de cifras y de llamadas */
@@ -125,6 +125,8 @@
   --fs-frase: 32px;         /* la frase de cada parte de la casa */
   --fs-pasa: 32px;          /* los problemas de «¿Qué te pasa?» */
   --fs-pasa-texto: 19px;
+  --fs-pieza: 16px;         /* para qué sirve cada pieza de los montajes */
+  --fs-aviso: 15px;         /* lo que falta en el formulario, debajo de cada campo */
   --fs-card-title: 28px;    --lh-card-title: 1.14286;   --ls-card-title: -0.004em;
   --fs-phrase: 40px;        --lh-phrase: 1.1;           --ls-phrase: -0.0085em;
   --fs-tab: 17px;           --lh-tab: 22px;             --ls-tab: -0.022em;

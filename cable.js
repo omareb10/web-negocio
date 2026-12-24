@@ -73,7 +73,7 @@
     const cuerpo = (id, tipo, luego) => { const b = parte(id).querySelector(".scrub__body"), h = b.offsetHeight; if (!luego) return recto(b, tipo, 0, h); const k = h - parseFloat(getComputedStyle(b).paddingBottom) / 2; recto(b, tipo, 0, k); recto(b, luego, k, h, { racor: [[x, k]] }); };
     const giro = (px, py) => (P, c, g) => { const [ax, ay] = P([px, py]); return [[g, 0], [g, ay], [ax, ay]]; };
 
-    seccion("servicios"); tramos[0].svg.classList.add("cable--nace"); seccion("pasos");
+    seccion("servicios"); tramos[0].svg.classList.add("cable--nace"); seccion("pasos"); seccion("pasa");
     escena("climatizacion", "hilo", {
       lado: "izq", tarda: 0.24, entra: { puntos: (P, c, g) => { const yy = Math.round(c.y + c.h * 0.4); return [[g, 0], [g, yy], [Math.round(c.x + c.w * 0.06), yy]]; } },
       // Del split sale aire (niebla.js), no cable: el hilo vuelve a aparecer poco a poco en el margen, más abajo
@@ -95,7 +95,7 @@
       sale: { lado: "der", puntos: (P, c, g, H) => { const [ax, ay] = P([0.474, 0.2015]); return ax > g - r ? [[g, ay], [g, ay + 40]] : [[ax, ay], [g, ay], [g, ay + r + 4]]; } },
     });
     cuerpo("solar", "hilo");
-    seccion("casa"); seccion("pasa");
+    seccion("casa");
     seccion("reformas", "hilo", true); seccion("trabajos"); seccion("porque", "hilo", true); seccion("nosotros"); seccion("resenas");
 
     /* Final: cruza por el hueco que hay sobre las tarjetas, baja al centro y ahí se abre en dos */

@@ -28,7 +28,7 @@ window.SITE = {
   titular: "Karim Elhadri Chaibi",
   nif: "47475523G",
 
-  // --- Formulario (gratis en https://formspree.io). Vacío = abre el email del cliente ---
+  // --- Formulario: «Enviar por correo» (gratis en https://formspree.io). Vacío = abre el correo del cliente ---
   formspreeId: "",
 
   // --- Imágenes para Google y para compartir ---
@@ -43,22 +43,24 @@ window.SITE = {
   ],
 
   // --- «Trabajos realizados»: las fotos, en el orden en que salen ---
+  // Casi todas salen también más arriba, en su servicio: primero van las que hace más rato que se han visto y al final las más recientes.
   // Para añadir una: súbela a img/trabajos como nombre-m.webp (pequeña, 760 px de ancho) y nombre-g.webp (grande: 1350 px si está
   // de pie, 1800 si está tumbada), pon aquí su nombre y las medidas de la pequeña, y escribe su texto en los dos archivos de la
   // carpeta «textos», en «trabajos».
   trabajos: [
+    { foto: "bano-mueble-gris-roca", ancho: 760, alto: 1013 },
+    { foto: "aire-acondicionado-mitsubishi-escalera", ancho: 760, alto: 1013 },
+    { foto: "descalcificador-bwt-filtros", ancho: 760, alto: 1013 },
+    { foto: "caldera-baxi", ancho: 760, alto: 1013 },
+    { foto: "aire-acondicionado-vacio-tuberia", ancho: 760, alto: 1013 },
     { foto: "cuadro-electrico-terminado", ancho: 760, alto: 1013 },
     { foto: "portada-cableado-cuadro-electrico", ancho: 760, alto: 1014 },
     { foto: "caja-contador-fachada", ancho: 760, alto: 1013 },
-    { foto: "aire-acondicionado-mitsubishi-escalera", ancho: 760, alto: 1013 },
-    { foto: "aire-acondicionado-vacio-tuberia", ancho: 760, alto: 1013 },
-    { foto: "descalcificador-bwt-filtros", ancho: 760, alto: 1013 },
-    { foto: "caldera-baxi", ancho: 760, alto: 1013 },
     { foto: "columna-ducha-termostatica", ancho: 760, alto: 1013 },
     { foto: "bano-lavabo-doble-espejos-redondos", ancho: 760, alto: 1013 },
-    { foto: "bano-mueble-gris-roca", ancho: 760, alto: 1013 },
-    { foto: "cocina-reforma", ancho: 760, alto: 570 },
     { foto: "bano-mampara-negra", ancho: 760, alto: 1013 },
+    // La cocina sale en grande justo encima, en «Reformas», y aquí se repetiría. Para que vuelva a salir, quita las dos barras:
+    // { foto: "cocina-reforma", ancho: 760, alto: 570 },
   ],
 
   // Pendiente de confirmar, y no sale en la web: horario de lunes a viernes, de 8:00 a 19:00.

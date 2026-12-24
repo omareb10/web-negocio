@@ -41,8 +41,10 @@ window.TEXTOS = {
   // ---------- MENÚ ----------
   menu: {
     servicios: "Servicios",
+    pasa: "¿Qué te pasa?",
     trabajos: "Trabajos",
     nosotros: "Nosotros",
+    resenas: "Reseñas", // solo sale cuando hay alguna en resenas.js
     preguntas: "Preguntas",
     contacto: "Contacto",
     // Solo los oye quien usa un lector de pantalla:
@@ -373,12 +375,11 @@ window.TEXTOS = {
     ],
   },
 
-  // ---------- RESEÑAS Y SUGERENCIAS (las reseñas de los clientes no se traducen: están en resenas.js) ----------
+  // ---------- RESEÑAS Y SUGERENCIAS. La parte «Reseñas» de la portada solo sale cuando hay alguna (las reseñas de los clientes no se traducen: están en resenas.js) ----------
   resenas: {
     titulo: "Reseñas.",
     google: "Ver las de Google",
-    vacio: "Aún no hay ninguna. ¿Estrenas tú?", // mientras no haya ninguna
-    otra: "¿Hemos trabajado en tu casa? Cuenta cómo fue.", // cuando ya hay alguna
+    otra: "¿Hemos trabajado en tu casa? Cuenta cómo fue.", // en la portada, debajo de las que ya hay
     cuantas: "¿Cuántas estrellas nos pones?",
     empieza: "Toca las estrellas para empezar.",
     nombre: "Tu nombre de pila",
@@ -389,8 +390,18 @@ window.TEXTOS = {
     porWhatsapp: "Enviar por WhatsApp",
     porCorreo: "Enviar por correo",
     nota: "Usamos lo que escribas solo para esto. Puedes pedirnos que la quitemos cuando quieras. Más en la [política de privacidad](privacidad).",
-    mejorar: "¿Qué mejorarías?",
     sugerencia: "Tu sugerencia",
+  },
+
+  // Dos páginas sueltas. A la primera se llega con el enlace que se manda a los clientes; a la segunda, desde el pie
+  resena: {
+    titulo: "Tu reseña",
+    descripcion: "Toca las estrellas y cuéntanos cómo fue el trabajo.", // sale al mandar el enlace por WhatsApp
+    entrada: "Cuéntanos cómo fue el trabajo.",
+  },
+  sugerencia: {
+    titulo: "¿Qué mejorarías?",
+    descripcion: "Cuéntanos qué podríamos hacer mejor.",
   },
 
   // ---------- CONTACTO: título, texto y enlace de cada tarjeta ----------
@@ -432,6 +443,7 @@ window.TEXTOS = {
     whatsapp: "WhatsApp",
     aviso: "Aviso legal",
     privacidad: "Privacidad",
+    sugerencias: "Sugerencias",
   },
 
   // ---------- FORMULARIO DE PRESUPUESTO ----------
@@ -449,7 +461,9 @@ window.TEXTOS = {
     responsable: "Responsable: {titular}. Usamos tus datos solo para responder a tu solicitud y hacerte el presupuesto.",
     derechos: "Puedes acceder a ellos, corregirlos o borrarlos, entre otros derechos, escribiendo a {correo}.",
     leido: "He leído la [política de privacidad](privacidad).",
-    enviar: "Enviar solicitud",
+    comoLlega: "Se abrirá WhatsApp con todo ya escrito. Solo tienes que darle a enviar.",
+    porWhatsapp: "Enviar por WhatsApp",
+    porCorreo: "Enviar por correo",
     cerrar: "Cerrar",
   },
 
@@ -459,12 +473,19 @@ window.TEXTOS = {
     galeria: { pausar: "Pausar", reproducir: "Reproducir" },
     foto: { grande: "Foto ampliada", cerrar: "Cerrar", anterior: "Foto anterior", siguiente: "Foto siguiente" },
     formulario: {
-      falta: "Revisa los campos obligatorios.",
+      // Salen debajo de cada casilla:
+      faltaNombre: "Escribe tu nombre.",
+      faltaTelefono: "Escribe tu teléfono, para que podamos llamarte.",
+      telefonoCorto: "Faltan números. Revisa tu teléfono.",
+      correoMal: "Este correo no está completo. Corrígelo o déjalo vacío.",
+      faltaPrivacidad: "Marca esta casilla para poder enviarlo.",
+      // Salen debajo de los botones:
       enviando: "Enviando…",
       gracias: "¡Gracias! Te responderemos muy pronto.",
       error: "No se pudo enviar. Llámanos o escríbenos por WhatsApp.",
-      abriendoCorreo: "Abriendo tu aplicación de correo…",
-      abriendoWhatsapp: "Abriendo WhatsApp con tu mensaje…",
+      abreWhatsapp: "Se ha abierto WhatsApp con tu mensaje ya escrito. Solo falta que le des a enviar. Si no se ha abierto, llámanos al {telefono}.",
+      abreCorreo: "Se ha abierto tu correo con el mensaje ya escrito. Solo falta que le des a enviar. Si no se ha abierto, usa WhatsApp o llámanos al {telefono}.",
+      // El mensaje que nos llega:
       asunto: "Solicitud de presupuesto", // el asunto del correo
       saludo: "Hola, quiero pedir presupuesto.",
       nombre: "Nombre", telefono: "Teléfono", correo: "Email", servicio: "Servicio",
@@ -533,7 +554,7 @@ Esta web y este aviso legal se rigen por la ley española.
   privacidad: {
     titulo: "Política de privacidad",
     descripcion: "Qué datos usa {nombre}, para qué, cuánto tiempo los guarda y qué derechos tienes.",
-    fecha: "Actualizado el 22 de diciembre de 2026.",
+    fecha: "Actualizado el 24 de diciembre de 2026.",
     entrada: "Aquí te contamos qué datos tuyos usamos, para qué, cuánto tiempo los guardamos y qué derechos tienes.",
     texto: `
 ## Quién es el responsable
@@ -541,7 +562,7 @@ El responsable de tus datos es {titular}, trabajador autónomo, con NIF {nif} y 
 Para cualquier cosa sobre tus datos, escríbenos a [{correo}](correo) o llámanos al [+34 {telefono}](telefono).
 
 ## Qué datos usamos y para qué
-- **Si nos pides presupuesto con el formulario:** tu nombre y tu teléfono y, si quieres, tu correo, el servicio y lo que nos cuentes. El formulario no envía nada por su cuenta: abre tu aplicación de correo con el mensaje ya escrito, y eres tú quien nos lo manda.
+- **Si nos pides presupuesto con el formulario:** tu nombre y tu teléfono y, si quieres, tu correo, el servicio y lo que nos cuentes. El formulario no envía ni guarda nada por su cuenta: abre WhatsApp o, si lo prefieres, tu correo, con el mensaje ya escrito, y eres tú quien nos lo manda.
 - **Si nos escribes por WhatsApp o por correo, o nos llamas:** tu número o tu correo y lo que nos cuentes.
 - **Si usas la casa interactiva:** nada. Lo que tocas o contestas se queda en tu navegador y no se guarda. Solo nos llega si pulsas el botón de WhatsApp y nos envías el mensaje.
 - **Si nos dejas una reseña o una sugerencia:** tu nombre de pila, tu pueblo, el trabajo que hicimos, las estrellas y lo que escribas. La web no las guarda: se abre WhatsApp o tu correo con el mensaje ya escrito, y eres tú quien nos lo manda. En la sugerencia solo pedimos el texto.
@@ -565,7 +586,7 @@ Los usamos solo para responderte, prepararte el presupuesto y, si nos lo encarga
 No vendemos ni cedemos tus datos a nadie, salvo cuando lo exige la ley (por ejemplo, a Hacienda). Si nos das permiso para publicar tu reseña, la puede leer cualquiera que entre en la web. Para funcionar usamos estos servicios, que pueden tratar datos en Estados Unidos:
 - **Vercel Inc.** aloja la web. Como cualquier servidor, registra datos técnicos de cada visita, como la dirección IP, el navegador y la página que se pide, para servir la web y protegerla.
 - **Google (Gmail)** es donde recibimos los correos.
-- **WhatsApp**, si nos escribes por ahí. En Europa lo presta WhatsApp Ireland Limited, con sus propias condiciones y su propia política de privacidad.
+- **WhatsApp**, si nos escribes o nos mandas el formulario por ahí. En Europa lo presta WhatsApp Ireland Limited, con sus propias condiciones y su propia política de privacidad.
 Las tres empresas tratan los datos en Estados Unidos con las garantías del Marco de Privacidad de Datos UE-EE. UU., que la Comisión Europea reconoce como suficientes.
 
 ## Tus derechos

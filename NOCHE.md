@@ -1,7 +1,25 @@
 # NOCHE.md · estado de los encargos
 
-Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md`, `encargo-3.md`, `encargo-4.md` y `encargo-5.md`. Para retomar: «sigue».
+Encargos de Omar, tal cual: `.hallmark/noche/encargo.md`, `encargo-2.md`, `encargo-3.md`, `encargo-4.md`, `encargo-5.md` y `encargo-6.md`. Para retomar: «sigue».
 Rama: `noche`, subida a GitHub por orden de Omar el 22 de diciembre de 2026 para probarla en el iPhone. `main` y `version-iphone`, sin tocar.
+
+## Encargo 6: los cinco cambios de la revisión y el catalán de Ulldecona
+
+| Punto | Qué se ha hecho |
+|---|---|
+| 1. Formulario | Casilla blanca. Lo que falta se dice debajo de cada campo y la página va hasta el primero, sin borrar nada. «Enviar por WhatsApp» es el botón principal y el correo, la segunda opción. Privacidad puesta al día |
+| 2. «¿Qué te pasa?» | Detrás de «Así trabajamos», en el menú y en la barra que acompaña al bajar. El cable pasa por ella sin saltos |
+| 3. Reseñas | Escondida de la portada, el menú y el pie hasta que haya una en `resenas.js`. Se escriben en `/resena` y `/ca/ressenya`. «Sugerencias», en el pie |
+| 3. Fotos | En «Trabajos realizados» van primero las que hace más rato que se han visto. La cocina no se repite: sale en grande justo encima, en «Reformas» |
+| 4. Teléfono | Escrito en la barra, siempre a la vista en ordenador, también en las páginas legales |
+| 5. Letra de las piezas | A 16 px y en un gris más claro |
+| 6. Catalán | Nombres sin artículo, «poval», «bateria» y «latiguillos». Normas en `CLAUDE.md` |
+
+- **Enlace para pedir reseñas:** `https://web-negocio-iota.vercel.app/resena` (en catalán, `/ca/ressenya`). Funciona cuando se publique en `main`.
+- **La barra de abajo entra antes:** en ordenador aparece en cuanto se va la de arriba, y no al acabar la portada. Si no, el teléfono desaparecía durante casi una pantalla.
+- **La cocina vuelve a «Trabajos realizados»** quitando dos barras en `config.js`. La foto sigue en la web.
+- **Letra de las piezas:** en tabletas tumbadas y portátiles pequeños, cinco frases van en dos líneas para no chocar. En móviles de 320 px, las letras van un poco más juntas.
+- **Pruebas (24 de diciembre):** formulario vacío, a medias y completo, en los dos idiomas, en ordenador y móvil, en Chrome y en el motor de Safari. Nombres de piezas en 29 tamaños de pantalla. Todos los enlaces de las diez páginas.
 
 ## Encargo 5: la web en catalán y en castellano
 
@@ -28,14 +46,14 @@ Rama: `noche`, subida a GitHub por orden de Omar el 22 de diciembre de 2026 para
 - Mismo peso que antes: página entera, 2,4 MB en el móvil y 3,6 MB en ordenador (en este ordenador, con pantalla normal).
 - El castellano está igual que antes, menos el hueco del selector y los arreglos de arriba.
 
-**Dudas de catalán para Omar** (lo que está puesto → la alternativa):
+**Dudas de catalán para Omar** (las que quedan después del encargo 6; lo que está puesto → la alternativa):
 - «teva», «feina» → «teua», «faena», como se dice en Ulldecona
 - «fontaneria» → «lampisteria»
 - «escalfador» y «acumulador elèctric» → «termo», que lo dice todo el mundo pero no está en el diccionario
-- «tubs flexibles» (latiguillos), «claus d’escaire» (llaves de escuadra), «lamel·les» (lamas), «bescanviador de calor» (batería), «carril DIN»
-- «dutxa de telèfon» (ducha de mano), «poal» → «galleda», «comandament» (mando), «vàter» → «inodor»
-- «el web» en masculino, «l’split», «el Karim» y «l’Omar» con artículo
-- «tot funcionant i endreçat» → «recollit»; «Fas tu la primera?» (reseñas); «Ben fet.» (portada)
+- «claus d’escaire» (llaves de escuadra), «lamel·les» (lamas), «carril DIN»
+- «dutxa de telèfon» (ducha de mano), «comandament» (mando), «vàter» → «inodor»
+- «el web» en masculino, «l’split»
+- «tot funcionant i endreçat» → «recollit»; «Ben fet.» (portada)
 - «Tallen el corrent si falla res» (protecciones); «Enrere» (botón Volver); «Truca’ns» (Llamar); «Treballs fets» (Trabajos realizados)
 
 **Otros cambios:** de `config.js` se han quitado campos que la web ya no usaba, y el pie de las páginas legales tiene ahora también «Reseñas» y «¿Qué te pasa?».
@@ -98,7 +116,7 @@ Capturas de antes y después de cada punto, y las de Apple: `.hallmark/capturas/
 - **Letra**: la barra de arriba lleva el botón a 14 px (Apple, 12) y los pies de foto del móvil van a 17 (Apple, 14), pensando en gente mayor.
 - **La casa ya no es 3D en directo**: son renders de Blender, porque en directo los planos cercanos no llegaban a esa calidad. A cambio, no se puede girar. Los modelos son los de los despieces.
 - **Diferencial**: al tocar Luz, la palanca azul baja sola, se va la luz y vuelve. «Apagar» baja la palanca general.
-- **«¿Qué te pasa?»**: es una sección aparte, debajo de la casa. Una sola respuesta abierta a la vez.
+- **«¿Qué te pasa?»**: es una sección aparte, detrás de «Así trabajamos» desde el encargo 6. Una sola respuesta abierta a la vez.
 - **Contacto en negro**: probado también en claro; ahí el hilo casi no se ve.
 - **Contacto en el móvil**: las cuatro tarjetas van una debajo de otra. Así el hilo las rodea enteras y no hay que deslizar de lado.
 - **«Llamar» con letras** en la barra del móvil: solo el dibujo del teléfono no lo entiende todo el mundo.
@@ -114,6 +132,7 @@ Capturas de antes y después de cada punto, y las de Apple: `.hallmark/capturas/
 ## Anotado, sin borrar
 
 - `img/3d/clima`, `img/3d/luz`, `img/3d/agua` y `img/3d/sol-2` (los fotogramas viejos, 12 MB) ya casi no se usan: de `sol-2` queda una imagen en la galería «Lo que hacemos».
+- En móviles de 320 px, el logo de la barra se queda muy pequeño (en castellano, desaparece). Ya pasaba antes; no se ha tocado.
 - Idea sin hacer: subir «Trabajos realizados» justo detrás de «Así trabajamos». Son fotos reales y dan confianza antes que el 3D.
 - `img/3d/clima-2/montado-h.webp` y `montado-v.webp`: ya no se usan. Las sustituyen `montado-niebla-h.webp` y `montado-niebla-v.webp`.
 
